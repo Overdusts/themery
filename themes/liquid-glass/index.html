@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Prism — a music streaming app demo built in the liquid-glass aesthetic. Hear everything, feel everything.">
+<title>Prism — Hear everything, feel everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,400..700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PRISM · LIQUID GLASS THEME DEMO
+   Frosted panels floating over a neon nebula.
+   ============================================================ */
+
+@property --mx { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@property --my { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+
+:root {
+  color-scheme: dark;
+  --bg: #0B1024;
+  --violet: #6A00FF;
+  --cyan: #00E5FF;
+  --magenta: #FF2BD6;
+  --white: #ffffff;
+
+  --ink: rgba(255, 255, 255, .94);
+  --ink-soft: rgba(255, 255, 255, .74);
+  --ink-faint: rgba(255, 255, 255, .55);
+
+  --glass-fill: rgba(255, 255, 255, .12);
+  --glass-fill-hover: rgba(255, 255, 255, .17);
+  --glass-stroke: rgba(255, 255, 255, .25);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .4);
+  --glass-drop: 0 8px 32px rgba(0, 0, 0, .15);
+
+  --halo-cyan: rgba(0, 229, 255, .35);
+  --halo-cyan: oklch(85% 0.13 200 / 0.35);
+  --halo-magenta: rgba(255, 43, 214, .35);
+  --halo-magenta: oklch(70% 0.26 340 / 0.35);
+
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* spring easing: cubic-bezier fallback first, linear() upgrade below */
+  --ease-spring: cubic-bezier(.34, 1.45, .4, 1);
+  --ease-out: cubic-bezier(.22, .9, .26, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.0089 1.04%, 0.0363 2.18%, 0.1458 4.58%, 0.5426 9.96%,
+      0.7011 12.04%, 0.8333, 0.9407, 1.0249 18.28%, 1.0915,
+      1.1337 22.86%, 1.1547 25.4%, 1.1572 27.04%, 1.1463 29.27%,
+      1.1242 31.55%, 1.0306 40.45%, 0.999 45.16%, 0.9842 49.59%,
+      0.9794 54.65%, 0.9858 65.94%, 1.0008 78.45%, 1.0029 89.6%, 1
+    );
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-padding-top: 110px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { line-height: 1.12; text-wrap: balance; margin: 0; font-weight: 800; letter-spacing: -.02em; }
+p { text-wrap: pretty; }
+img, svg { display: block; }
+a { color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+/* ---------- Nebula background ---------- */
+
+.bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: .8;
+  will-change: transform;
+}
+.blob-violet {
+  width: 60vmax; height: 60vmax; top: -22vmax; left: -14vmax;
+  background: radial-gradient(closest-side, rgba(106, 0, 255, .55), transparent 72%);
+  animation: drift-a 52s ease-in-out infinite alternate;
+}
+.blob-cyan {
+  width: 52vmax; height: 52vmax; top: 8vmax; right: -18vmax;
+  background: radial-gradient(closest-side, rgba(0, 229, 255, .38), transparent 70%);
+  animation: drift-b 64s ease-in-out infinite alternate;
+}
+.blob-magenta {
+  width: 56vmax; height: 56vmax; bottom: -24vmax; left: 12vmax;
+  background: radial-gradient(closest-side, rgba(255, 43, 214, .34), transparent 70%);
+  animation: drift-c 76s ease-in-out infinite alternate;
+}
+.blob-deep {
+  width: 48vmax; height: 48vmax; bottom: 10vmax; right: 4vmax;
+  background: radial-gradient(closest-side, rgba(64, 36, 180, .5), transparent 72%);
+  animation: drift-a 90s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(9vmax, 6vmax, 0) scale(1.18); }
+}
+@keyframes drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05) rotate(0deg); }
+  to   { transform: translate3d(-10vmax, 8vmax, 0) scale(.92) rotate(20deg); }
+}
+@keyframes drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(8vmax, -9vmax, 0) scale(1.22); }
+}
+
+/* subtle film grain to kill banding (inline SVG turbulence, no network) */
+.grain {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Glass recipe ---------- */
+
+.glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: var(--glass-edge), var(--glass-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .btn-ghost {
+    background: linear-gradient(180deg, rgba(38, 44, 84, .96), rgba(22, 27, 58, .97));
+  }
+}
+
+/* ---------- Scroll progress (scroll-driven, hidden when unsupported) ---------- */
+
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1200;
+      background: linear-gradient(90deg, var(--cyan), var(--violet) 50%, var(--magenta));
+      transform-origin: 0 50%;
+      animation: scaleAcross linear both;
+      animation-timeline: scroll();
+    }
+    @keyframes scaleAcross { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+
+/* ---------- Floating glass nav ---------- */
+
+.site-nav {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  width: min(1180px, calc(100% - 28px));
+  z-index: 100;
+  border-radius: 999px;
+  padding: 10px 12px 10px 20px;
+  display: flex; align-items: center; gap: 22px;
+  transition: background .35s var(--ease-out), box-shadow .35s var(--ease-out);
+}
+.site-nav.scrolled {
+  background: color-mix(in oklab, rgba(11, 16, 36, .58), rgba(255, 255, 255, .06));
+  box-shadow: var(--glass-edge), 0 12px 40px rgba(0, 0, 0, .35);
+}
+
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em;
+  text-decoration: none;
+}
+.brand svg { width: 26px; height: 26px; }
+
+.nav-links { display: flex; align-items: center; gap: 4px; margin-left: auto; list-style: none; padding: 0; }
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  padding: 8px 14px;
+  font-size: .92rem; font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-radius: 999px;
+  transition: color .25s;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease-spring);
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-cta { margin-left: 6px; }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 26px;
+  border: 0; border-radius: 999px;
+  font-weight: 700; font-size: .95rem; letter-spacing: .01em;
+  text-decoration: none;
+  transition: transform .45s var(--ease-spring), box-shadow .3s var(--ease-out), filter .3s, background .3s;
+}
+.btn:active { transform: scale(.96); }
+
+.btn-primary {
+  color: var(--white);
+  background: linear-gradient(135deg, var(--violet), var(--magenta) 62%, #ff7ae4);
+  box-shadow: 0 8px 26px rgba(106, 0, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 14px 36px var(--halo-magenta), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.btn-ghost {
+  color: var(--white);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: var(--glass-edge), var(--glass-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  background: var(--glass-fill-hover);
+  background: color-mix(in oklab, var(--glass-fill), white 7%);
+  box-shadow: var(--glass-edge), 0 12px 36px rgba(0, 0, 0, .3), 0 0 28px var(--halo-cyan);
+}
+.btn-sm { padding: 9px 18px; font-size: .88rem; }
+.btn-block { width: 100%; }
+
+/* ---------- Layout primitives ---------- */
+
+.wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+section { padding: clamp(64px, 9vw, 120px) 0; position: relative; }
+
+.sec-head { max-width: 640px; margin-bottom: clamp(34px, 5vw, 56px); }
+.sec-head.center { margin-inline: auto; text-align: center; }
+.sec-head h2 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
+.sec-head p { color: var(--ink-soft); font-size: 1.06rem; margin: 14px 0 0; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 16px; margin-bottom: 18px;
+  border-radius: 999px;
+  font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.eyebrow .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: .45; transform: scale(.8); } }
+
+.grad-text {
+  background: linear-gradient(96deg, var(--cyan) 5%, #9d7bff 45%, var(--magenta) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* view()-timeline scroll reveal — visible by default, enhanced when supported */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .view-rise {
+      animation: viewRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    @keyframes viewRise {
+      from { opacity: .15; transform: translateY(32px) scale(.985); }
+      to   { opacity: 1; transform: none; }
+    }
+  }
+}
+
+/* JS-gated scroll reveals — only hidden when .js is on <html> AND motion is OK */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    translate: 0 22px;
+    transition: opacity .7s var(--ease-out), translate .8s var(--ease-spring);
+  }
+  .js [data-reveal].in { opacity: 1; translate: 0 0; }
+  .js [data-reveal].in:nth-child(2) { transition-delay: .08s; }
+  .js [data-reveal].in:nth-child(3) { transition-delay: .16s; }
+  .js [data-reveal].in:nth-child(4) { transition-delay: .24s; }
+}
+
+/* ---------- Hero ---------- */
+
+.hero { padding-top: clamp(130px, 16vw, 180px); padding-bottom: clamp(70px, 8vw, 110px); }
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  gap: clamp(36px, 5vw, 72px);
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.3rem);
+  margin: 0 0 22px;
+}
+.hero-copy p.lede {
+  font-size: clamp(1.02rem, 1.5vw, 1.18rem);
+  color: var(--ink-soft);
+  max-width: 54ch;
+  margin: 0 0 30px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.hero-fineprint {
+  margin: 22px 0 0; font-size: .85rem; color: var(--ink-faint);
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+}
+.hero-fineprint span::before { content: "✓ "; color: var(--cyan); }
+
+/* --- the floating glass player card --- */
+
+.player-card {
+  position: relative;
+  container-type: inline-size;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  max-width: 480px;
+  margin-left: auto;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    opacity .9s var(--ease-out),
+    translate 1s var(--ease-spring),
+    scale 1s var(--ease-spring),
+    transform .5s var(--ease-out),
+    --mx .25s ease, --my .25s ease;
+}
+@starting-style {
+  .player-card { opacity: 0; translate: 0 34px; scale: .94; }
+}
+
+/* cursor-tracked specular shine */
+.player-card::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, .22),
+    rgba(255, 255, 255, .05) 38%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+.player-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.np-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.np-chip .np-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: 0 0 12px var(--magenta);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-stroke);
+  background: rgba(255, 255, 255, .08);
+  color: var(--ink-soft);
+  transition: transform .4s var(--ease-spring), background .25s, color .25s, box-shadow .25s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, .16); color: var(--white); transform: translateY(-1px); }
+.icon-btn:active { transform: scale(.9); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+.like-btn[aria-pressed="true"] {
+  color: var(--magenta);
+  box-shadow: 0 0 18px var(--halo-magenta);
+  animation: heartPop .5s var(--ease-spring);
+}
+.like-btn[aria-pressed="true"] svg path { fill: currentColor; }
+@keyframes heartPop { 40% { transform: scale(1.25); } }
+
+.player-main { display: flex; gap: 18px; align-items: center; }
+
+.album-art {
+  position: relative;
+  width: 132px; height: 132px; flex: 0 0 auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 14px 34px rgba(0, 0, 0, .4);
+  background:
+    radial-gradient(120% 120% at 82% 8%, rgba(0, 229, 255, .85), transparent 52%),
+    radial-gradient(130% 130% at 12% 92%, rgba(255, 43, 214, .8), transparent 56%),
+    conic-gradient(from 210deg at 50% 50%, #6A00FF, #2bd2ff 32%, #FF2BD6 62%, #6A00FF);
+}
+.album-art > svg {
+  position: absolute; inset: 0; margin: auto;
+  width: 54px; height: 54px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .45));
+}
+
+.eq { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+.eq i {
+  width: 3px; height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .6));
+  box-shadow: 0 0 6px rgba(255, 255, 255, .8);
+  transform: scaleY(.25);
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.eq i:nth-child(2) { animation-delay: -.32s; }
+.eq i:nth-child(3) { animation-delay: -.74s; }
+.eq i:nth-child(4) { animation-delay: -.51s; }
+.eq i:nth-child(5) { animation-delay: -.12s; }
+@keyframes eq { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+
+.playing .eq i { animation-play-state: running; }
+.player-card:has(.play-btn[aria-pressed="true"]) .eq i { animation-play-state: running; }
+
+.player-meta { min-width: 0; }
+.track-title { font-size: 1.3rem; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+.track-artist { margin: 4px 0 10px; color: var(--ink-soft); font-size: .92rem; }
+.track-tags { display: flex; gap: 8px; margin: 0; }
+.track-tags span {
+  font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, .45);
+  color: var(--cyan);
+  background: rgba(0, 229, 255, .08);
+}
+.track-tags span:last-child {
+  border-color: rgba(255, 43, 214, .45);
+  color: #ff8ae6;
+  background: rgba(255, 43, 214, .08);
+}
+
+.player-progress { margin: 20px 0 14px; }
+.progress-track {
+  height: 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3);
+}
+.progress-fill {
+  width: 37%; height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  box-shadow: 0 0 12px var(--halo-cyan);
+}
+.time-row {
+  display: flex; justify-content: space-between;
+  margin-top: 8px;
+  font-size: .76rem; font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+.player-controls { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.play-btn {
+  width: 60px; height: 60px;
+  border: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--violet), var(--magenta));
+  box-shadow: 0 10px 28px rgba(106, 0, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .4);
+  transition: transform .45s var(--ease-spring), box-shadow .3s;
+}
+.play-btn:hover { transform: scale(1.07); box-shadow: 0 14px 34px var(--halo-magenta), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.play-btn:active { transform: scale(.94); }
+.play-btn svg { width: 24px; height: 24px; }
+.play-btn .icon-pause { display: none; }
+.play-btn[aria-pressed="true"] .icon-play { display: none; }
+.play-btn[aria-pressed="true"] .icon-pause { display: block; }
+
+/* container query: tighten the card when it gets narrow */
+@container (max-width: 420px) {
+  .ctrl-extra { display: none; }
+  .player-main { gap: 14px; }
+  .album-art { width: 104px; height: 104px; }
+  .track-title { font-size: 1.12rem; }
+}
+
+/* ---------- Press marquee ---------- */
+
+.press { padding: 10px 0 clamp(50px, 6vw, 80px); }
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  display: flex; width: max-content;
+  padding-block: 6px;
+  animation: marquee 42s linear infinite;
+}
+.marquee-track .press-chip { margin-right: 14px; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.press-chip {
+  white-space: nowrap;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: .9rem; color: var(--ink-soft);
+  transition: background .3s, color .3s;
+}
+.press-chip:hover { color: var(--white); background: var(--glass-fill-hover); }
+.press-chip strong { color: var(--white); font-weight: 700; }
+
+/* ---------- Features ---------- */
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+.feature {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 28px 26px;
+  overflow: hidden;
+  transition: transform .5s var(--ease-spring), background .3s, box-shadow .35s;
+}
+.feature::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, .14), transparent 55%);
+  opacity: 0;
+  transition: opacity .35s;
+}
+.feature:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--glass-edge), 0 18px 44px rgba(0, 0, 0, .3), 0 0 36px rgba(0, 229, 255, .12);
+}
+.feature:hover::after { opacity: 1; }
+
+.feature-icon {
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-stroke);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05));
+  box-shadow: var(--glass-edge);
+  color: var(--cyan);
+}
+.feature:nth-child(2n) .feature-icon { color: #c89bff; }
+.feature:nth-child(3n) .feature-icon { color: #ff8ae6; }
+.feature-icon svg { width: 24px; height: 24px; }
+.feature h3 { font-size: 1.18rem; margin-bottom: 10px; }
+.feature p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+
+/* ---------- Showcase (Now Playing) ---------- */
+
+.showcase-panel {
+  border-radius: 30px;
+  padding: clamp(22px, 3.4vw, 40px);
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: clamp(26px, 4vw, 48px);
+}
+
+.sc-player { min-width: 0; }
+.sc-art {
+  position: relative;
+  width: 100%; aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 18px 44px rgba(0, 0, 0, .45);
+  background:
+    radial-gradient(90% 130% at 18% 0%, rgba(0, 229, 255, .7), transparent 48%),
+    radial-gradient(110% 150% at 88% 100%, rgba(255, 43, 214, .65), transparent 52%),
+    linear-gradient(150deg, #2a0a66, #0B1024 55%, #320a52);
+}
+.sc-art > svg.prism-big {
+  position: absolute; inset: 0; margin: auto;
+  width: 92px; height: 92px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .5));
+}
+.sc-rings { position: absolute; inset: 0; display: grid; place-items: center; }
+.sc-rings i {
+  position: absolute;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28);
+  opacity: 0;
+}
+.playing .sc-rings i { animation: ring 3.2s var(--ease-out) infinite; }
+.playing .sc-rings i:nth-child(2) { animation-delay: 1.06s; }
+.playing .sc-rings i:nth-child(3) { animation-delay: 2.12s; }
+@keyframes ring {
+  0% { opacity: .7; transform: scale(.9); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+.sc-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 6px; flex-wrap: wrap; }
+.sc-title { font-size: 1.4rem; font-weight: 800; margin: 0; }
+.sc-artist { margin: 2px 0 0; color: var(--ink-soft); font-size: .94rem; }
+
+.waveform { width: 100%; height: 48px; margin: 14px 0 4px; }
+.waveform path { stroke-width: 3; stroke-linecap: round; fill: none; }
+.wave-dim { stroke: rgba(255, 255, 255, .22); }
+
+.sc-controls { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+.vol { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; color: var(--ink-faint); }
+.vol svg { width: 18px; height: 18px; }
+.vol input[type="range"] {
+  width: 130px;
+  accent-color: var(--cyan);
+}
+
+.queue h3 { font-size: 1.05rem; letter-spacing: .02em; margin-bottom: 14px; color: var(--ink-soft); text-transform: uppercase; font-size: .82rem; letter-spacing: .14em; }
+.queue ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.queue-row {
+  width: 100%;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: background .25s, border-color .25s, transform .4s var(--ease-spring);
+}
+.queue-row:hover { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .16); transform: translateX(4px); }
+.queue-row[aria-current="true"] {
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(0, 229, 255, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 22px rgba(0, 229, 255, .12);
+}
+.q-art {
+  width: 44px; height: 44px; flex: 0 0 auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.qa-1 { background: conic-gradient(from 40deg, #6A00FF, #00E5FF, #6A00FF); }
+.qa-2 { background: linear-gradient(140deg, #FF2BD6, #6A00FF); }
+.qa-3 { background: radial-gradient(circle at 30% 30%, #00E5FF, #073a8a); }
+.qa-4 { background: linear-gradient(200deg, #ffb02e, #FF2BD6 70%); }
+.qa-5 { background: conic-gradient(from 200deg, #0B1024, #00E5FF 40%, #FF2BD6 75%, #0B1024); }
+.q-meta { min-width: 0; display: grid; }
+.q-meta strong { font-size: .95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-meta em { font-style: normal; color: var(--ink-faint); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-time { margin-left: auto; color: var(--ink-faint); font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+.aura-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.aura-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-stroke);
+  background: rgba(255, 255, 255, .08);
+  color: var(--ink-soft);
+  font-size: .82rem; font-weight: 600;
+  transition: transform .4s var(--ease-spring), background .25s, color .25s, border-color .25s;
+}
+.aura-chip:hover {
+  background: rgba(0, 229, 255, .14);
+  border-color: rgba(0, 229, 255, .5);
+  color: var(--white);
+  transform: translateY(-2px);
+}
+
+/* ---------- Stats ---------- */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.stat {
+  border-radius: var(--radius-lg);
+  padding: 30px 26px;
+  text-align: center;
+  transition: transform .5s var(--ease-spring), box-shadow .3s;
+}
+.stat:hover { transform: translateY(-4px); box-shadow: var(--glass-edge), 0 16px 40px rgba(0, 0, 0, .3); }
+.stat-num {
+  display: block;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 800; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(110deg, var(--white), #9be9ff 55%, #ffa1ec);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.stat-label { display: block; margin-top: 6px; color: var(--ink-soft); font-size: .9rem; }
+
+/* ---------- Testimonials ---------- */
+
+.quotes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+}
+.quote {
+  border-radius: var(--radius-lg);
+  padding: 30px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+  transition: transform .5s var(--ease-spring), box-shadow .3s;
+}
+.quote:hover { transform: translateY(-5px) rotate(-.4deg); box-shadow: var(--glass-edge), 0 18px 44px rgba(0, 0, 0, .32); }
+.quote .stars { color: var(--cyan); letter-spacing: 3px; font-size: .9rem; }
+.quote blockquote { margin: 0; font-size: 1.02rem; line-height: 1.55; color: var(--ink); }
+.quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: .82rem; color: #fff;
+  border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.av-1 { background: linear-gradient(140deg, #6A00FF, #00E5FF); }
+.av-2 { background: linear-gradient(140deg, #FF2BD6, #6A00FF); }
+.av-3 { background: linear-gradient(140deg, #00E5FF, #FF2BD6); }
+.quote .who strong { display: block; font-size: .92rem; }
+.quote .who span { color: var(--ink-faint); font-size: .8rem; }
+
+/* ---------- Pricing ---------- */
+
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.tier {
+  position: relative;
+  border-radius: 28px;
+  padding: 34px 30px;
+  display: flex; flex-direction: column;
+  transition: transform .55s var(--ease-spring), opacity .35s, box-shadow .35s;
+}
+/* :has() — when one tier is hovered, gently recede its siblings */
+.tiers:has(.tier:hover) .tier:not(:hover) { opacity: .72; transform: scale(.985); }
+.tier:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--glass-edge), 0 22px 56px rgba(0, 0, 0, .38), 0 0 44px rgba(0, 229, 255, .1);
+}
+
+.tier-featured {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, .15), rgba(255, 255, 255, .1)) padding-box,
+    linear-gradient(140deg, var(--cyan), var(--violet) 45%, var(--magenta)) border-box;
+  box-shadow: var(--glass-edge), 0 14px 44px rgba(106, 0, 255, .35);
+}
+.tier-badge {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, var(--violet), var(--magenta));
+  box-shadow: 0 6px 18px var(--halo-magenta), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.tier h3 { font-size: 1.25rem; }
+.tier .tier-tag { color: var(--ink-faint); font-size: .88rem; margin: 6px 0 18px; }
+.price { display: flex; align-items: baseline; gap: 6px; margin-bottom: 22px; }
+.price strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; }
+.price span { color: var(--ink-faint); font-size: .9rem; }
+.tier ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 11px; }
+.tier li { padding-left: 26px; position: relative; color: var(--ink-soft); font-size: .93rem; }
+.tier li::before {
+  content: "";
+  position: absolute; left: 0; top: 7px;
+  width: 14px; height: 8px;
+  border-left: 2px solid var(--cyan);
+  border-bottom: 2px solid var(--cyan);
+  transform: rotate(-48deg);
+}
+.tier .btn { margin-top: auto; }
+
+/* ---------- CTA ---------- */
+
+.cta-panel {
+  border-radius: 34px;
+  padding: clamp(40px, 6vw, 76px) clamp(24px, 5vw, 70px);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-panel::before {
+  content: "";
+  position: absolute; inset: -40%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 28% 30%, rgba(0, 229, 255, .22), transparent 70%),
+    radial-gradient(42% 52% at 74% 72%, rgba(255, 43, 214, .22), transparent 70%);
+  animation: drift-a 40s ease-in-out infinite alternate;
+}
+.cta-panel > * { position: relative; }
+.cta-panel h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+.cta-panel p { color: var(--ink-soft); max-width: 52ch; margin: 16px auto 32px; }
+
+.cta-form {
+  display: flex; gap: 10px;
+  max-width: 520px; margin: 0 auto;
+  padding: 8px;
+  border-radius: 999px;
+}
+.cta-form:has(input:focus-visible) {
+  border-color: rgba(0, 229, 255, .55);
+  box-shadow: var(--glass-edge), 0 0 0 4px rgba(0, 229, 255, .15), var(--glass-drop);
+}
+.cta-form input {
+  flex: 1; min-width: 0;
+  border: 0; background: transparent;
+  color: var(--white);
+  font: inherit; font-size: .95rem;
+  padding: 10px 16px;
+  outline: none;
+}
+.cta-form input::placeholder { color: var(--ink-faint); }
+.form-note { min-height: 1.5em; margin: 14px 0 0; font-size: .9rem; color: var(--cyan); }
+.cta-form.sent { border-color: rgba(0, 229, 255, .5); }
+.cta-fine { margin-top: 18px !important; font-size: .82rem; color: var(--ink-faint) !important; }
+
+/* ---------- Footer ---------- */
+
+.site-footer { margin: 0 0 26px; }
+.footer-panel {
+  border-radius: 30px;
+  padding: clamp(34px, 5vw, 56px) clamp(24px, 4vw, 56px) 28px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 34px;
+}
+.footer-brand p { color: var(--ink-faint); font-size: .9rem; max-width: 30ch; margin: 14px 0 0; }
+.footer-col h3 {
+  font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-faint); margin-bottom: 16px;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.footer-col a {
+  color: var(--ink-soft); text-decoration: none; font-size: .92rem;
+  transition: color .2s;
+}
+.footer-col a:hover { color: var(--cyan); }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+  margin-top: 40px; padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+  color: var(--ink-faint); font-size: .84rem;
+}
+
+/* ---------- Gallery pill ---------- */
+
+.gallery-pill {
+  position: fixed; left: 16px; bottom: 16px; z-index: 1300;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: .88rem; font-weight: 700;
+  color: var(--white);
+  text-decoration: none;
+  transition: transform .45s var(--ease-spring), background .25s, box-shadow .3s;
+}
+.gallery-pill:hover {
+  transform: translateY(-2px);
+  background: var(--glass-fill-hover);
+  box-shadow: var(--glass-edge), 0 12px 32px rgba(0, 0, 0, .4), 0 0 24px var(--halo-cyan);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1020px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .player-card { margin-inline: auto; }
+  .showcase-panel { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .tiers { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; }
+  .tier-featured { order: -1; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  .nav-links li:not(.nav-cta-item) { display: none; }
+  .site-nav { gap: 10px; }
+  .hero-actions .btn { flex: 1 1 auto; }
+  .cta-form { flex-direction: column; border-radius: 26px; }
+  .cta-form .btn { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { padding: 22px 14px; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .sc-meta { flex-direction: column; align-items: flex-start; }
+  .vol { margin-left: 0; }
+}
+
+/* ---------- Reduced motion: calm the glass ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .marquee-track { animation: none !important; transform: none !important; }
+  .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .blob { animation: none !important; }
+  .player-card { transform: none !important; }
+}
+</style>
+</head>
+<body id="top">
+
+<div class="bg" aria-hidden="true">
+  <div class="blob blob-violet"></div>
+  <div class="blob blob-cyan"></div>
+  <div class="blob blob-magenta"></div>
+  <div class="blob blob-deep"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header>
+  <nav class="site-nav glass" id="site-nav" aria-label="Primary">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="pg-nav" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00E5FF"/>
+            <stop offset=".5" stop-color="#6A00FF"/>
+            <stop offset="1" stop-color="#FF2BD6"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 4 28 26H4Z" fill="none" stroke="url(#pg-nav)" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M2 16h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+        <path d="M21 14.5 30 11" stroke="#00E5FF" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M21.8 16h8.2" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M21 17.5 30 21" stroke="#FF2BD6" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      Prism
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#showcase">Now Playing</a></li>
+      <li><a href="#voices">Stories</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li class="nav-cta-item"><a class="btn btn-primary btn-sm nav-cta" href="#join">Get Prism</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> Spatial beta · Prism OS 3</span>
+        <h1 id="hero-title">Hear everything.<br><span class="grad-text">Feel everything.</span></h1>
+        <p class="lede">Prism bends 120 million lossless tracks through a player so light it disappears. Head-tracked spatial mixes wrap around you, daylists read your mood before you do, and your whole library follows you across every device — like light through glass.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#join">Start listening free</a>
+          <a class="btn btn-ghost" href="#features">See what's inside ↓</a>
+        </div>
+        <p class="hero-fineprint">
+          <span>Free forever plan</span>
+          <span>No card required</span>
+          <span>Cancel anytime</span>
+        </p>
+      </div>
+
+      <article class="player-card glass" id="hero-card" data-shine data-tilt data-player aria-label="Prism player preview">
+        <div class="player-top">
+          <span class="np-chip"><span class="np-dot" aria-hidden="true"></span> Now playing</span>
+          <button class="icon-btn like-btn" id="like-btn" type="button" aria-pressed="false" aria-label="Like this track">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 20S5 15.4 3 11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="player-main">
+          <div class="album-art" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <path d="M16 5 27 25H5Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M20.5 15 28 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+              <path d="M21.2 17h6.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>
+              <path d="M20.5 19 28 22" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+            </svg>
+            <span class="eq"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="player-meta">
+            <p class="track-title" id="np-title">Neon Cathedral</p>
+            <p class="track-artist" id="np-artist">Lumen Tide · Chromatic Dreams</p>
+            <p class="track-tags"><span>Lossless</span><span>Spatial</span></p>
+          </div>
+        </div>
+
+        <div class="player-progress">
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="time-row"><span id="time-now">1:24</span><span>3:47</span></div>
+        </div>
+
+        <div class="player-controls">
+          <button class="icon-btn ctrl-extra" type="button" aria-label="Shuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7h4l10 10h4"/><path d="M3 17h4l2.4-3"/><path d="M13.6 9.4 17 7h4"/><path d="m18 4 3 3-3 3"/><path d="m18 14 3 3-3 3"/>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Previous track">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 5h2v14H7zM20 5l-10 7 10 7z"/></svg>
+          </button>
+          <button class="play-btn" id="play-btn" data-play type="button" aria-pressed="false" aria-label="Play">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8.5 5.5 19 12 8.5 18.5z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Next track">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M15 5h2v14h-2zM4 5l10 7-10 7z"/></svg>
+          </button>
+          <button class="icon-btn ctrl-extra" type="button" aria-label="Repeat">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 10a4 4 0 0 1 4-4h9"/><path d="m14 3 3 3-3 3"/><path d="M20 14a4 4 0 0 1-4 4H7"/><path d="m10 21-3-3 3-3"/>
+            </svg>
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= PRESS MARQUEE ================= -->
+  <section class="press" aria-label="What the press is saying">
+    <div class="marquee">
+      <div class="marquee-track">
+        <span class="press-chip glass">“The player every other app will copy.” — <strong>WaveForm Mag</strong></span>
+        <span class="press-chip glass">★★★★★ “Lossless that actually sounds lossless.” — <strong>Bitrate</strong></span>
+        <span class="press-chip glass">“Daylists border on telepathy.” — <strong>The Daily Loop</strong></span>
+        <span class="press-chip glass">Audio App of the Year 2026 — <strong>Stereo Society</strong></span>
+        <span class="press-chip glass">“Glass UI done right, finally.” — <strong>Echo Review</strong></span>
+        <span class="press-chip glass">“Our studio switched in a weekend.” — <strong>Pulse FM</strong></span>
+        <span class="press-chip glass" aria-hidden="true">“The player every other app will copy.” — <strong>WaveForm Mag</strong></span>
+        <span class="press-chip glass" aria-hidden="true">★★★★★ “Lossless that actually sounds lossless.” — <strong>Bitrate</strong></span>
+        <span class="press-chip glass" aria-hidden="true">“Daylists border on telepathy.” — <strong>The Daily Loop</strong></span>
+        <span class="press-chip glass" aria-hidden="true">Audio App of the Year 2026 — <strong>Stereo Society</strong></span>
+        <span class="press-chip glass" aria-hidden="true">“Glass UI done right, finally.” — <strong>Echo Review</strong></span>
+        <span class="press-chip glass" aria-hidden="true">“Our studio switched in a weekend.” — <strong>Pulse FM</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head view-rise">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> Inside the glass</span>
+        <h2 id="features-title">Sound, refracted into <span class="grad-text">six superpowers</span></h2>
+        <p>Every feature passes one test: does it get out of the way of the music? If it glows, floats, or anticipates you — that's the point.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M4 14a8 8 0 0 1 16 0"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>
+            </svg>
+          </div>
+          <h3>Spatial Audio, head-tracked</h3>
+          <p>Prism renders a full soundstage around your skull and keeps it anchored as you move. Turn your head; the band stays on stage. Works with any headphones — no special hardware tax.</p>
+        </article>
+
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M3 12h2l2-5 3 10 3-14 3 12 2-3h3"/>
+            </svg>
+          </div>
+          <h3>True Lossless, end to end</h3>
+          <p>24-bit / 192 kHz FLAC from master to driver, with a signal path you can inspect in-app. No silent transcoding, no “high quality” asterisks. What the engineer heard is what you hear.</p>
+        </article>
+
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><circle cx="19" cy="4.5" r="1.4"/><circle cx="5" cy="19" r="1.2"/>
+            </svg>
+          </div>
+          <h3>Daylists by Aura</h3>
+          <p>Our on-device model studies the shape of your day — commute tempo, focus hours, the 11 p.m. comedown — and refracts it into playlists that feel hand-rolled. Eerily, repeatedly right.</p>
+        </article>
+
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 3v10m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </div>
+          <h3>Offline everything</h3>
+          <p>Download entire discographies in one tap, capped only by your storage. Smart sync swaps stale downloads for what Aura predicts you'll want on the plane. Airplane mode is just mode.</p>
+        </article>
+
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M3 17c6 0 6-10 12-10h6"/><path d="M3 7c6 0 6 10 12 10h6"/>
+            </svg>
+          </div>
+          <h3>Liquid Crossfade</h3>
+          <p>Beat-matched, key-aware transitions blend every track into the next like a resident DJ who never sleeps. Parties stop noticing the seams; so will your morning run.</p>
+        </article>
+
+        <article class="feature glass" data-shine data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>
+            </svg>
+          </div>
+          <h3>Live Lyrics, word by word</h3>
+          <p>Lyrics glide across the glass in sync with the vocal, with translations on long-press in 41 languages. Karaoke mode dims the lead vocal and hands you the cathedral.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE ================= -->
+  <section id="showcase" aria-labelledby="showcase-title">
+    <div class="wrap">
+      <div class="sec-head center view-rise">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> The player</span>
+        <h2 id="showcase-title">A player made of <span class="grad-text">light</span></h2>
+        <p>One pane of glass between you and the waveform. Queue, lyrics, and controls float exactly where your thumb expects them — then dissolve when the music starts.</p>
+      </div>
+
+      <div class="showcase-panel glass" data-player data-reveal>
+        <div class="sc-player">
+          <div class="sc-art" aria-hidden="true">
+            <svg class="prism-big" viewBox="0 0 32 32" focusable="false">
+              <defs>
+                <linearGradient id="pg-big" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#00E5FF"/>
+                  <stop offset=".55" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#FF2BD6"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 4 28 26H4Z" fill="none" stroke="url(#pg-big)" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M20.5 15.5 30 12" stroke="#00E5FF" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M21.4 17H30" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M20.5 18.5 30 22" stroke="#FF2BD6" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="sc-rings"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="sc-meta">
+            <div>
+              <p class="sc-title" id="sc-title">Neon Cathedral</p>
+              <p class="sc-artist" id="sc-artist">Lumen Tide · Chromatic Dreams · 2026</p>
+            </div>
+            <button class="play-btn" data-play type="button" aria-pressed="false" aria-label="Play in showcase player">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8.5 5.5 19 12 8.5 18.5z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+            </button>
+          </div>
+
+          <svg class="waveform" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="wg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#00E5FF"/>
+                <stop offset="1" stop-color="#FF2BD6"/>
+              </linearGradient>
+            </defs>
+            <path class="wave-dim" d="M82.5 9v30M87.5 17v14M92.5 11v26M97.5 6v36M102.5 13v22M107.5 2v44M112.5 16v16M117.5 10v28M122.5 18v12M127.5 8v32M132.5 14v20M137.5 4v40M142.5 12v24M147.5 17v14M152.5 7v34M157.5 15v18M162.5 10v28M167.5 5v38M172.5 16v16M177.5 11v26M182.5 18v12M187.5 13v22M192.5 9v30M197.5 19v10"/>
+            <path stroke="url(#wg)" d="M2.5 19v10M7.5 15v18M12.5 11v26M17.5 17v14M22.5 9v30M27.5 13v22M32.5 5v38M37.5 16v16M42.5 10v28M47.5 4v40M52.5 14v20M57.5 18v12M62.5 7v34M67.5 12v24M72.5 3v42M77.5 15v18"/>
+          </svg>
+
+          <div class="sc-controls">
+            <button class="icon-btn" type="button" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 5h2v14H7zM20 5l-10 7 10 7z"/></svg>
+            </button>
+            <button class="icon-btn" type="button" aria-label="Next track">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M15 5h2v14h-2zM4 5l10 7-10 7z"/></svg>
+            </button>
+            <label class="vol">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+              </svg>
+              <span class="visually-hidden">Volume</span>
+              <input type="range" min="0" max="100" value="72">
+            </label>
+          </div>
+        </div>
+
+        <aside class="queue" aria-label="Up next queue">
+          <h3>Up next</h3>
+          <ol>
+            <li>
+              <button class="queue-row" type="button" aria-current="true" data-title="Neon Cathedral" data-artist="Lumen Tide · Chromatic Dreams · 2026">
+                <span class="q-art qa-1" aria-hidden="true"></span>
+                <span class="q-meta"><strong>Neon Cathedral</strong><em>Lumen Tide</em></span>
+                <span class="q-time">3:47</span>
+              </button>
+            </li>
+            <li>
+              <button class="queue-row" type="button" aria-current="false" data-title="Glasswork" data-artist="Mira &amp; The Halos · Soft Architecture · 2025">
+                <span class="q-art qa-2" aria-hidden="true"></span>
+                <span class="q-meta"><strong>Glasswork</strong><em>Mira &amp; The Halos</em></span>
+                <span class="q-time">4:02</span>
+              </button>
+            </li>
+            <li>
+              <button class="queue-row" type="button" aria-current="false" data-title="Ultraviolet Run" data-artist="Cassette Era · Night Physics · 2026">
+                <span class="q-art qa-3" aria-hidden="true"></span>
+                <span class="q-meta"><strong>Ultraviolet Run</strong><em>Cassette Era</em></span>
+                <span class="q-time">2:58</span>
+              </button>
+            </li>
+            <li>
+              <button class="queue-row" type="button" aria-current="false" data-title="Saltwater Synth" data-artist="Field Notes · Estuary · 2024">
+                <span class="q-art qa-4" aria-hidden="true"></span>
+                <span class="q-meta"><strong>Saltwater Synth</strong><em>Field Notes</em></span>
+                <span class="q-time">3:31</span>
+              </button>
+            </li>
+            <li>
+              <button class="queue-row" type="button" aria-current="false" data-title="Afterglow Avenue" data-artist="Pale Circuit · Sodium Lights · 2025">
+                <span class="q-art qa-5" aria-hidden="true"></span>
+                <span class="q-meta"><strong>Afterglow Avenue</strong><em>Pale Circuit</em></span>
+                <span class="q-time">4:15</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="aura-row" aria-label="Aura suggested daylists">
+            <button class="aura-chip" type="button">morning glass run</button>
+            <button class="aura-chip" type="button">violet hour focus</button>
+            <button class="aura-chip" type="button">neon nostalgia</button>
+            <button class="aura-chip" type="button">rain on the skylight</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section id="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <div class="sec-head center view-rise">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> Social proof</span>
+        <h2 id="stats-title">The numbers <span class="grad-text">sing</span></h2>
+        <p>Thirty-eight million people pressed play this month. Here's what they're playing it on.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat glass" data-reveal>
+          <span class="stat-num" data-count="120" data-suffix="M">120M</span>
+          <span class="stat-label">lossless tracks, mastered to source</span>
+        </div>
+        <div class="stat glass" data-reveal>
+          <span class="stat-num" data-count="38" data-suffix="M">38M</span>
+          <span class="stat-label">monthly listeners across 190 regions</span>
+        </div>
+        <div class="stat glass" data-reveal>
+          <span class="stat-num" data-count="612" data-suffix="K">612K</span>
+          <span class="stat-label">independent artists paid every month</span>
+        </div>
+        <div class="stat glass" data-reveal>
+          <span class="stat-num" data-count="4.9" data-decimals="1" data-suffix="★">4.9★</span>
+          <span class="stat-label">average rating across app stores</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section id="voices" aria-labelledby="voices-title">
+    <div class="wrap">
+      <div class="sec-head view-rise">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> Listener stories</span>
+        <h2 id="voices-title">Heard around <span class="grad-text">the world</span></h2>
+        <p>Producers, runners, and certified playlist hoarders on what changed when the glass cleared.</p>
+      </div>
+
+      <div class="quotes-grid">
+        <figure class="quote glass" data-reveal>
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <blockquote>“Switching to Prism felt like cleaning my glasses. I sent my own mixes through the lossless path and heard reverb tails I'd forgotten I printed. Now the whole studio runs reference playback through it.”</blockquote>
+          <figcaption>
+            <span class="avatar av-1" aria-hidden="true">JO</span>
+            <span class="who"><strong>June Okafor</strong><span>Producer · Lagos</span></span>
+          </figcaption>
+        </figure>
+
+        <figure class="quote glass" data-reveal>
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <blockquote>“The daylists are scary good. Tuesday, 6:40 a.m., it queued the exact tempo my legs needed before I knew I was running. Liquid Crossfade through kilometre eight should be illegal.”</blockquote>
+          <figcaption>
+            <span class="avatar av-2" aria-hidden="true">TM</span>
+            <span class="who"><strong>Theo Marchetti</strong><span>Runner &amp; playlist hoarder · Turin</span></span>
+          </figcaption>
+        </figure>
+
+        <figure class="quote glass" data-reveal>
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <blockquote>“I A/B-tested the Studio tier against my vinyl rig for a month. The gap is gone — and the records don't follow me onto the metro. Spatial mode on the Bombay Bicycle Club catalogue is a religious experience.”</blockquote>
+          <figcaption>
+            <span class="avatar av-3" aria-hidden="true">PR</span>
+            <span class="who"><strong>Priya Raman</strong><span>Audio engineer · Bengaluru</span></span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="sec-head center view-rise">
+        <span class="eyebrow glass"><span class="dot" aria-hidden="true"></span> Plans</span>
+        <h2 id="pricing-title">Pick your pane of <span class="grad-text">glass</span></h2>
+        <p>Start free, stay free, or go full spectrum. Every paid plan pays artists 1.4× the industry average per stream.</p>
+      </div>
+
+      <div class="tiers">
+        <article class="tier glass" data-reveal aria-label="Glass free plan">
+          <h3>Glass</h3>
+          <p class="tier-tag">For the curious listener</p>
+          <p class="price"><strong>$0</strong><span>/ forever</span></p>
+          <ul>
+            <li>Full catalogue with smart shuffle</li>
+            <li>Aura daylists, refreshed daily</li>
+            <li>One pinned offline playlist</li>
+            <li>High-quality 320 kbps streams</li>
+            <li>Light, unobtrusive audio sponsorships</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="#join">Start with Glass</a>
+        </article>
+
+        <article class="tier glass tier-featured" data-reveal aria-label="Prism Plus plan, most popular">
+          <span class="tier-badge">Most popular</span>
+          <h3>Prism+</h3>
+          <p class="tier-tag">Everything, in lossless</p>
+          <p class="price"><strong>$10.99</strong><span>/ month</span></p>
+          <ul>
+            <li>True Lossless 24-bit FLAC streaming</li>
+            <li>Spatial Audio with head tracking</li>
+            <li>Unlimited downloads &amp; smart sync</li>
+            <li>Liquid Crossfade and live lyrics</li>
+            <li>Zero ads, zero interruptions</li>
+            <li>Listening stats with weekly Prism Recap</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="#join">Go Prism+</a>
+        </article>
+
+        <article class="tier glass" data-reveal aria-label="Studio plan">
+          <h3>Studio</h3>
+          <p class="tier-tag">For households &amp; audiophiles</p>
+          <p class="price"><strong>$19.99</strong><span>/ month</span></p>
+          <ul>
+            <li>Everything in Prism+, for 6 accounts</li>
+            <li>Hi-Res 192 kHz / 24-bit masters</li>
+            <li>Stem isolation: solo vocals or drums</li>
+            <li>DJ tools with key &amp; BPM lock</li>
+            <li>Early access to spatial live concerts</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="#join">Build your Studio</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <div class="cta-panel glass view-rise">
+        <h2 id="join-title">Step into the <span class="grad-text">light</span></h2>
+        <p>Drop your email and we'll send a link that signs you in on every device at once. First month of Prism+ is on us — no card, no catch, just sound.</p>
+        <form class="cta-form glass" id="cta-form" novalidate>
+          <label class="visually-hidden" for="cta-email">Email address</label>
+          <input id="cta-email" name="email" type="email" autocomplete="email" placeholder="you@wavelength.fm" required>
+          <button class="btn btn-primary" id="cta-submit" type="submit">Get early access</button>
+        </form>
+        <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
+        <p class="cta-fine">By joining you agree to receive one launch email and zero spam. Unsubscribe with a single tap.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-panel glass">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="pg-foot" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#00E5FF"/>
+                  <stop offset=".5" stop-color="#6A00FF"/>
+                  <stop offset="1" stop-color="#FF2BD6"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 4 28 26H4Z" fill="none" stroke="url(#pg-foot)" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M2 16h9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+              <path d="M21 14.5 30 11" stroke="#00E5FF" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M21.8 16h8.2" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M21 17.5 30 21" stroke="#FF2BD6" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Prism
+          </a>
+          <p>Hear everything, feel everything. White light in, full spectrum out — since 2024.</p>
+        </div>
+        <nav class="footer-col" aria-label="Product">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#showcase">The player</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#stats">Devices</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="#voices">About</a></li>
+            <li><a href="#voices">Careers</a></li>
+            <li><a href="#top">Press kit</a></li>
+            <li><a href="#join">Newsroom</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Resources">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#join">Support</a></li>
+            <li><a href="#features">For artists</a></li>
+            <li><a href="#showcase">Developers</a></li>
+            <li><a href="#pricing">Status</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Prism Audio, Inc. A fictional product, beautifully loud.</span>
+        <span>Made of light and glass · liquid-glass theme demo</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill glass" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+
+  var docEl = document.documentElement;
+  docEl.classList.add("js");
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { /* matchMedia unavailable — assume motion is fine */ }
+
+  /* ---------- 1. Glass nav: deepen on scroll ---------- */
+  var nav = document.getElementById("site-nav");
+  if (nav) {
+    var onScroll = function () {
+      nav.classList.toggle("scrolled", window.scrollY > 12);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- 2. Cursor-tracked specular shine (+ tilt on hero card) ---------- */
+  var shiny = document.querySelectorAll("[data-shine]");
+  Array.prototype.forEach.call(shiny, function (el) {
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--mx", (px * 100).toFixed(2) + "%");
+      el.style.setProperty("--my", (py * 100).toFixed(2) + "%");
+      if (!reduceMotion && el.hasAttribute("data-tilt")) {
+        el.style.setProperty("--ry", ((px - 0.5) * 7).toFixed(2) + "deg");
+        el.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
+      }
+    });
+    el.addEventListener("pointerleave", function () {
+      el.style.setProperty("--mx", "50%");
+      el.style.setProperty("--my", "30%");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    });
+  });
+
+  /* ---------- 3. Play / pause toggles (hero card + showcase) ---------- */
+  var playButtons = document.querySelectorAll("[data-play]");
+  Array.prototype.forEach.call(playButtons, function (btn) {
+    btn.addEventListener("click", function () {
+      var pressed = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", String(!pressed));
+      btn.setAttribute("aria-label", pressed ? "Play" : "Pause");
+      var host = btn.closest("[data-player]");
+      if (host) host.classList.toggle("playing", !pressed);
+    });
+  });
+
+  /* ---------- 4. Hero progress simulation ---------- */
+  var heroCard = document.getElementById("hero-card");
+  var fill = document.getElementById("progress-fill");
+  var timeNow = document.getElementById("time-now");
+  if (heroCard && fill && timeNow && window.requestAnimationFrame) {
+    var DURATION = 227;          /* 3:47 */
+    var elapsed = 84;            /* 1:24 — matches static markup */
+    var lastTs = null;
+    var fmt = function (s) {
+      s = Math.floor(s);
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    };
+    var step = function (ts) {
+      if (!heroCard.classList.contains("playing")) { lastTs = null; return; }
+      if (lastTs !== null) {
+        elapsed += (ts - lastTs) / 1000;
+        if (elapsed >= DURATION) elapsed = 0;
+        fill.style.width = ((elapsed / DURATION) * 100).toFixed(2) + "%";
+        timeNow.textContent = fmt(elapsed);
+      }
+      lastTs = ts;
+      window.requestAnimationFrame(step);
+    };
+    heroCard.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-play]")) {
+        lastTs = null;
+        window.requestAnimationFrame(step);
+      }
+    });
+  }
+
+  /* ---------- 5. Like button pop ---------- */
+  var likeBtn = document.getElementById("like-btn");
+  if (likeBtn) {
+    likeBtn.addEventListener("click", function () {
+      var on = likeBtn.getAttribute("aria-pressed") === "true";
+      likeBtn.setAttribute("aria-pressed", String(!on));
+      likeBtn.setAttribute("aria-label", on ? "Like this track" : "Unlike this track");
+    });
+  }
+
+  /* ---------- 6. Queue selection updates the showcase player ---------- */
+  var rows = document.querySelectorAll(".queue-row");
+  var scTitle = document.getElementById("sc-title");
+  var scArtist = document.getElementById("sc-artist");
+  Array.prototype.forEach.call(rows, function (row) {
+    row.addEventListener("click", function () {
+      Array.prototype.forEach.call(rows, function (r) {
+        r.setAttribute("aria-current", "false");
+      });
+      row.setAttribute("aria-current", "true");
+      if (scTitle && row.dataset.title) scTitle.textContent = row.dataset.title;
+      if (scArtist && row.dataset.artist) scArtist.textContent = row.dataset.artist;
+    });
+  });
+
+  /* ---------- 7. Scroll reveals (IO; CSS only hides when .js + motion OK) ---------- */
+  var revealEls = document.querySelectorAll("[data-reveal]");
+  if (revealEls.length) {
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: "0px 0px -40px 0px" });
+      Array.prototype.forEach.call(revealEls, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(revealEls, function (el) { el.classList.add("in"); });
+    }
+  }
+
+  /* ---------- 8. Stat counters (markup already holds final values) ---------- */
+  var counters = document.querySelectorAll("[data-count]");
+  if (counters.length && !reduceMotion && "IntersectionObserver" in window) {
+    var animateCount = function (el) {
+      var target = parseFloat(el.getAttribute("data-count"));
+      if (isNaN(target)) return;
+      var suffix = el.getAttribute("data-suffix") || "";
+      var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+      var start = null, DUR = 1400;
+      var frame = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / DUR, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * eased).toFixed(decimals) + suffix;
+        if (p < 1) window.requestAnimationFrame(frame);
+      };
+      window.requestAnimationFrame(frame);
+    };
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateCount(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    Array.prototype.forEach.call(counters, function (el) { cio.observe(el); });
+  }
+
+  /* ---------- 9. CTA form: never submits, always reassures ---------- */
+  var form = document.getElementById("cta-form");
+  var note = document.getElementById("form-note");
+  var emailInput = document.getElementById("cta-email");
+  var submitBtn = document.getElementById("cta-submit");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!emailInput || !note) return;
+      var value = (emailInput.value || "").trim();
+      var ok = value.length > 3 && value.indexOf("@") > 0 && value.indexOf(".") > 1;
+      if (emailInput.validity && typeof emailInput.validity.valid === "boolean") {
+        ok = ok && emailInput.validity.valid;
+      }
+      if (!ok) {
+        note.textContent = "That address looks a little refracted — mind checking it?";
+        emailInput.focus();
+        return;
+      }
+      form.classList.add("sent");
+      note.textContent = "You're on the list. Watch your inbox for a shimmer. ✨";
+      if (submitBtn) {
+        submitBtn.textContent = "You're in ✓";
+        submitBtn.disabled = true;
+      }
+      emailInput.value = "";
+    });
+  }
+})();
+</script>
+</body>
+</html>

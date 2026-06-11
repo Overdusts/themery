@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Loudmouth — the indie newsletter platform. Write loud. Get paid. No algorithm, no gatekeepers, no mercy.">
+<title>Loudmouth — Write loud. Get paid.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   LOUDMOUTH — NEO-BRUTALIST THEME DEMO
+   Borders 3px. Shadows 6px. Radius 0. Volume 11.
+   ============================================================ */
+
+@property --tilt {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --stripe-shift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  --cream: #FFF8F0;
+  --ink: #000000;
+  --yellow: #FFE600;
+  --pink: #FF90E8;
+  --lilac: #C4B5FD;
+  --paper: #FFFFFF;
+  /* derived accents (oklch overrides where supported) */
+  --pink-deep: #c2257e;
+  --pink-deep: oklch(0.56 0.22 350);
+  --ink-soft: rgba(0, 0, 0, 0.72);
+  --bw: 3px;
+  --shadow: 6px 6px 0 var(--ink);
+  --font-head: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.36 5.8%, 0.63 10.2%, 0.855 14.9%, 1.005 20.3%,
+      1.075 26.4%, 1.085 30.6%, 1.04 38.1%, 0.99 47.2%,
+      0.998 61.2%, 1.001 80.4%, 1
+    );
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: 96px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+::selection { background: var(--ink); color: var(--yellow); }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+p { margin: 0; text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+
+.wrap {
+  width: min(1180px, calc(100% - clamp(28px, 6vw, 80px)));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---------- the box: the one true neo-brutal primitive ---------- */
+.bx {
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+  border-radius: 0;
+}
+
+/* ---------- buttons: hover them INTO their shadow ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.85em 1.6em;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow);
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 1rem/1 var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 0;
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+}
+.btn:hover {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn:hover { background: color-mix(in oklab, var(--yellow) 78%, white); }
+.btn:active { transform: translate(6px, 6px) scale(0.985); box-shadow: 0 0 0 var(--ink); }
+.btn--pink { background: var(--pink); }
+.btn--pink:hover { background: color-mix(in oklab, var(--pink) 78%, white); }
+.btn--ink { background: var(--ink); color: var(--cream); }
+.btn--ink:hover { background: color-mix(in oklab, var(--ink) 82%, var(--lilac)); }
+.btn--paper { background: var(--paper); }
+.btn--paper:hover { background: color-mix(in oklab, var(--paper) 80%, var(--lilac)); }
+.btn--big { font-size: 1.2rem; padding: 1em 2em; }
+
+:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+.footer :focus-visible,
+.stats :focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* ---------- mono kicker labels ---------- */
+.kicker {
+  display: inline-block;
+  font: 700 0.78rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 0.55em 0.9em;
+  transform: rotate(-2deg);
+}
+
+.sec-head { max-width: 760px; margin-bottom: clamp(36px, 5vw, 56px); }
+.sec-head h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-top: 18px; }
+.sec-head p { margin-top: 16px; font-size: 1.1rem; color: var(--ink-soft); max-width: 60ch; }
+
+/* ---------- skip link ---------- */
+.skip {
+  position: fixed;
+  top: 12px; left: 12px;
+  z-index: 200;
+  padding: 0.7em 1.2em;
+  background: var(--ink);
+  color: var(--yellow);
+  font: 700 0.85rem var(--font-mono);
+  text-transform: uppercase;
+  text-decoration: none;
+  border: var(--bw) solid var(--ink);
+  transform: translateY(-260%);
+  transition: transform 0.2s var(--ease-out);
+}
+.skip:focus-visible { transform: translateY(0); outline-color: var(--yellow); }
+
+/* ---------- ticker marquee ---------- */
+.ticker {
+  background: var(--yellow);
+  border-bottom: var(--bw) solid var(--ink);
+  overflow: hidden;
+  user-select: none;
+}
+.ticker--rev { background: var(--lilac); border-top: var(--bw) solid var(--ink); border-bottom: var(--bw) solid var(--ink); }
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+.ticker--rev .ticker__track { animation-direction: reverse; }
+.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker__group {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.ticker__group span {
+  display: inline-block;
+  padding: 0.6em 0;
+  font: 700 0.82rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.ticker__group .tick-star { padding-inline: 1.1em; font-size: 0.9rem; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- nav ---------- */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--cream);
+  border-bottom: var(--bw) solid var(--ink);
+  transition: box-shadow 0.2s var(--ease-out);
+}
+@supports (backdrop-filter: blur(6px)) {
+  .site-head {
+    background: color-mix(in srgb, var(--cream) 86%, transparent);
+    backdrop-filter: blur(6px);
+  }
+}
+.site-head.is-stuck { box-shadow: 0 6px 0 var(--ink); }
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 1.35rem/1 var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  background: var(--pink);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 1.2rem;
+  transform: rotate(-4deg);
+  transition: transform 0.25s var(--ease-spring);
+}
+.brand:hover .brand__mark { transform: rotate(8deg) scale(1.08); }
+.brand em { font-style: normal; background: var(--yellow); border: 2px solid var(--ink); padding: 0 0.12em; }
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.nav__links a {
+  display: inline-block;
+  padding: 0.55em 0.8em;
+  font: 700 0.82rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border: var(--bw) solid transparent;
+  transition: background-color 0.12s linear, border-color 0.12s linear;
+}
+.nav__links a:hover { background: var(--yellow); border-color: var(--ink); }
+.nav__cta { font-size: 0.85rem; padding: 0.7em 1.1em; box-shadow: 4px 4px 0 var(--ink); }
+.nav__cta:hover { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.nav__right { display: flex; align-items: center; gap: 14px; }
+
+/* mobile menu (zero JS, pure <details>) */
+.nav-drop { display: none; position: relative; }
+.nav-drop summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.6em 1em;
+  font: 700 0.85rem/1 var(--font-mono);
+  text-transform: uppercase;
+  background: var(--lilac);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+.nav-drop summary::-webkit-details-marker { display: none; }
+.nav-drop[open] summary { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.nav-drop__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 230px;
+  display: grid;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow);
+  z-index: 95;
+}
+.nav-drop__panel a {
+  padding: 0.9em 1.1em;
+  font: 700 0.85rem var(--font-mono);
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: var(--bw) solid var(--ink);
+}
+.nav-drop__panel a:last-child { border-bottom: 0; }
+.nav-drop__panel a:hover { background: var(--yellow); }
+
+@media (max-width: 880px) {
+  .nav__links { display: none; }
+  .nav-drop { display: block; }
+}
+@media (max-width: 480px) {
+  .nav__cta { display: none; }
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  padding-block: clamp(56px, 8vw, 110px) clamp(72px, 9vw, 120px);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 1.5px, transparent 1.6px);
+  background-size: 26px 26px;
+}
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.hero h1 {
+  margin-top: 22px;
+  font-size: clamp(2.9rem, 8.6vw, 6.6rem);
+}
+.hero h1 .hl {
+  display: inline-block;
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow);
+  padding: 0.02em 0.14em;
+  margin-top: 0.08em;
+}
+.hero h1 .hl--yellow { background: var(--yellow); transform: rotate(-1.5deg); }
+.hero h1 .hl--pink { background: var(--pink); transform: rotate(1.2deg); }
+.hero__sub {
+  margin-top: 26px;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  max-width: 54ch;
+  color: var(--ink-soft);
+}
+.hero__sub strong { color: var(--ink); }
+
+.signup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 34px;
+  max-width: 560px;
+}
+.input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 0.9em 1em;
+  font: 500 1rem var(--font-mono);
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 0;
+  appearance: none;
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+.input::placeholder { color: rgba(0, 0, 0, 0.45); }
+.input:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.form-msg {
+  margin-top: 16px;
+  display: none;
+  width: fit-content;
+  padding: 0.7em 1em;
+  font: 700 0.85rem var(--font-mono);
+  text-transform: uppercase;
+  background: var(--lilac);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-1deg);
+}
+.form-msg.is-on { display: block; }
+@starting-style {
+  .form-msg.is-on { opacity: 0; transform: rotate(-1deg) translateY(8px); }
+}
+.form-msg.is-on { transition: opacity 0.3s ease, transform 0.4s var(--ease-spring); }
+
+.hero__fineprint {
+  margin-top: 18px;
+  font: 500 0.78rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* hero art column */
+.hero__art { position: relative; }
+.mega-card {
+  background: var(--lilac);
+  padding: clamp(24px, 3vw, 40px);
+  transform: rotate(1.5deg);
+}
+.mega-card svg { width: 100%; height: auto; }
+.burst {
+  position: absolute;
+  top: -46px;
+  right: -10px;
+  width: clamp(120px, 14vw, 164px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  --tilt: 8deg;
+  transform: rotate(var(--tilt));
+  transition: opacity 0.5s ease, transform 0.7s var(--ease-spring), --tilt 0.5s var(--ease-spring);
+}
+.burst:hover { --tilt: -4deg; }
+@starting-style {
+  .burst { opacity: 0; transform: rotate(40deg) scale(0.3); }
+}
+.burst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.burst b {
+  position: relative;
+  z-index: 1;
+  font: 700 0.72rem/1.25 var(--font-mono);
+  text-transform: uppercase;
+  text-align: center;
+  max-width: 70%;
+}
+.sticker {
+  display: inline-block;
+  padding: 0.7em 1em;
+  font: 700 0.8rem/1.35 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.hero__sticker-1 {
+  position: absolute;
+  bottom: -26px;
+  left: -14px;
+  background: var(--pink);
+  transform: rotate(-3deg);
+}
+.hero__sticker-2 {
+  position: absolute;
+  top: 38%;
+  left: -34px;
+  background: var(--yellow);
+  transform: rotate(2deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .burst { animation: wobble 7s ease-in-out infinite; }
+  @keyframes wobble {
+    0%, 100% { rotate: 0deg; }
+    50% { rotate: -7deg; }
+  }
+}
+@media (max-width: 980px) {
+  .hero__grid { grid-template-columns: 1fr; }
+  .hero__art { max-width: 520px; margin-top: 30px; }
+  .hero__sticker-2 { left: -8px; }
+  .burst { top: -36px; right: 4px; }
+}
+
+/* ---------- proof strip ---------- */
+.proof {
+  background: var(--lilac);
+  border-block: var(--bw) solid var(--ink);
+  padding-block: 22px;
+}
+.proof__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 26px;
+  font: 700 0.82rem/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.proof__label {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 0.5em 0.8em;
+  transform: rotate(-1.5deg);
+}
+.proof__row i { font-style: normal; opacity: 0.55; }
+
+/* ---------- features ---------- */
+.features { padding-block: clamp(72px, 9vw, 130px); }
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+}
+.feat {
+  container-type: inline-size;
+  padding: clamp(22px, 3vw, 30px);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+.feat:hover { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+.feat--yellow { background: var(--yellow); }
+.feat--pink { background: var(--pink); }
+.feat--lilac { background: var(--lilac); }
+.feat__head { display: flex; flex-direction: column; gap: 14px; }
+@container (min-width: 330px) {
+  .feat__head { flex-direction: row; align-items: center; }
+}
+.feat__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px; height: 56px;
+  font-size: 1.7rem;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-3deg);
+  transition: transform 0.3s var(--ease-spring);
+}
+.feat:hover .feat__icon { transform: rotate(6deg) scale(1.06); }
+.feat h3 { font-size: 1.25rem; }
+.feat p { margin-top: 14px; font-size: 0.98rem; line-height: 1.6; }
+@media (max-width: 980px) { .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .feat-grid { grid-template-columns: 1fr; } }
+
+/* ---------- caution tape divider ---------- */
+.tape {
+  height: 34px;
+  border-block: var(--bw) solid var(--ink);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--yellow) 0 24px,
+    var(--ink) 24px 48px
+  );
+  background-position-x: var(--stripe-shift);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tape { animation: tape-slide 1.4s linear infinite; }
+}
+@keyframes tape-slide {
+  to { --stripe-shift: 67.9px; }
+}
+
+/* ---------- showcase (editor mock) ---------- */
+.showcase {
+  padding-block: clamp(72px, 9vw, 130px);
+  background: var(--cream);
+}
+.showcase__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+.checklist { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+.checklist li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-weight: 500;
+}
+.checklist .chk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  margin-top: 2px;
+  background: var(--yellow);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.showcase__cta { margin-top: 32px; }
+
+.window { position: relative; background: var(--paper); }
+.window__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--lilac);
+  border-bottom: var(--bw) solid var(--ink);
+}
+.window__dot {
+  width: 16px; height: 16px;
+  border: var(--bw) solid var(--ink);
+  flex: none;
+}
+.window__dot--y { background: var(--yellow); }
+.window__dot--p { background: var(--pink); }
+.window__dot--l { background: var(--paper); }
+.window__title {
+  margin-left: 6px;
+  font: 700 0.72rem/1.3 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.window__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: var(--bw) solid var(--ink);
+  background: var(--cream);
+}
+.tool {
+  padding: 0.45em 0.7em;
+  font: 700 0.72rem/1 var(--font-mono);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out), background-color 0.12s linear;
+}
+.tool:hover { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); background: var(--yellow); }
+.tool--pay { background: var(--pink); }
+.window__body { padding: clamp(18px, 3vw, 30px); }
+.window__body h3 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); text-transform: none; letter-spacing: -0.01em; }
+.window__byline {
+  margin-top: 10px;
+  font: 500 0.72rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.window__body > p { margin-top: 16px; font-size: 0.95rem; line-height: 1.65; }
+.paywall-line {
+  margin-top: 22px;
+  padding: 0.7em 1em;
+  text-align: center;
+  font: 700 0.74rem/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--yellow);
+  border: var(--bw) dashed var(--ink);
+}
+.locked { margin-top: 16px; display: grid; gap: 10px; }
+.locked span {
+  display: block;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 28px, rgba(0,0,0,0.05) 28px 56px);
+  border: 2px solid rgba(0, 0, 0, 0.25);
+}
+.locked span:nth-child(2) { width: 86%; }
+.locked span:nth-child(3) { width: 62%; }
+.window__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: var(--bw) solid var(--ink);
+  background: var(--cream);
+  font: 500 0.72rem/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.window__status .btn { font-size: 0.74rem; padding: 0.7em 1em; box-shadow: 4px 4px 0 var(--ink); }
+.window__status .btn:hover { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.window__badge {
+  position: absolute;
+  right: -16px;
+  bottom: -22px;
+  background: var(--pink);
+  transform: rotate(3deg);
+  z-index: 2;
+}
+@media (max-width: 980px) {
+  .showcase__grid { grid-template-columns: 1fr; }
+  .window__badge { right: 4px; }
+}
+
+/* ---------- stats ---------- */
+.stats {
+  background: var(--ink);
+  color: var(--cream);
+  border-block: var(--bw) solid var(--ink);
+  padding-block: clamp(72px, 9vw, 120px);
+}
+.stats .kicker { background: var(--yellow); color: var(--ink); }
+.stats h2 { font-size: clamp(1.9rem, 4.5vw, 3.2rem); margin-top: 18px; max-width: 18ch; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+  margin-top: clamp(36px, 5vw, 56px);
+}
+.stat {
+  border: var(--bw) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--cream);
+  padding: clamp(20px, 2.5vw, 30px);
+  color: var(--ink);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+.stat:hover { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--cream); }
+.stat--yellow { background: var(--yellow); }
+.stat--pink { background: var(--pink); }
+.stat--lilac { background: var(--lilac); }
+.stat--paper { background: var(--paper); }
+.stat__num {
+  display: block;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat__label {
+  display: block;
+  margin-top: 12px;
+  font: 700 0.74rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 980px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .stat-grid { grid-template-columns: 1fr; } }
+
+/* ---------- pricing ---------- */
+.pricing { padding-block: clamp(72px, 9vw, 130px); }
+.bill-switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(36px, 5vw, 52px);
+  font: 700 0.85rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.bill-save {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0.4em 0.6em;
+  font-size: 0.72rem;
+  background: var(--pink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-2deg);
+}
+.switch { position: relative; display: inline-block; width: 76px; height: 38px; }
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.switch__track {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.switch__knob {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 26px; height: 26px;
+  background: var(--yellow);
+  border: var(--bw) solid var(--ink);
+  transition: transform 0.3s var(--ease-spring), background-color 0.2s linear;
+}
+.switch input:checked + .switch__track .switch__knob {
+  transform: translateX(38px);
+  background: var(--pink);
+}
+.switch input:focus-visible + .switch__track {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 36px);
+  align-items: stretch;
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 34px);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+}
+.plan:hover { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+.plan__name { font-size: 1.4rem; }
+.plan__tag {
+  margin-top: 8px;
+  font: 500 0.76rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.plan__price {
+  margin-top: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.plan__price .cur { font-size: 1.6rem; vertical-align: 0.9em; }
+.plan__price .num { font-size: clamp(3rem, 4.5vw, 3.8rem); }
+.plan__per {
+  display: block;
+  margin-top: 8px;
+  font: 500 0.74rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.price-y { display: none; }
+.pricing:has(#bill-toggle:checked) .price-m { display: none; }
+.pricing:has(#bill-toggle:checked) .price-y { display: inline; }
+.pricing.is-yearly .price-m { display: none; }
+.pricing.is-yearly .price-y { display: inline; }
+.plan__list { list-style: none; margin: 24px 0 28px; padding: 0; display: grid; gap: 11px; flex: 1; }
+.plan__list li {
+  display: flex;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.plan__list .ok {
+  flex: none;
+  font-weight: 700;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  width: 22px; height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.plan--loud {
+  position: relative;
+  background: var(--yellow);
+  transform: rotate(-2deg) scale(1.035);
+  box-shadow: 10px 10px 0 var(--ink);
+  z-index: 2;
+}
+.plan--loud:hover { transform: rotate(-2deg) scale(1.035) translate(10px, 10px); box-shadow: 0 0 0 var(--ink); }
+.plan--loud .ok { background: var(--pink); }
+.plan__flag {
+  position: absolute;
+  top: -20px;
+  right: -14px;
+  background: var(--pink);
+  transform: rotate(4deg);
+}
+.plan--loud .plan__tag, .plan--loud .plan__per { color: rgba(0, 0, 0, 0.78); }
+.pricing__note {
+  margin-top: clamp(32px, 4vw, 44px);
+  font: 500 0.8rem/1.7 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+.pricing__note s { text-decoration-color: var(--pink-deep); text-decoration-thickness: 2px; }
+@media (max-width: 980px) {
+  .plan-grid { grid-template-columns: 1fr; max-width: 520px; }
+  .plan--loud { transform: rotate(-1.2deg); }
+  .plan--loud:hover { transform: rotate(-1.2deg) translate(10px, 10px); }
+}
+
+/* ---------- testimonials ---------- */
+.yells {
+  background: var(--pink);
+  border-block: var(--bw) solid var(--ink);
+  padding-block: clamp(72px, 9vw, 130px);
+}
+.yells .sec-head p { color: rgba(0, 0, 0, 0.78); }
+.yell-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 34px);
+}
+.yell {
+  position: relative;
+  padding: clamp(22px, 3vw, 30px);
+  padding-top: 36px;
+  --tilt: 0deg;
+  transform: rotate(var(--tilt));
+  transition: transform 0.35s var(--ease-spring), --tilt 0.35s var(--ease-spring), box-shadow 0.2s var(--ease-out);
+}
+.yell:nth-child(odd) { --tilt: -1.6deg; }
+.yell:nth-child(even) { --tilt: 1.4deg; }
+.yell:nth-child(3n) { --tilt: -2.4deg; }
+.yell:hover { --tilt: 0deg; box-shadow: 9px 9px 0 var(--ink); }
+.yell::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: color-mix(in srgb, var(--yellow) 80%, transparent);
+  background-color: rgba(255, 230, 0, 0.8);
+  border: 2px solid rgba(0, 0, 0, 0.28);
+}
+.yell blockquote { margin: 0; font-size: 1.02rem; line-height: 1.55; font-weight: 500; }
+.yell blockquote::before { content: "“"; }
+.yell blockquote::after { content: "”"; }
+.yell figcaption {
+  margin-top: 18px;
+  font: 700 0.74rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.yell figcaption i { font-style: normal; display: block; color: var(--ink-soft); font-weight: 500; }
+@media (max-width: 980px) { .yell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .yell-grid { grid-template-columns: 1fr; } }
+
+/* ---------- FAQ ---------- */
+.faq { padding-block: clamp(72px, 9vw, 130px); }
+.faq__list { display: grid; gap: 18px; max-width: 860px; }
+.faq details { background: var(--paper); }
+.faq summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 1.1em 1.3em;
+  font: 700 1.05rem/1.3 var(--font-head);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.14s linear;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:hover { background: var(--yellow); }
+.faq summary::after {
+  content: "+";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  font-size: 1.3rem;
+  background: var(--lilac);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.3s var(--ease-spring), background-color 0.14s linear;
+}
+.faq details[open] summary::after {
+  content: "–";
+  transform: rotate(180deg);
+  background: var(--pink);
+}
+.faq details[open] summary { border-bottom: var(--bw) solid var(--ink); background: var(--yellow); }
+.faq__body { padding: 1.2em 1.3em 1.4em; font-size: 1rem; line-height: 1.65; color: var(--ink-soft); }
+.faq__body strong { color: var(--ink); }
+
+/* ---------- final CTA ---------- */
+.cta {
+  background: var(--yellow);
+  border-top: var(--bw) solid var(--ink);
+  padding-block: clamp(80px, 10vw, 140px);
+  text-align: center;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1.5px, transparent 1.6px);
+  background-size: 26px 26px;
+}
+.cta h2 { font-size: clamp(2.4rem, 6.5vw, 4.6rem); max-width: 16ch; margin-inline: auto; }
+.cta p { margin: 22px auto 0; max-width: 48ch; font-size: 1.12rem; }
+.cta .btn { margin-top: 36px; }
+.cta__small {
+  display: block;
+  margin-top: 20px;
+  font: 500 0.78rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ---------- footer ---------- */
+.footer {
+  background: var(--ink);
+  color: var(--cream);
+  padding-block: clamp(56px, 7vw, 90px) 110px;
+}
+.footer__giant {
+  font: 700 clamp(3rem, 11.5vw, 9.5rem)/0.95 var(--font-head);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  user-select: none;
+}
+@supports (-webkit-text-stroke: 2px #fff) {
+  .footer__giant {
+    color: transparent;
+    -webkit-text-stroke: 2.5px var(--cream);
+  }
+  .footer__giant:hover { color: var(--yellow); -webkit-text-stroke-color: var(--yellow); transition: color 0.25s linear; }
+}
+.footer__cols {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 48px);
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: clamp(32px, 4vw, 48px);
+  border-top: var(--bw) solid var(--cream);
+}
+.footer h3 {
+  font: 700 0.78rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--yellow);
+}
+.footer ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.footer ul a {
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.12s linear, color 0.12s linear;
+}
+.footer ul a:hover { background: var(--yellow); color: var(--ink); }
+.footer__blurb { font-size: 0.98rem; line-height: 1.65; color: rgba(255, 248, 240, 0.82); max-width: 34ch; }
+.footer__mini-form { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.footer__mini-form .input {
+  flex: 1 1 180px;
+  box-shadow: 4px 4px 0 var(--yellow);
+  border-color: var(--cream);
+}
+.footer__mini-form .btn {
+  box-shadow: 4px 4px 0 var(--yellow);
+  border-color: var(--cream);
+  font-size: 0.85rem;
+}
+.footer__mini-form .btn:hover { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--yellow); }
+.footer__mini-form .form-msg { box-shadow: 4px 4px 0 var(--yellow); }
+.footer__legal {
+  margin-top: clamp(40px, 5vw, 60px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  justify-content: space-between;
+  font: 500 0.74rem/1.7 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 248, 240, 0.65);
+}
+@media (max-width: 980px) { .footer__cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 540px) { .footer__cols { grid-template-columns: 1fr; } }
+
+/* ---------- gallery pill ---------- */
+.gallery-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 999;
+  padding: 0.55em 1em;
+  font: 700 0.8rem/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--yellow);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out), background-color 0.16s linear;
+}
+.gallery-pill:hover {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+  background: var(--pink);
+}
+
+/* ---------- scroll-driven reveals (visible by default) ---------- */
+.reveal { /* base state = fully visible; animation is pure enhancement */ }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-pop both var(--ease-out);
+      animation-timeline: view();
+      animation-range: entry 5% entry 42%;
+    }
+    @keyframes reveal-pop {
+      from { opacity: 0; transform: translateY(34px) rotate(var(--tilt, 0deg)); }
+      to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)); }
+    }
+  }
+}
+
+/* ---------- reduced motion: turn the volume down ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .ticker__track { animation: none !important; transform: none !important; }
+  .tape { animation: none !important; }
+  .burst { animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <div class="ticker__group">
+      <span>Write loud</span><span class="tick-star">✦</span>
+      <span>Get paid</span><span class="tick-star">✦</span>
+      <span>Own your list</span><span class="tick-star">✦</span>
+      <span>No algorithm</span><span class="tick-star">✦</span>
+      <span>Zero gatekeepers</span><span class="tick-star">✦</span>
+      <span>0% fees on Loud</span><span class="tick-star">✦</span>
+      <span>Inbox &gt; feed</span><span class="tick-star">✦</span>
+      <span>38,000 newsletters</span><span class="tick-star">✦</span>
+      <span>Make some noise</span><span class="tick-star">✦</span>
+      <span>Est. 2024</span><span class="tick-star">✦</span>
+    </div>
+    <div class="ticker__group">
+      <span>Write loud</span><span class="tick-star">✦</span>
+      <span>Get paid</span><span class="tick-star">✦</span>
+      <span>Own your list</span><span class="tick-star">✦</span>
+      <span>No algorithm</span><span class="tick-star">✦</span>
+      <span>Zero gatekeepers</span><span class="tick-star">✦</span>
+      <span>0% fees on Loud</span><span class="tick-star">✦</span>
+      <span>Inbox &gt; feed</span><span class="tick-star">✦</span>
+      <span>38,000 newsletters</span><span class="tick-star">✦</span>
+      <span>Make some noise</span><span class="tick-star">✦</span>
+      <span>Est. 2024</span><span class="tick-star">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<header class="site-head" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">📢</span>
+        LOUD<em>MOUTH</em>
+      </a>
+      <ul class="nav__links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#showcase">The Editor</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#yells">Wall of Yells</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav__right">
+        <a class="btn btn--pink nav__cta" href="#cta">Start yelling</a>
+        <details class="nav-drop">
+          <summary>Menu</summary>
+          <div class="nav-drop__panel">
+            <a href="#features">Features</a>
+            <a href="#showcase">The Editor</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#yells">Wall of Yells</a>
+            <a href="#faq">FAQ</a>
+            <a href="#cta">Start yelling</a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <span class="kicker">The indie newsletter platform</span>
+          <h1 id="hero-title">
+            Write <span class="hl hl--yellow">loud.</span><br>
+            Get <span class="hl hl--pink">paid.</span>
+          </h1>
+          <p class="hero__sub">
+            Loudmouth turns your hottest takes into a paid newsletter.
+            <strong>No algorithm to please. No feed to fight. No suit taking a cut of your rent money.</strong>
+            Just you, your subscribers, and a publish button the size of a fist.
+          </p>
+          <form class="signup" data-fake action="#cta" novalidate>
+            <label class="sr-only" for="hero-email">Your email address</label>
+            <input class="input" type="email" id="hero-email" name="email" placeholder="you@yourdomain.com" autocomplete="email" required>
+            <button class="btn btn--pink" type="submit">Claim your soapbox</button>
+            <p class="form-msg" role="status" aria-live="polite"></p>
+          </form>
+          <p class="hero__fineprint">Free for your first 1,000 subscribers. No credit card. No mercy.</p>
+        </div>
+
+        <div class="hero__art reveal">
+          <div class="bx mega-card">
+            <svg viewBox="0 0 220 170" role="img" aria-label="A loud cartoon megaphone blasting sound lines">
+              <polygon points="34,72 118,28 118,138 34,94" fill="#FFE600" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M118,28 Q160,83 118,138 Z" fill="#FF90E8" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="14" y="66" width="22" height="34" fill="#FFF8F0" stroke="#000" stroke-width="4"/>
+              <rect x="58" y="92" width="20" height="48" fill="#C4B5FD" stroke="#000" stroke-width="4" transform="rotate(8 68 116)"/>
+              <line x1="156" y1="50" x2="196" y2="32" stroke="#000" stroke-width="5" stroke-linecap="square"/>
+              <line x1="164" y1="83" x2="208" y2="83" stroke="#000" stroke-width="5" stroke-linecap="square"/>
+              <line x1="156" y1="116" x2="196" y2="134" stroke="#000" stroke-width="5" stroke-linecap="square"/>
+              <circle cx="196" cy="58" r="5" fill="#000"/>
+              <circle cx="202" cy="108" r="5" fill="#000"/>
+            </svg>
+          </div>
+          <div class="burst">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <polygon points="118,60 100.6,70.9 110.2,89 89.7,89.7 89,110.2 70.9,100.6 60,118 49.1,100.6 31,110.2 30.3,89.7 9.8,89 19.4,70.9 2,60 19.4,49.1 9.8,31 30.3,30.3 31,9.8 49.1,19.4 60,2 70.9,19.4 89,9.8 89.7,30.3 110.2,31 100.6,49.1"
+                fill="#FFE600" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+            <b>0% fees on the Loud plan</b>
+          </div>
+          <span class="sticker hero__sticker-1">★ 4.9 from 12,000 writers</span>
+          <span class="sticker hero__sticker-2">New! Podcasts too 🎙</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROOF STRIP ============ -->
+  <section class="proof" aria-label="Press mentions">
+    <div class="wrap">
+      <p class="proof__row">
+        <span class="proof__label">As yelled about in</span>
+        <span>The Inkwell Review</span><i>✶</i>
+        <span>Side Project Weekly</span><i>✶</i>
+        <span>Hacker Daily</span><i>✶</i>
+        <span>The Creator Economist</span><i>✶</i>
+        <span>Niche Internet Magazine</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">What you get</span>
+        <h2 id="features-title">Everything you need. Nothing that beeps at you.</h2>
+        <p>Most newsletter tools are a growth-hacking casino with a text box attached. Loudmouth is the opposite: a very fast text box with a money printer attached.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="bx feat feat--yellow reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">✍️</span>
+            <h3>An editor that shuts up</h3>
+          </div>
+          <p>No AI popups. No "engagement tips." No paperclip with opinions. Just a fast page that autosaves every keystroke and gets out of your way like good software should.</p>
+        </article>
+        <article class="bx feat feat--pink reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">💸</span>
+            <h3>Paid subs in 90 seconds</h3>
+          </div>
+          <p>Connect a bank account, set a price, drop a paywall anywhere in a post — even mid-sentence, you menace. We handle tax, receipts, dunning, and refunds.</p>
+        </article>
+        <article class="bx feat feat--lilac reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">📈</span>
+            <h3>Growth without the gross</h3>
+          </div>
+          <p>Referral links, recommendation swaps with newsletters you actually respect, and zero dark patterns. Number of exit-intent popups we will ever ship: none.</p>
+        </article>
+        <article class="bx feat reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">📬</span>
+            <h3>Deliverability nerds on staff</h3>
+          </div>
+          <p>Dedicated IPs, automatic warm-up, and a team that argues with spam filters professionally — so you never have to type "check your promotions tab" again.</p>
+        </article>
+        <article class="bx feat feat--lilac reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">🧲</span>
+            <h3>Import in one click</h3>
+          </div>
+          <p>Bring your list from Substack, Mailchimp, Ghost, or a CSV you exported in a panic at 2 a.m. Subscribers, paid plans, full archive — everything comes with you.</p>
+        </article>
+        <article class="bx feat feat--yellow reveal">
+          <div class="feat__head">
+            <span class="feat__icon" aria-hidden="true">🔓</span>
+            <h3>Leave whenever</h3>
+          </div>
+          <p>Your list, your archive, your payment relationships. Export it all, any time, with one extremely unhidden button. We'd rather earn you monthly than trap you forever.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="tape" aria-hidden="true"></div>
+
+  <!-- ============ SHOWCASE ============ -->
+  <section class="showcase" id="showcase" aria-labelledby="showcase-title">
+    <div class="wrap">
+      <div class="showcase__grid">
+        <div>
+          <span class="kicker">The editor</span>
+          <h2 id="showcase-title" style="font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: 18px;">The soapbox, engineered.</h2>
+          <p style="margin-top: 16px; font-size: 1.1rem; color: var(--ink-soft); max-width: 52ch;">
+            This is the whole product: a page that loads instantly, saves obsessively, and publishes to thousands of inboxes before your coffee stops steaming.
+          </p>
+          <ul class="checklist">
+            <li><span class="chk" aria-hidden="true">✓</span> Autosave every keystroke — close the tab mid-rant, we dare you</li>
+            <li><span class="chk" aria-hidden="true">✓</span> Drop a paywall anywhere, including mid-sentence</li>
+            <li><span class="chk" aria-hidden="true">✓</span> Schedule sends in each subscriber's own timezone</li>
+            <li><span class="chk" aria-hidden="true">✓</span> One-click podcast version of any post, read by you</li>
+          </ul>
+          <div class="showcase__cta">
+            <a class="btn" href="#pricing">See what it costs →</a>
+          </div>
+        </div>
+
+        <div class="bx window reveal" role="img" aria-label="Mockup of the Loudmouth editor showing a draft newsletter with a paywall divider">
+          <div class="window__bar">
+            <span class="window__dot window__dot--y" aria-hidden="true"></span>
+            <span class="window__dot window__dot--p" aria-hidden="true"></span>
+            <span class="window__dot window__dot--l" aria-hidden="true"></span>
+            <span class="window__title">draft-042 — why I quit my job to write about soup</span>
+          </div>
+          <div class="window__tools" aria-hidden="true">
+            <span class="tool">B</span>
+            <span class="tool"><i>I</i></span>
+            <span class="tool">H2</span>
+            <span class="tool">🔗 Link</span>
+            <span class="tool">❝ Quote</span>
+            <span class="tool tool--pay">💸 Paywall</span>
+            <span class="tool">⏰ Schedule</span>
+          </div>
+          <div class="window__body">
+            <h3>Why I quit my job to write about soup</h3>
+            <p class="window__byline">Issue #042 · Mara Quist · 1,212 words · 6 min read</p>
+            <p>Eighteen months ago I had a corner desk, a 401(k), and a manager who said "let's circle back" the way other people breathe. Today I write about soup for 11,204 people, and nine percent of them pay me actual money to do it.</p>
+            <p>In this issue: the broth-to-noodle ratio discourse, why your stock is too shy, and the immersion blender incident I am now legally allowed to discuss.</p>
+            <div class="paywall-line">💸 — paid subscribers past this line — 💸</div>
+            <div class="locked" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="window__status">
+            <span>Saved 4 seconds ago</span>
+            <span style="display:flex; gap:10px;">
+              <span class="btn btn--paper" role="presentation">Preview</span>
+              <span class="btn btn--pink" role="presentation">Publish →</span>
+            </span>
+          </div>
+          <span class="sticker window__badge">+212 subs since Tuesday</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <span class="kicker">Receipts</span>
+      <h2 id="stats-title">Loud is a business model.</h2>
+      <div class="stat-grid">
+        <div class="stat stat--yellow reveal">
+          <span class="stat__num"><span data-count="38000">38,000</span>+</span>
+          <span class="stat__label">Newsletters yelling daily on Loudmouth</span>
+        </div>
+        <div class="stat stat--pink reveal">
+          <span class="stat__num">$<span data-count="12.6" data-decimals="1">12.6</span>M</span>
+          <span class="stat__label">Paid out to writers in 2025 alone</span>
+        </div>
+        <div class="stat stat--lilac reveal">
+          <span class="stat__num"><span data-count="99.2" data-decimals="1">99.2</span>%</span>
+          <span class="stat__label">Inbox placement rate, audited monthly</span>
+        </div>
+        <div class="stat stat--paper reveal">
+          <span class="stat__num"><span data-count="4">4</span> min</span>
+          <span class="stat__label">Median time from sign-up to first post</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Pricing</span>
+        <h2 id="pricing-title">Pick a volume.</h2>
+        <p>Three plans. One of them is obviously the right one, and we have not been subtle about it.</p>
+      </div>
+
+      <div class="bill-switch">
+        <span id="bill-label">Monthly</span>
+        <span class="switch">
+          <input type="checkbox" id="bill-toggle" aria-label="Switch to yearly billing — two months free">
+          <span class="switch__track" aria-hidden="true"><span class="switch__knob"></span></span>
+        </span>
+        <span>Yearly <span class="bill-save">2 mo free</span></span>
+      </div>
+
+      <div class="plan-grid">
+        <article class="bx plan reveal" aria-label="Whisper plan">
+          <h3 class="plan__name">Whisper</h3>
+          <p class="plan__tag">For finding your voice</p>
+          <p class="plan__price">
+            <span class="cur">$</span><span class="num">0</span>
+            <span class="plan__per">forever · no card required</span>
+          </p>
+          <ul class="plan__list">
+            <li><span class="ok" aria-hidden="true">✓</span> Up to 1,000 subscribers</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Unlimited posts &amp; full archive</li>
+            <li><span class="ok" aria-hidden="true">✓</span> yourname.loudmouth.ink subdomain</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Basic stats (opens, clicks, vibes)</li>
+            <li><span class="ok" aria-hidden="true">✓</span> 10% fee on paid posts</li>
+          </ul>
+          <a class="btn btn--paper" href="#cta">Start free</a>
+        </article>
+
+        <article class="bx plan plan--loud reveal" aria-label="Loud plan, most popular">
+          <span class="sticker plan__flag">Most loud ➜</span>
+          <h3 class="plan__name">Loud</h3>
+          <p class="plan__tag">For getting paid properly</p>
+          <p class="plan__price">
+            <span class="cur">$</span><span class="num price-m">12</span><span class="num price-y">10</span>
+            <span class="plan__per"><span class="price-m">per month, billed monthly</span><span class="price-y">per month, billed yearly</span></span>
+          </p>
+          <ul class="plan__list">
+            <li><span class="ok" aria-hidden="true">✓</span> Up to 10,000 subscribers</li>
+            <li><span class="ok" aria-hidden="true">✓</span> 0% platform fee — keep everything</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Custom domain &amp; full design control</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Paywalls, free trials, gift subs</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Referral program &amp; rec swaps</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Podcast feeds for every post</li>
+          </ul>
+          <a class="btn btn--pink" href="#cta">Go Loud →</a>
+        </article>
+
+        <article class="bx plan reveal" aria-label="Deafening plan">
+          <h3 class="plan__name">Deafening</h3>
+          <p class="plan__tag">For small empires</p>
+          <p class="plan__price">
+            <span class="cur">$</span><span class="num price-m">39</span><span class="num price-y">32</span>
+            <span class="plan__per"><span class="price-m">per month, billed monthly</span><span class="price-y">per month, billed yearly</span></span>
+          </p>
+          <ul class="plan__list">
+            <li><span class="ok" aria-hidden="true">✓</span> Unlimited subscribers</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Everything in Loud, obviously</li>
+            <li><span class="ok" aria-hidden="true">✓</span> 3 team seats with draft review</li>
+            <li><span class="ok" aria-hidden="true">✓</span> API, webhooks &amp; custom exports</li>
+            <li><span class="ok" aria-hidden="true">✓</span> Priority support from a human</li>
+            <li><span class="ok" aria-hidden="true">✓</span> White-glove migration concierge</li>
+          </ul>
+          <a class="btn btn--paper" href="#cta">Go Deafening</a>
+        </article>
+      </div>
+
+      <p class="pricing__note">
+        All prices in USD. Cancel anytime — we'll be sad, but loudly. Setup fees: <s>$99</s> never existed, we just like strikethrough.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="yells" id="yells" aria-labelledby="yells-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Wall of yells</span>
+        <h2 id="yells-title">12,000 writers. Zero indoor voices.</h2>
+        <p>Real quotes from real newsletters. We only lightly bullied them into saying these things.</p>
+      </div>
+      <div class="yell-grid">
+        <figure class="bx yell reveal">
+          <blockquote>I left a platform that rhymes with Bubstack and made rent off my soup newsletter in month one. MONTH ONE.</blockquote>
+          <figcaption>Mara Quist <i>Soup Theory · 11,204 subscribers</i></figcaption>
+        </figure>
+        <figure class="bx yell reveal">
+          <blockquote>The paywall button is so satisfying that I now paywall my own grocery lists. My partner pays. We're fine.</blockquote>
+          <figcaption>Dev Okafor <i>Terminal Velocity · 8,917 subscribers</i></figcaption>
+        </figure>
+        <figure class="bx yell reveal">
+          <blockquote>My open rate went from 31% to 58% after migrating. My therapist says I talk about deliverability too much now.</blockquote>
+          <figcaption>June Park <i>Worst Practices · 23,440 subscribers</i></figcaption>
+        </figure>
+        <figure class="bx yell reveal">
+          <blockquote>Loudmouth's export button is so prominent that I trust them completely and will therefore never use it.</blockquote>
+          <figcaption>Saul Brennan <i>The Friday Ledger · 6,302 subscribers</i></figcaption>
+        </figure>
+        <figure class="bx yell reveal">
+          <blockquote>I imported 40,000 subscribers during my lunch break. The CSV didn't even put up a fight.</blockquote>
+          <figcaption>Anaïs Dupont <i>Cold Takes Quarterly · 41,118 subscribers</i></figcaption>
+        </figure>
+        <figure class="bx yell reveal">
+          <blockquote>Finally, software that matches the energy of my opinions. My mother says it has made me worse. Subscriber count says otherwise.</blockquote>
+          <figcaption>Rico Vance <i>Unsolicited. · 17,096 subscribers</i></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">FAQ</span>
+        <h2 id="faq-title">Frequently yelled questions.</h2>
+        <p>Asked loudly, answered loudly. If yours isn't here, our support inbox is staffed by humans who type fast.</p>
+      </div>
+      <div class="faq__list">
+        <details class="bx">
+          <summary>Do I need an audience already?</summary>
+          <p class="faq__body">No. <strong>Forty percent of Loudmouth newsletters started with zero subscribers</strong> — usually one writer, one opinion, and a group chat that was tired of hearing it. Referral links, rec swaps, and a public archive that actually ranks on search engines do the slow, compounding work.</p>
+        </details>
+        <details class="bx">
+          <summary>What's the catch with the free plan?</summary>
+          <p class="faq__body">We take <strong>10% of paid-post revenue on Whisper</strong>, and that's the entire catch. No subscriber hostage-taking, no feature roulette, no surprise "legacy plan" email three years in. The moment 10% costs you more than $12 a month, upgrading to Loud pays for itself — which is exactly the point.</p>
+        </details>
+        <details class="bx">
+          <summary>Can I move my existing paid subscribers?</summary>
+          <p class="faq__body">Yes, including their billing. Our importer carries over <strong>subscribers, paid plans, comp lists, and your full archive</strong> from Substack, Ghost, Mailchimp, Beehiiv, or raw CSV. Deafening plans get a migration concierge — an actual person who has done this hundreds of times and enjoys it, worryingly.</p>
+        </details>
+        <details class="bx">
+          <summary>What happens if I want to leave?</summary>
+          <p class="faq__body">You press the big export button — it's on the main settings page, not buried in a sub-sub-menu behind a sad-face survey. You get <strong>your list, your archive, and your payment relationships</strong> in portable formats within minutes. Doors that lock from the outside are for furniture stores.</p>
+        </details>
+        <details class="bx">
+          <summary>Do you train AI on my writing?</summary>
+          <p class="faq__body"><strong>No. Never have, never will.</strong> It's in our terms of service in 72-point type, between the section about owning your work and the section confirming, again, that you own your work. Your weird little newsletter is yours.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <span class="kicker">Last call</span>
+      <h2 id="cta-title">Ready to make some noise?</h2>
+      <p>Your first 1,000 subscribers are free. Your first viral post is statistically about soup. Everything after that is yours to keep.</p>
+      <a class="btn btn--ink btn--big" href="#hero-email">Claim your soapbox 📢</a>
+      <span class="cta__small">2-minute setup · cancel anytime · 0% fees on paid plans</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ REVERSE TICKER ============ -->
+<div class="ticker ticker--rev" aria-hidden="true">
+  <div class="ticker__track">
+    <div class="ticker__group">
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>Write loud</span><span class="tick-star">✦</span>
+      <span>Get paid</span><span class="tick-star">✦</span>
+      <span>Own your words</span><span class="tick-star">✦</span>
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>No gatekeepers</span><span class="tick-star">✦</span>
+      <span>Inbox forever</span><span class="tick-star">✦</span>
+      <span>Built loud in Detroit</span><span class="tick-star">✦</span>
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>Make some noise</span><span class="tick-star">✦</span>
+    </div>
+    <div class="ticker__group">
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>Write loud</span><span class="tick-star">✦</span>
+      <span>Get paid</span><span class="tick-star">✦</span>
+      <span>Own your words</span><span class="tick-star">✦</span>
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>No gatekeepers</span><span class="tick-star">✦</span>
+      <span>Inbox forever</span><span class="tick-star">✦</span>
+      <span>Built loud in Detroit</span><span class="tick-star">✦</span>
+      <span>Loudmouth</span><span class="tick-star">✦</span>
+      <span>Make some noise</span><span class="tick-star">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <p class="footer__giant" aria-hidden="true">Loudmouth</p>
+    <div class="footer__cols">
+      <div>
+        <h3>The weekly yell</h3>
+        <p class="footer__blurb" style="margin-top:18px;">One email a week on growing a newsletter without losing your voice, your list, or your mind.</p>
+        <form class="footer__mini-form" data-fake action="#" novalidate>
+          <label class="sr-only" for="footer-email">Your email address</label>
+          <input class="input" type="email" id="footer-email" name="email" placeholder="you@anywhere.com" autocomplete="email" required>
+          <button class="btn" type="submit">Subscribe</button>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <nav aria-label="Product links">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#showcase">The editor</a></li>
+          <li><a href="#features">Paywalls</a></li>
+          <li><a href="#features">Podcasts</a></li>
+          <li><a href="#features">Stats</a></li>
+          <li><a href="#faq">Import</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Writer links">
+        <h3>Writers</h3>
+        <ul>
+          <li><a href="#yells">Wall of yells</a></li>
+          <li><a href="#yells">Featured newsletters</a></li>
+          <li><a href="#faq">Creator handbook</a></li>
+          <li><a href="#cta">Loudmouth Live</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company links">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#top">About</a></li>
+          <li><a href="#top">Manifesto</a></li>
+          <li><a href="#top">Careers (we're loud)</a></li>
+          <li><a href="#top">Press kit</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal links">
+        <h3>Legal</h3>
+        <ul>
+          <li><a href="#faq">Terms</a></li>
+          <li><a href="#faq">Privacy</a></li>
+          <li><a href="#faq">The 72pt AI clause</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 Loudmouth Industries, Inc. Built loud in Detroit. ✊📢</span>
+      <span>Status: all systems yelling</span>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+
+  var prefersReduced = false;
+  try {
+    prefersReduced = !!(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) { /* no-op */ }
+
+  /* ---------- 1. fake forms: never submit, yell success instead ---------- */
+  var forms = document.querySelectorAll("form[data-fake]");
+  Array.prototype.forEach.call(forms, function (form) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      var msg = form.querySelector(".form-msg");
+      if (!msg) return;
+      var value = input && typeof input.value === "string" ? input.value.trim() : "";
+      var valid = value.length > 3 && value.indexOf("@") > 0 && value.indexOf(".") > 1;
+      if (!valid) {
+        msg.textContent = "⚠ That email looks suspiciously quiet. Try again.";
+        msg.classList.add("is-on");
+        if (input) input.focus();
+        return;
+      }
+      msg.textContent = "✓ You're in. Check your inbox — we already yelled.";
+      msg.classList.add("is-on");
+      if (input) input.value = "";
+    });
+  });
+
+  /* ---------- 2. sticky nav: heavier shadow once scrolled ---------- */
+  var head = document.querySelector(".site-head");
+  if (head) {
+    var ticking = false;
+    var updateHead = function () {
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset || 0;
+      head.classList.toggle("is-stuck", y > 8);
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(updateHead);
+        } else {
+          updateHead();
+        }
+      }
+    }, { passive: true });
+    updateHead();
+  }
+
+  /* ---------- 3. stat count-up (markup already holds final values) ---------- */
+  var counters = document.querySelectorAll("[data-count]");
+  if (counters.length && "IntersectionObserver" in window &&
+      window.requestAnimationFrame && !prefersReduced) {
+    var fmt = function (value, decimals) {
+      try {
+        return value.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      } catch (e) {
+        return value.toFixed(decimals);
+      }
+    };
+    var runCount = function (el) {
+      var target = parseFloat(el.getAttribute("data-count"));
+      if (isNaN(target)) return;
+      var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10) || 0;
+      var duration = 900;
+      var start = null;
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var t = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt(target * eased, decimals);
+        if (t < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          el.textContent = fmt(target, decimals);
+        }
+      };
+      window.requestAnimationFrame(step);
+    };
+    var seen = [];
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && seen.indexOf(entry.target) === -1) {
+          seen.push(entry.target);
+          io.unobserve(entry.target);
+          runCount(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    Array.prototype.forEach.call(counters, function (el) { io.observe(el); });
+  }
+
+  /* ---------- 4. billing toggle: JS class mirrors the :has() rule ---------- */
+  var billToggle = document.getElementById("bill-toggle");
+  var pricingSection = document.querySelector(".pricing");
+  if (billToggle && pricingSection) {
+    var syncBilling = function () {
+      pricingSection.classList.toggle("is-yearly", !!billToggle.checked);
+    };
+    billToggle.addEventListener("change", syncBilling);
+    syncBilling();
+  }
+
+  /* ---------- 5. close mobile menu after choosing a link ---------- */
+  var drop = document.querySelector(".nav-drop");
+  if (drop) {
+    var dropLinks = drop.querySelectorAll("a");
+    Array.prototype.forEach.call(dropLinks, function (link) {
+      link.addEventListener("click", function () {
+        drop.removeAttribute("open");
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

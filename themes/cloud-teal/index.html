@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Meridian — Money, with a sense of direction</title>
+<meta name="description" content="Meridian is the personal finance app that gives every dollar a heading. Budgets that bend, savings on autopilot, and a clear view of where you're going.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MERIDIAN · cloud-teal · Transformative Teal on Cloud Dancer
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --cream:    #F0EEE9;   /* Cloud Dancer — page base, never pure white */
+  --paper:    #FAF8F4;   /* card surface */
+  --paper-2:  #F5F2EC;
+  --ink:      #1C1B19;   /* warm near-black */
+  --muted:    #5C574D;
+  --line:     #E8E0D5;   /* hairline borders */
+  --teal-900: #00585B;   /* deep teal — primary */
+  --teal-500: #14B8A6;   /* bright teal — interactive accents */
+  --mint:     #AADBC8;
+  --terra:    #CC5959;   /* counter-accent: the one negative number only */
+  --radius:   16px;
+  --radius-lg: 22px;
+
+  /* derived tints — hardcoded fallbacks first */
+  --mint-tint:  #E0EBE2;
+  --teal-tint:  #DBE8E1;
+  --btn-hover:  #0F7B78; /* fallback for relative-color hover */
+  --ring:       #7CCABB;
+  --shadow-soft: 0 1px 2px rgba(28,27,25,.04), 0 12px 32px -12px rgba(0,88,91,.18);
+  --shadow-lift: 0 2px 4px rgba(28,27,25,.05), 0 24px 48px -16px rgba(0,88,91,.26);
+  --spring: cubic-bezier(.22, 1, .36, 1);
+
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+}
+
+@supports (color: color-mix(in oklch, red, blue)) {
+  :root {
+    --mint-tint: color-mix(in oklch, var(--mint) 34%, var(--cream));
+    --teal-tint: color-mix(in oklch, var(--teal-500) 16%, var(--cream));
+    --ring: color-mix(in oklch, var(--teal-500) 65%, var(--cream));
+  }
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    /* brighter interactive teal derived from the deep primary */
+    --btn-hover: oklch(from var(--teal-900) calc(l + 0.1) c h);
+  }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.008 1.1%, 0.031 2.2%, 0.13 4.7%, 0.535 12.4%,
+      0.72 16.3%, 0.793 18.4%, 0.856 20.7%, 0.918 23.7%, 0.962 27%,
+      0.992 30.9%, 1.008 35.7%, 1.013 42.3%, 1.004 56.6%, 1);
+  }
+}
+
+@property --donut-from {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: var(--mint); color: var(--teal-900); }
+
+img, svg { display: block; max-width: 100%; }
+a { color: var(--teal-900); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--btn-hover); }
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0 0 .5em;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+.container { width: min(1140px, 92%); margin-inline: auto; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+/* ---------- shared bits ---------- */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .72rem; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--teal-900);
+  background: var(--mint-tint);
+  border: 1px solid var(--line);
+  padding: .35rem .85rem; border-radius: 999px;
+  margin-bottom: 1.1rem;
+}
+.eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--teal-500);
+}
+.section { padding-block: clamp(64px, 9vw, 116px); position: relative; }
+.section-head { max-width: 640px; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.section-head h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
+.section-head p { color: var(--muted); font-size: 1.06rem; margin: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  font: 600 .95rem/1 var(--sans);
+  padding: .95rem 1.6rem; border-radius: 999px;
+  border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color .25s var(--spring), color .25s var(--spring),
+              transform .35s var(--spring), box-shadow .35s var(--spring),
+              border-color .25s var(--spring);
+}
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn-primary {
+  background: var(--teal-900); color: var(--cream);
+  box-shadow: 0 10px 24px -10px rgba(0,88,91,.5);
+}
+.btn-primary:hover {
+  background: var(--btn-hover); color: #FDFCF9;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(20,184,166,.5);
+}
+.btn-ghost {
+  background: transparent; color: var(--teal-900);
+  border-color: var(--line);
+}
+.btn-ghost:hover {
+  border-color: var(--teal-500);
+  background: var(--teal-tint);
+  transform: translateY(-2px);
+}
+.btn-light {
+  background: var(--cream); color: var(--teal-900);
+}
+.btn-light:hover { background: #FDFCF9; transform: translateY(-2px); }
+
+/* ---------- header / nav ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(240, 238, 233, .92);
+  border-bottom: 1px solid transparent;
+}
+@supports (backdrop-filter: blur(10px)) {
+  .site-header {
+    background: rgba(240, 238, 233, .68);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes nav-solidify {
+    to { border-bottom-color: var(--line); box-shadow: 0 8px 24px -18px rgba(28,27,25,.35); }
+  }
+  .site-header {
+    animation: nav-solidify both;
+    animation-timeline: scroll();
+    animation-range: 0 140px;
+  }
+}
+.nav-wrap {
+  display: flex; align-items: center; gap: 1.5rem;
+  min-height: 70px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-family: var(--serif); font-size: 1.45rem; color: var(--ink);
+  text-decoration: none; margin-right: auto;
+}
+.brand svg { width: 28px; height: 28px; }
+.site-nav { display: flex; align-items: center; gap: .25rem; }
+.site-nav a {
+  position: relative;
+  font-size: .92rem; font-weight: 500; color: var(--ink);
+  text-decoration: none; padding: .5rem .85rem; border-radius: 999px;
+}
+.site-nav a::after {
+  content: ""; position: absolute; left: .85rem; right: .85rem; bottom: .3rem;
+  height: 2px; border-radius: 2px; background: var(--teal-500);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .3s var(--spring);
+}
+.site-nav a:hover::after, .site-nav a:focus-visible::after { transform: scaleX(1); }
+.nav-actions { display: flex; align-items: center; gap: .75rem; }
+.nav-actions .signin {
+  font-size: .92rem; font-weight: 600; color: var(--teal-900);
+  text-decoration: none; padding: .5rem .75rem;
+}
+.nav-actions .btn { padding: .7rem 1.25rem; font-size: .88rem; }
+
+.menu-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.burger {
+  display: none; flex-direction: column; gap: 5px;
+  padding: .8rem .6rem; cursor: pointer; border-radius: 8px;
+}
+.burger span {
+  width: 22px; height: 2px; border-radius: 2px; background: var(--ink);
+  transition: transform .3s var(--spring), opacity .2s;
+}
+.menu-toggle:focus-visible + .burger { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+@media (max-width: 880px) {
+  .burger { display: flex; }
+  .site-nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: .15rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: .75rem 4%;
+    display: none;
+    box-shadow: 0 24px 40px -24px rgba(28,27,25,.25);
+  }
+  .menu-toggle:checked ~ .site-nav { display: flex; }
+  .menu-toggle:checked ~ .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle:checked ~ .burger span:nth-child(2) { opacity: 0; }
+  .menu-toggle:checked ~ .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .site-nav a { padding: .8rem .6rem; }
+  .nav-actions .signin { display: none; }
+}
+@media (max-width: 480px) {
+  .nav-actions .btn { padding: .6rem .95rem; font-size: .82rem; }
+}
+
+/* ---------- hero ---------- */
+.hero { padding-block: clamp(48px, 7vw, 96px) clamp(64px, 8vw, 110px); overflow: clip; }
+.hero-grid {
+  display: grid; grid-template-columns: 1.05fr .95fr;
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.7rem, 6vw, 4.6rem);
+  margin-bottom: 1.1rem;
+}
+.hero h1 em {
+  font-style: italic; color: var(--teal-900);
+}
+.hero-lede {
+  font-size: 1.13rem; color: var(--muted); max-width: 33em;
+  margin: 0 0 1.8rem;
+}
+.hero-ctas { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.1rem; }
+.hero-fine {
+  display: flex; flex-wrap: wrap; gap: .4rem 1.1rem;
+  font-size: .82rem; color: var(--muted); margin: 0; padding: 0; list-style: none;
+}
+.hero-fine li { display: inline-flex; align-items: center; gap: .4rem; }
+.hero-fine svg { width: 14px; height: 14px; flex: none; }
+
+/* soft atmosphere blobs */
+.hero::before, .hero::after {
+  content: ""; position: absolute; border-radius: 50%;
+  pointer-events: none; z-index: -1;
+}
+.hero::before {
+  width: 560px; height: 560px; right: -160px; top: -120px;
+  background: radial-gradient(circle at 35% 35%, rgba(170,219,200,.55), rgba(170,219,200,0) 65%);
+}
+.hero::after {
+  width: 420px; height: 420px; left: -180px; bottom: -160px;
+  background: radial-gradient(circle at 60% 40%, rgba(20,184,166,.16), rgba(20,184,166,0) 70%);
+}
+
+/* entrance — @starting-style, harmless where unsupported */
+.hero-copy, .hero-stage {
+  opacity: 1; transform: none;
+  transition: opacity .8s ease, transform .9s var(--spring);
+}
+@starting-style {
+  .hero-copy { opacity: 0; transform: translateY(18px); }
+  .hero-stage { opacity: 0; transform: translateY(30px) scale(.97); }
+}
+
+/* ---------- account card mock ---------- */
+.hero-stage { position: relative; min-height: 480px; }
+.account-card {
+  position: relative; z-index: 2;
+  width: min(420px, 100%); margin-inline: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  padding: 1.5rem 1.5rem 1.1rem;
+}
+.account-top {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .8rem; color: var(--muted); margin-bottom: 1rem;
+}
+.account-top .acct-brand { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--ink); }
+.account-top .acct-brand i {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: conic-gradient(var(--teal-900) 0 50%, var(--teal-500) 50% 100%);
+}
+.balance-label { font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.balance {
+  font-family: var(--serif); font-size: clamp(2.4rem, 4vw, 3rem);
+  line-height: 1.05; color: var(--ink); font-variant-numeric: lining-nums;
+}
+.delta-chip {
+  display: inline-flex; align-items: center; gap: .35rem;
+  margin-top: .45rem; padding: .3rem .7rem; border-radius: 999px;
+  background: var(--mint-tint); border: 1px solid var(--line);
+  color: var(--teal-900); font-size: .78rem; font-weight: 600;
+}
+.delta-chip svg { width: 12px; height: 12px; }
+
+/* CSS-drawn area chart */
+.chart {
+  position: relative; height: 132px; margin: 1.2rem 0 .4rem;
+  border-bottom: 1px solid var(--line);
+  background-image: repeating-linear-gradient(
+    to top, transparent 0 32px, rgba(28,27,25,.05) 32px 33px);
+}
+.chart-fill {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(20,184,166,.34), rgba(20,184,166,.12) 55%, rgba(20,184,166,0));
+  clip-path: polygon(0% 100%, 0% 78%, 9% 72%, 18% 76%, 27% 60%, 36% 64%,
+    45% 48%, 54% 53%, 63% 38%, 72% 43%, 81% 28%, 90% 32%, 100% 16%, 100% 100%);
+}
+.chart-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-dot {
+  position: absolute; right: -4px; top: calc(16% - 4px);
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--teal-500); border: 2px solid var(--paper);
+  box-shadow: 0 0 0 0 rgba(20,184,166,.45);
+  animation: dot-pulse 2.4s ease-out infinite;
+}
+@keyframes dot-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(20,184,166,.45); }
+  70%  { box-shadow: 0 0 0 11px rgba(20,184,166,0); }
+  100% { box-shadow: 0 0 0 0 rgba(20,184,166,0); }
+}
+.chart-axis {
+  display: flex; justify-content: space-between;
+  font-size: .68rem; color: var(--muted); margin-bottom: .9rem;
+}
+.txn { display: flex; align-items: center; gap: .8rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+.txn-icon {
+  width: 38px; height: 38px; flex: none; border-radius: 12px;
+  display: grid; place-items: center; font-size: 1.05rem;
+  background: var(--mint-tint); border: 1px solid var(--line);
+}
+.txn-name { font-size: .88rem; font-weight: 600; }
+.txn-meta { font-size: .74rem; color: var(--muted); }
+.txn-amt { margin-left: auto; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.txn-amt.in { color: var(--teal-900); }
+
+/* floating chips */
+.float-chip {
+  position: absolute; z-index: 3;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-soft);
+  padding: .85rem 1rem; font-size: .8rem;
+}
+.chip-goal {
+  left: clamp(-22px, -2vw, 0px); bottom: 26px; width: 215px;
+  transform: rotate(-3.5deg);
+  animation: bob 7s ease-in-out infinite;
+}
+.chip-pace {
+  right: clamp(-14px, -1vw, 4px); top: -18px;
+  transform: rotate(2.5deg);
+  display: flex; align-items: center; gap: .55rem;
+  animation: bob 8s ease-in-out 1.2s infinite;
+}
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+.chip-goal .row { display: flex; justify-content: space-between; font-weight: 600; }
+.chip-goal .sub { color: var(--muted); font-size: .72rem; }
+.goal-bar {
+  height: 7px; border-radius: 99px; background: var(--teal-tint);
+  margin-top: .55rem; overflow: hidden;
+}
+.goal-bar i {
+  display: block; height: 100%; width: 64%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal-900), var(--teal-500));
+}
+.chip-pace .compass {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--teal-900); color: var(--mint);
+}
+.chip-pace strong { display: block; font-size: .8rem; }
+.chip-pace span { color: var(--muted); font-size: .72rem; }
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-stage { min-height: 0; margin-top: 1.4rem; }
+  .chip-goal { left: 0; }
+  .chip-pace { right: 0; }
+}
+@media (max-width: 420px) {
+  .chip-goal { width: 185px; bottom: 12px; }
+}
+
+/* ---------- press strip ---------- */
+.press { border-block: 1px solid var(--line); background: var(--paper-2); }
+.press-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.2rem, 4vw, 3rem); padding-block: clamp(28px, 4vw, 44px);
+}
+.press-grid figure { margin: 0; }
+.press-grid blockquote {
+  margin: 0; font-family: var(--serif); font-style: italic;
+  font-size: 1.06rem; line-height: 1.4; color: var(--ink);
+}
+.press-grid figcaption {
+  margin-top: .5rem; font-size: .72rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+@media (max-width: 880px) { .press-grid { grid-template-columns: 1fr; } }
+
+/* ---------- features ---------- */
+.feature-grid {
+  container-type: inline-size;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+.feature-card {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 1.7rem 1.6rem 1.6rem;
+  transition: transform .4s var(--spring), box-shadow .4s var(--spring), border-color .3s;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--mint);
+}
+.feature-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: grid; place-items: center; margin-bottom: 1.1rem;
+  background: var(--mint-tint); border: 1px solid var(--line);
+  color: var(--teal-900);
+  transition: transform .4s var(--spring), background-color .3s;
+}
+.feature-card:hover .feature-icon { transform: rotate(-6deg) scale(1.06); background: var(--mint); }
+.feature-card h3 { font-size: 1.45rem; margin-bottom: .4rem; }
+.feature-card p { color: var(--muted); font-size: .95rem; margin: 0 0 .9rem; }
+.feature-card .tag {
+  display: inline-block; font-size: .72rem; font-weight: 600;
+  color: var(--teal-900); background: var(--teal-tint);
+  border-radius: 999px; padding: .25rem .7rem;
+}
+@container (max-width: 760px) {
+  .feature-card { display: grid; grid-template-columns: 52px 1fr; gap: 0 1rem; }
+  .feature-card h3, .feature-card p, .feature-card .tag { grid-column: 2; }
+}
+@media (max-width: 880px) { .feature-grid { grid-template-columns: 1fr; } }
+
+/* ---------- budget / donut ---------- */
+.budget { background: var(--paper-2); border-block: 1px solid var(--line); }
+.budget-grid {
+  display: grid; grid-template-columns: minmax(280px, 420px) 1fr;
+  gap: clamp(2rem, 6vw, 5rem); align-items: center;
+}
+.donut-wrap { position: relative; width: min(340px, 80vw); margin-inline: auto; }
+.donut {
+  --donut-from: 0deg;
+  aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from var(--donut-from),
+    var(--teal-900) 0 42%,
+    var(--teal-500) 42% 62%,
+    #5FA193 62% 76%,
+    var(--mint) 76% 86%,
+    #D9CFBC 86% 94%,
+    #B9B3A4 94% 100%);
+  box-shadow: var(--shadow-soft);
+  transition: transform .5s var(--spring);
+}
+.donut-wrap:hover .donut { transform: scale(1.025) rotate(2deg); }
+.donut-hole {
+  position: absolute; inset: 17.5%;
+  border-radius: 50%; background: var(--paper-2);
+  display: grid; place-content: center; text-align: center;
+  border: 1px solid var(--line);
+}
+.donut-hole strong {
+  font-family: var(--serif); font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  font-weight: 400; line-height: 1.1;
+}
+.donut-hole span { font-size: .8rem; color: var(--muted); }
+.legend { list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; gap: .4rem; }
+.legend li {
+  display: grid; grid-template-columns: 14px 1fr auto auto;
+  align-items: center; gap: .7rem;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 12px; padding: .65rem .9rem;
+  font-size: .88rem;
+  transition: transform .3s var(--spring), border-color .25s, box-shadow .3s;
+}
+.legend li:hover { transform: translateX(5px); border-color: var(--mint); box-shadow: var(--shadow-soft); }
+.legend i { width: 12px; height: 12px; border-radius: 4px; }
+.legend .amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend .pct { color: var(--muted); font-size: .78rem; width: 3.2em; text-align: right; }
+/* the single negative number on the page — terracotta, nowhere else */
+.over-amt { color: var(--terra); font-weight: 700; }
+.over-note {
+  margin-top: 1rem; font-size: .85rem; color: var(--muted);
+  border-left: 3px solid var(--terra); padding-left: .8rem;
+}
+@media (max-width: 880px) { .budget-grid { grid-template-columns: 1fr; } }
+
+/* ---------- security band ---------- */
+.security {
+  background:
+    radial-gradient(ellipse 90% 70% at 85% 0%, rgba(170,219,200,.14), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 0% 100%, rgba(20,184,166,.12), transparent 60%),
+    var(--teal-900);
+  color: #E7F1EA;
+}
+.security .eyebrow { background: rgba(170,219,200,.14); border-color: rgba(170,219,200,.3); color: var(--mint); }
+.security .eyebrow::before { background: var(--mint); }
+.security h2 { color: #F4F1EA; }
+.security .section-head p { color: #BFD9CC; }
+.security-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+.security-card {
+  border: 1px solid rgba(170,219,200,.22);
+  background: rgba(240,238,233,.05);
+  border-radius: var(--radius); padding: 1.4rem 1.3rem;
+  transition: background-color .3s, transform .4s var(--spring), border-color .3s;
+}
+.security-card:hover {
+  background: rgba(240,238,233,.1);
+  border-color: rgba(170,219,200,.45);
+  transform: translateY(-4px);
+}
+.security-card svg { width: 30px; height: 30px; color: var(--mint); margin-bottom: .9rem; }
+.security-card h3 { font-size: 1.22rem; color: #F4F1EA; margin-bottom: .3rem; }
+.security-card p { font-size: .87rem; color: #BFD9CC; margin: 0; }
+@media (max-width: 1024px) { .security-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .security-grid { grid-template-columns: 1fr; } }
+
+/* ---------- stats ---------- */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid var(--line);
+}
+.stat {
+  padding: clamp(1.6rem, 3.5vw, 2.6rem) 1.2rem; text-align: center;
+  border-left: 1px solid var(--line);
+}
+.stat:first-child { border-left: 0; }
+.stat-num {
+  font-family: var(--serif); font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+  line-height: 1.05; color: var(--teal-900); display: block;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label { font-size: .84rem; color: var(--muted); }
+@media (max-width: 880px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(odd) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* ---------- testimonials ---------- */
+.quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.quote-card {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 1.7rem 1.6rem;
+  display: flex; flex-direction: column; gap: 1.2rem;
+  transition: transform .4s var(--spring), box-shadow .4s var(--spring), border-color .3s;
+}
+.quote-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); border-color: var(--mint); }
+.quote-card blockquote {
+  margin: 0; font-family: var(--serif); font-size: 1.22rem;
+  line-height: 1.42; color: var(--ink); flex: 1;
+}
+.quote-card blockquote em { color: var(--teal-900); }
+.quote-who { display: flex; align-items: center; gap: .8rem; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; color: var(--cream);
+  font-weight: 600; font-size: .85rem;
+}
+.av-1 { background: linear-gradient(135deg, var(--teal-900), var(--teal-500)); }
+.av-2 { background: linear-gradient(135deg, #2E6E62, var(--mint)); color: var(--teal-900); }
+.av-3 { background: linear-gradient(135deg, var(--teal-500), var(--mint)); color: var(--teal-900); }
+.quote-who strong { display: block; font-size: .9rem; }
+.quote-who span { font-size: .78rem; color: var(--muted); }
+.quote-stars { color: var(--teal-500); font-size: .85rem; letter-spacing: .15em; }
+@media (max-width: 880px) { .quote-grid { grid-template-columns: 1fr; } }
+
+/* ---------- pricing ---------- */
+.billing-switch {
+  display: inline-flex; align-items: center; gap: .8rem;
+  font-size: .9rem; font-weight: 500; margin-bottom: 2.4rem;
+  user-select: none;
+}
+.billing-switch .save {
+  font-size: .72rem; font-weight: 700; color: var(--teal-900);
+  background: var(--mint); border-radius: 999px; padding: .18rem .6rem;
+}
+.switch {
+  position: relative; display: inline-block;
+  width: 52px; height: 30px; cursor: pointer;
+}
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+.switch i {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: var(--teal-tint); border: 1px solid var(--line);
+  transition: background-color .3s;
+}
+.switch i::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--paper); border: 1px solid var(--line);
+  box-shadow: 0 2px 6px rgba(28,27,25,.18);
+  transition: transform .35s var(--spring), background-color .3s;
+}
+.switch input:checked + i { background: var(--teal-900); }
+.switch input:checked + i::after { transform: translateX(22px); background: var(--mint); }
+.switch input:focus-visible + i { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+.price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; align-items: stretch; }
+.price-card {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 1.9rem 1.7rem;
+  display: flex; flex-direction: column;
+  transition: transform .4s var(--spring), box-shadow .4s var(--spring), border-color .3s;
+}
+.price-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+.price-card h3 { font-size: 1.5rem; margin-bottom: .15rem; }
+.price-card .for { font-size: .85rem; color: var(--muted); margin: 0 0 1.3rem; }
+.price-row { display: flex; align-items: baseline; gap: .4rem; margin-bottom: 1.3rem; }
+.price-num {
+  font-family: var(--serif); font-size: 3rem; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.price-per { font-size: .82rem; color: var(--muted); }
+.price-card ul { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; gap: .55rem; flex: 1; }
+.price-card li { display: flex; gap: .6rem; font-size: .9rem; align-items: flex-start; }
+.price-card li svg { width: 16px; height: 16px; flex: none; margin-top: .2em; color: var(--teal-500); }
+.price-card .btn { width: 100%; }
+.price-featured {
+  background: var(--teal-900); color: var(--cream);
+  border-color: var(--teal-900);
+  box-shadow: 0 28px 56px -20px rgba(0,88,91,.5);
+}
+.price-featured h3 { color: #F4F1EA; }
+.price-featured .for, .price-featured .price-per { color: #BFD9CC; }
+.price-featured li svg { color: var(--mint); }
+.price-pop {
+  align-self: flex-start; font-size: .68rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  background: var(--mint); color: var(--teal-900);
+  border-radius: 999px; padding: .3rem .75rem; margin-bottom: 1rem;
+}
+/* :has() drives the billing toggle — monthly is the safe default */
+.price-y { display: none; }
+.pricing:has(#billing:checked) .price-m { display: none; }
+.pricing:has(#billing:checked) .price-y { display: inline; }
+@media (max-width: 980px) { .price-grid { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; } }
+
+/* ---------- FAQ ---------- */
+.faq-list { max-width: 760px; display: grid; gap: .7rem; }
+.faq-list details {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 0 1.4rem;
+  transition: border-color .25s;
+}
+.faq-list details[open] { border-color: var(--mint); }
+.faq-list summary {
+  cursor: pointer; list-style: none;
+  font-weight: 600; font-size: 1rem; padding: 1.1rem 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: "+"; font-family: var(--serif); font-size: 1.5rem;
+  color: var(--teal-900); line-height: 1; flex: none;
+  transition: rotate .35s var(--spring);
+}
+.faq-list details[open] summary::after { rotate: 45deg; }
+.faq-list details p { margin: 0; padding: 0 0 1.2rem; color: var(--muted); font-size: .93rem; max-width: 60ch; }
+@supports (interpolate-size: allow-keywords) {
+  .faq-list details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size .4s var(--spring), content-visibility .4s allow-discrete;
+  }
+  .faq-list details[open]::details-content { block-size: auto; }
+}
+
+/* ---------- CTA band ---------- */
+.cta-band {
+  background:
+    radial-gradient(ellipse 80% 120% at 90% 10%, rgba(20,184,166,.18), transparent 55%),
+    linear-gradient(135deg, var(--mint-tint), var(--paper));
+  border: 1px solid var(--line); border-radius: clamp(20px, 3vw, 32px);
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+  text-align: center;
+  position: relative; overflow: clip;
+}
+.cta-band h2 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+.cta-band p { color: var(--muted); max-width: 44ch; margin: 0 auto 1.8rem; }
+.cta-band .hero-ctas { justify-content: center; }
+.cta-compass {
+  position: absolute; right: -40px; bottom: -60px; width: 220px; height: 220px;
+  opacity: .14; pointer-events: none;
+  animation: slow-spin 60s linear infinite;
+}
+@keyframes slow-spin { to { rotate: 360deg; } }
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: clamp(48px, 7vw, 80px) 0 110px;
+  font-size: .9rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 2.5rem; margin-bottom: 3rem;
+}
+.footer-grid h3 { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: .9rem; }
+.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.footer-grid ul a { color: var(--ink); text-decoration: none; font-size: .9rem; }
+.footer-grid ul a:hover { color: var(--teal-900); text-decoration: underline; }
+.footer-brand p { color: var(--muted); max-width: 30ch; margin: .8rem 0 1.2rem; }
+.news-form { display: flex; gap: .5rem; max-width: 340px; }
+.news-form .field { flex: 1; position: relative; }
+.news-form input {
+  width: 100%; font: 500 .88rem var(--sans);
+  padding: .8rem 1rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  transition: border-color .25s, box-shadow .25s;
+}
+.news-form input::placeholder { color: var(--muted); }
+.news-form .field:has(input:focus-visible) input,
+.news-form input:focus-visible {
+  outline: none; border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--teal-tint);
+}
+.news-form .btn { padding: .8rem 1.2rem; font-size: .85rem; }
+.form-note { font-size: .78rem; color: var(--teal-900); min-height: 1.2em; margin: .5rem 0 0; }
+.footer-legal {
+  display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center;
+  border-top: 1px solid var(--line); padding-top: 1.6rem;
+  color: var(--muted); font-size: .78rem;
+}
+.footer-legal a { color: var(--muted); }
+@media (max-width: 880px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } .news-form { flex-direction: column; } }
+
+/* ---------- gallery pill ---------- */
+.gallery-pill {
+  position: fixed; left: 16px; bottom: 16px; z-index: 999;
+  display: inline-flex; align-items: center; gap: .4rem;
+  font: 600 .82rem var(--sans); text-decoration: none;
+  color: var(--teal-900); background: rgba(250,248,244,.9);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: .55rem 1rem;
+  box-shadow: var(--shadow-soft);
+  transition: background-color .25s, color .25s, transform .3s var(--spring);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .gallery-pill { background: rgba(250,248,244,.7); backdrop-filter: blur(10px); }
+}
+.gallery-pill:hover { background: var(--teal-900); color: var(--cream); transform: translateY(-2px); }
+
+/* ---------- scroll-driven reveals (visible by default) ---------- */
+.reveal { opacity: 1; transform: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(34px); }
+    }
+    .reveal {
+      animation: rise-in both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 38%;
+    }
+    @keyframes donut-sweep {
+      from { --donut-from: -110deg; opacity: .25; }
+    }
+    .donut {
+      animation: donut-sweep both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 55%;
+    }
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .chip-goal, .chip-pace, .chart-dot, .cta-compass { animation: none !important; }
+}
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="#top" aria-label="Meridian home">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none">
+        <circle cx="16" cy="16" r="14.5" stroke="#00585B" stroke-width="2"/>
+        <path d="M16 6 L19.5 16 L16 26 L12.5 16 Z" fill="#14B8A6"/>
+        <path d="M16 6 L19.5 16 L16 16 Z" fill="#00585B"/>
+        <circle cx="16" cy="16" r="2" fill="#F0EEE9"/>
+      </svg>
+      Meridian
+    </a>
+
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open menu">
+    <label class="burger" for="menu-toggle" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </label>
+
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#budget">Budget</a>
+      <a href="#security">Security</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="signin" href="#pricing">Sign in</a>
+      <a class="btn btn-primary" href="#pricing">Get Meridian</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero section" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">New · Spending pace forecasts</span>
+        <h1 id="hero-title">Money, with a <em>sense of direction.</em></h1>
+        <p class="hero-lede">
+          Meridian charts every account, every card, and every quiet little
+          subscription onto one calm map — then plots the route from where
+          your money is to where you actually want it to go.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#pricing">Start free in 4 minutes</a>
+          <a class="btn btn-ghost" href="#features">See how it works</a>
+        </div>
+        <ul class="hero-fine">
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="#00585B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Free for 30 days
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="#00585B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            No card required
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="#00585B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Cancel anytime
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-stage">
+        <div class="float-chip chip-pace" aria-hidden="true">
+          <span class="compass">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M10 3 L12.2 10 L10 17 L7.8 10 Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span><strong>On course</strong><span>Spending pace: steady</span></span>
+        </div>
+
+        <article class="account-card" aria-label="Preview of a Meridian account dashboard">
+          <div class="account-top">
+            <span class="acct-brand"><i aria-hidden="true"></i>Meridian</span>
+            <span>Everyday · 4821</span>
+          </div>
+          <span class="balance-label">Total balance</span>
+          <div class="balance">$24,180.55</div>
+          <span class="delta-chip">
+            <svg viewBox="0 0 12 12" aria-hidden="true" fill="none"><path d="M2 9 L6 4 L10 9" stroke="#00585B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            $1,284 added this month
+          </span>
+
+          <div class="chart" role="img" aria-label="Line chart of balance trending upward over the last six months">
+            <div class="chart-fill" aria-hidden="true"></div>
+            <svg class="chart-line" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="0,31.2 9,28.8 18,30.4 27,24 36,25.6 45,19.2 54,21.2 63,15.2 72,17.2 81,11.2 90,12.8 100,6.4"
+                fill="none" stroke="#00585B" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="chart-dot" aria-hidden="true"></span>
+          </div>
+          <div class="chart-axis" aria-hidden="true">
+            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+          </div>
+
+          <div class="txn">
+            <span class="txn-icon" aria-hidden="true">☕</span>
+            <span><span class="txn-name">Driftwood Coffee</span><br><span class="txn-meta">Today, 8:42 AM · Dining out</span></span>
+            <span class="txn-amt">$6.40</span>
+          </div>
+          <div class="txn">
+            <span class="txn-icon" aria-hidden="true">💼</span>
+            <span><span class="txn-name">Paycheck · Halcyon Studio</span><br><span class="txn-meta">Yesterday · Income</span></span>
+            <span class="txn-amt in">+$3,250.00</span>
+          </div>
+          <div class="txn">
+            <span class="txn-icon" aria-hidden="true">🌱</span>
+            <span><span class="txn-name">Auto-save · Kyoto fund</span><br><span class="txn-meta">Yesterday · Rule: payday sweep</span></span>
+            <span class="txn-amt">$120.00</span>
+          </div>
+        </article>
+
+        <div class="float-chip chip-goal" aria-hidden="true">
+          <span class="row"><span>Kyoto, April</span><span>64%</span></span>
+          <span class="sub">$3,210 saved of $5,000</span>
+          <span class="goal-bar"><i></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRESS ============ -->
+  <section class="press" aria-label="Press mentions">
+    <div class="container press-grid">
+      <figure class="reveal">
+        <blockquote>“The first budgeting app that feels like a deep breath instead of a guilt trip.”</blockquote>
+        <figcaption>The Ledger Review</figcaption>
+      </figure>
+      <figure class="reveal">
+        <blockquote>“Meridian turns the anxious scroll through your bank app into an actual plan.”</blockquote>
+        <figcaption>Fold Magazine</figcaption>
+      </figure>
+      <figure class="reveal">
+        <blockquote>“Quietly the best-designed piece of financial software we tested this year.”</blockquote>
+        <figcaption>Course Weekly</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2 id="features-title">Three instruments. One true north.</h2>
+        <p>Meridian doesn't drown you in dashboards. It gives you exactly the readings you need to stay on course — and stays out of the way otherwise.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M12 5 L14 12 L12 19 L10 12 Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <h3>Every account, one horizon</h3>
+          <p>Connect checking, savings, cards, loans, and brokerages in minutes. Meridian reconciles all of it into a single, honest net-worth line you can watch climb.</p>
+          <span class="tag">12,000+ institutions</span>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+              <path d="M4 18 V10 M9.5 18 V6 M15 18 V12 M20 18 V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M3 21 H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h3>Budgets that bend, not break</h3>
+          <p>Overspend on groceries? Meridian quietly rebalances the month around it instead of flashing red. Flexible envelopes, weekly pace checks, zero shame.</p>
+          <span class="tag">Adaptive envelopes</span>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+              <path d="M12 3 v6 M12 9 c-4 0 -7 2.5 -7 6.5 C5 19 8 21 12 21 s7 -2 7 -5.5 C19 11.5 16 9 12 9 Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M9 3 h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h3>Savings on autopilot</h3>
+          <p>Payday sweeps, round-ups, and goal-based rules move money the moment it lands — before you ever get the chance to miss it. Set the heading once.</p>
+          <span class="tag">Rules engine</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUDGET / DONUT ============ -->
+  <section class="budget section" id="budget" aria-labelledby="budget-title">
+    <div class="container budget-grid">
+      <div class="donut-wrap reveal">
+        <div class="donut" role="img" aria-label="Donut chart of June spending: housing 42 percent, groceries 20 percent, dining out 14 percent, transport 10 percent, wellness 8 percent, everything else 6 percent"></div>
+        <div class="donut-hole">
+          <strong data-donut-amount>$3,184</strong>
+          <span data-donut-cat>spent of $3,400 · June</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-head reveal" style="margin-bottom:1.2rem">
+          <span class="eyebrow">Budget</span>
+          <h2 id="budget-title">Every dollar, accounted for. Gently.</h2>
+          <p>One glance tells you where the month went — and where it's still going. Hover a category to see it in the dial.</p>
+        </div>
+        <ul class="legend reveal">
+          <li data-cat="Housing" data-amt="$1,340 · on track">
+            <i style="background:#00585B" aria-hidden="true"></i> Housing
+            <span class="amt">$1,340</span><span class="pct">42%</span>
+          </li>
+          <li data-cat="Groceries" data-amt="$640 · on track">
+            <i style="background:#14B8A6" aria-hidden="true"></i> Groceries
+            <span class="amt">$640</span><span class="pct">20%</span>
+          </li>
+          <li data-cat="Dining out" data-amt="$446 · over budget">
+            <i style="background:#5FA193" aria-hidden="true"></i> Dining out
+            <span class="amt over-amt">−$86.20 over</span><span class="pct">14%</span>
+          </li>
+          <li data-cat="Transport" data-amt="$318 · on track">
+            <i style="background:#AADBC8" aria-hidden="true"></i> Transport
+            <span class="amt">$318</span><span class="pct">10%</span>
+          </li>
+          <li data-cat="Wellness" data-amt="$255 · on track">
+            <i style="background:#D9CFBC" aria-hidden="true"></i> Wellness
+            <span class="amt">$255</span><span class="pct">8%</span>
+          </li>
+          <li data-cat="Everything else" data-amt="$185 · on track">
+            <i style="background:#B9B3A4" aria-hidden="true"></i> Everything else
+            <span class="amt">$185</span><span class="pct">6%</span>
+          </li>
+        </ul>
+        <p class="over-note reveal">Dining out drifted past its envelope — so Meridian trimmed next week's flexible categories by $21.55 each. Course corrected, no lecture given.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECURITY ============ -->
+  <section class="security section" id="security" aria-labelledby="security-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Security</span>
+        <h2 id="security-title">Your money's safe harbor.</h2>
+        <p>We can see the weather, never the cargo. Meridian is read-only by design — we can't move, hold, or touch a cent of your money.</p>
+      </div>
+      <div class="security-grid">
+        <article class="security-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3 L20 6 V11 C20 16 16.5 19.8 12 21 C7.5 19.8 4 16 4 11 V6 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M9 11.5 L11.2 14 L15.5 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Bank-grade encryption</h3>
+          <p>256-bit AES at rest, TLS 1.3 in transit. Credentials are tokenized — we never see or store your bank password.</p>
+        </article>
+        <article class="security-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="12" cy="15" r="1.6" fill="currentColor"/>
+          </svg>
+          <h3>Read-only connections</h3>
+          <p>Linked through audited aggregators with one-way access. Meridian can chart your money, never steer it.</p>
+        </article>
+        <article class="security-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 7.5 V12 L15 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h3>SOC 2 Type II audited</h3>
+          <p>Independent auditors review our controls every year, end to end. The report is available to every member on request.</p>
+        </article>
+        <article class="security-card reveal">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 12 C5.5 7.5 8.5 5.5 12 5.5 S18.5 7.5 21 12 C18.5 16.5 15.5 18.5 12 18.5 S5.5 16.5 3 12 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M5 5 L19 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <h3>Never sold, never shared</h3>
+          <p>Your data funds nothing but your own clarity. No ads, no brokers, no “anonymized partners.” Delete everything in one tap.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="section" aria-label="Meridian by the numbers" style="padding-block: clamp(40px, 6vw, 72px)">
+    <div class="container">
+      <div class="stats-grid reveal">
+        <div class="stat">
+          <span class="stat-num" data-count="812" data-suffix="k">812k</span>
+          <span class="stat-label">members charting a course</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="2.1" data-prefix="$" data-suffix="B" data-decimals="1">$2.1B</span>
+          <span class="stat-label">tracked every single month</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="92" data-suffix="%">92%</span>
+          <span class="stat-label">hit their first savings goal</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="4.9" data-decimals="1">4.9</span>
+          <span class="stat-label">average App Store rating</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="section" id="stories" aria-labelledby="stories-title" style="padding-top: clamp(24px, 4vw, 48px)">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Member stories</span>
+        <h2 id="stories-title">People who found their bearings.</h2>
+        <p>Real routes, plotted by real members. The destinations are theirs — the map is Meridian.</p>
+      </div>
+      <div class="quote-grid">
+        <article class="quote-card reveal">
+          <span class="quote-stars" aria-label="Five out of five stars">★★★★★</span>
+          <blockquote>“I went from three banking apps and a panic spreadsheet to <em>one quiet screen.</em> Eight months later I have a four-month emergency fund. First time in my life.”</blockquote>
+          <footer class="quote-who">
+            <span class="avatar av-1" aria-hidden="true">PR</span>
+            <span><strong>Priya Raman</strong><span>Product designer · Austin, TX</span></span>
+          </footer>
+        </article>
+        <article class="quote-card reveal">
+          <span class="quote-stars" aria-label="Five out of five stars">★★★★★</span>
+          <blockquote>“The pace forecast is the feature nobody told me I needed. It caught a runaway subscription month <em>before</em> it happened, not three weeks after.”</blockquote>
+          <footer class="quote-who">
+            <span class="avatar av-2" aria-hidden="true">MO</span>
+            <span><strong>Marcus Okafor</strong><span>Nurse practitioner · Chicago, IL</span></span>
+          </footer>
+        </article>
+        <article class="quote-card reveal">
+          <span class="quote-stars" aria-label="Five out of five stars">★★★★★</span>
+          <blockquote>“Freelance income is chaos. Meridian smooths it into a steady monthly ‘salary’ and quietly squirrels away the rest. <em>It thinks like a calm accountant.</em>”</blockquote>
+          <footer class="quote-who">
+            <span class="avatar av-3" aria-hidden="true">EM</span>
+            <span><strong>Elena Marsh</strong><span>Photographer · Portland, OR</span></span>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2 id="pricing-title">Honest fares for every voyage.</h2>
+        <p>Start free, stay free as long as you like. Upgrade when you want the full chart room.</p>
+      </div>
+
+      <div class="billing-switch reveal">
+        <span id="bill-monthly">Monthly</span>
+        <label class="switch">
+          <input type="checkbox" id="billing" aria-label="Toggle annual billing">
+          <i aria-hidden="true"></i>
+        </label>
+        <span id="bill-annual">Annual</span>
+        <span class="save">Save 20%</span>
+      </div>
+
+      <div class="price-grid">
+        <article class="price-card reveal">
+          <h3>Compass</h3>
+          <p class="for">For getting your bearings</p>
+          <div class="price-row">
+            <span class="price-num">$0</span>
+            <span class="price-per">forever</span>
+          </div>
+          <ul>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Link up to 2 accounts</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>One monthly budget with 8 envelopes</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Weekly course-check digest</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Net-worth horizon line</li>
+          </ul>
+          <a class="btn btn-ghost" href="#top">Start with Compass</a>
+        </article>
+
+        <article class="price-card price-featured reveal">
+          <span class="price-pop">Most popular</span>
+          <h3>Navigator</h3>
+          <p class="for">For steering with intent</p>
+          <div class="price-row">
+            <span class="price-num"><span class="price-m">$9</span><span class="price-y">$7.20</span></span>
+            <span class="price-per"><span class="price-m">/month</span><span class="price-y">/month · $86.40 billed yearly</span></span>
+          </div>
+          <ul>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited accounts and envelopes</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Spending pace forecasts</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto-save rules and round-ups</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Subscription radar and bill alerts</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Goal funds with target dates</li>
+          </ul>
+          <a class="btn btn-light" href="#top">Try Navigator free</a>
+        </article>
+
+        <article class="price-card reveal">
+          <h3>Crew</h3>
+          <p class="for">For households sailing together</p>
+          <div class="price-row">
+            <span class="price-num"><span class="price-m">$16</span><span class="price-y">$12.80</span></span>
+            <span class="price-per"><span class="price-m">/month</span><span class="price-y">/month · $153.60 billed yearly</span></span>
+          </div>
+          <ul>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Navigator</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 5 crew members</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Shared and private envelopes</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Allowance auto-transfers for kids</li>
+            <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Quarterly household reviews</li>
+          </ul>
+          <a class="btn btn-ghost" href="#top">Gather your Crew</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq" aria-labelledby="faq-title" style="padding-top: 0">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 id="faq-title">Questions, answered plainly.</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details>
+          <summary>Can Meridian move my money without asking?</summary>
+          <p>No — and not because we promise nicely, but because we can't. Connections are read-only at the protocol level. Auto-save rules generate transfer instructions that your own bank executes between your own accounts, and every rule can be paused with one tap.</p>
+        </details>
+        <details>
+          <summary>What happens when I overspend a category?</summary>
+          <p>Nothing dramatic. Meridian rebalances the remaining weeks of the month across your flexible envelopes and shows you exactly what changed. You'll see one calm note, not a wall of red.</p>
+        </details>
+        <details>
+          <summary>Does the free plan expire?</summary>
+          <p>Never. Compass is free forever with up to two linked accounts and a full monthly budget. The 30-day trial applies to Navigator and Crew, and you don't need a card to start it.</p>
+        </details>
+        <details>
+          <summary>Can I export or delete my data?</summary>
+          <p>Both, anytime. Export everything as CSV or JSON from Settings, or delete your account and every byte we hold in a single confirmed step. Deletion completes within 24 hours and is irreversible — the way it should be.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section" aria-labelledby="cta-title" style="padding-top: 0">
+    <div class="container">
+      <div class="cta-band reveal">
+        <svg class="cta-compass" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="#00585B" stroke-width="2"/>
+          <circle cx="50" cy="50" r="34" stroke="#00585B" stroke-width="1" stroke-dasharray="2 5"/>
+          <path d="M50 14 L57 50 L50 86 L43 50 Z" fill="#00585B"/>
+          <circle cx="50" cy="50" r="5" fill="#AADBC8"/>
+        </svg>
+        <span class="eyebrow">Begin the crossing</span>
+        <h2 id="cta-title">Find your true north.</h2>
+        <p>Four minutes to link an account. One month to feel the difference. Join 812,000 people who stopped guessing where the money went.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#pricing">Get Meridian free</a>
+          <a class="btn btn-ghost" href="#features">Explore the features</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Meridian home">
+          <svg viewBox="0 0 32 32" aria-hidden="true" fill="none">
+            <circle cx="16" cy="16" r="14.5" stroke="#00585B" stroke-width="2"/>
+            <path d="M16 6 L19.5 16 L16 26 L12.5 16 Z" fill="#14B8A6"/>
+            <path d="M16 6 L19.5 16 L16 16 Z" fill="#00585B"/>
+            <circle cx="16" cy="16" r="2" fill="#F0EEE9"/>
+          </svg>
+          Meridian
+        </a>
+        <p>Money, with a sense of direction. The calm map for everything you earn, owe, and dream about.</p>
+        <form class="news-form" novalidate>
+          <span class="field">
+            <label class="visually-hidden" for="news-email">Email address</label>
+            <input type="email" id="news-email" name="email" placeholder="you@somewhere.com" autocomplete="email">
+          </span>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </form>
+        <p class="form-note" data-form-note>Get the Compass letter — one honest money essay a month.</p>
+      </div>
+      <nav aria-label="Product">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#budget">Budgeting</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#stories">Member stories</a></li>
+          <li><a href="#top">About the crew</a></li>
+          <li><a href="#top">The Compass letter</a></li>
+          <li><a href="#top">Careers</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Support">
+        <h3>Support</h3>
+        <ul>
+          <li><a href="#faq">Help center</a></li>
+          <li><a href="#security">Trust &amp; safety</a></li>
+          <li><a href="#top">System status</a></li>
+          <li><a href="#top">Contact us</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <span>© 2026 Meridian Financial Labs. A fictional product, designed for a theme gallery.</span>
+      <a href="#top">Privacy</a>
+      <a href="#top">Terms</a>
+      <a href="#top">Accessibility</a>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+
+  var prefersReduced = false;
+  try {
+    prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { /* matchMedia unavailable — treat as no preference */ }
+
+  /* ---- 1. Stat count-up (final values are already in the HTML) ---- */
+  var stats = document.querySelectorAll(".stat-num[data-count]");
+  if (stats.length && "IntersectionObserver" in window && !prefersReduced) {
+    var fmt = function (el, value) {
+      var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
+      var prefix = el.getAttribute("data-prefix") || "";
+      var suffix = el.getAttribute("data-suffix") || "";
+      el.textContent = prefix + value.toFixed(decimals) + suffix;
+    };
+    var animate = function (el) {
+      var target = parseFloat(el.getAttribute("data-count"));
+      if (isNaN(target)) return;
+      var start = null, dur = 1300;
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        fmt(el, target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    var seen = new WeakSet();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !seen.has(entry.target)) {
+          seen.add(entry.target);
+          animate(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    stats.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---- 2. Donut legend hover updates the dial's center label ---- */
+  var amountEl = document.querySelector("[data-donut-amount]");
+  var catEl = document.querySelector("[data-donut-cat]");
+  var legendRows = document.querySelectorAll(".legend li[data-cat]");
+  if (amountEl && catEl && legendRows.length) {
+    var restAmount = amountEl.textContent;
+    var restCat = catEl.textContent;
+    legendRows.forEach(function (row) {
+      row.addEventListener("mouseenter", function () {
+        var amt = row.getAttribute("data-amt");
+        var cat = row.getAttribute("data-cat");
+        if (amt) amountEl.textContent = amt.split(" · ")[0];
+        if (cat && amt) catEl.textContent = cat + " · " + (amt.split(" · ")[1] || "");
+      });
+      row.addEventListener("mouseleave", function () {
+        amountEl.textContent = restAmount;
+        catEl.textContent = restCat;
+      });
+    });
+  }
+
+  /* ---- 3. Forms never submit; show a friendly note instead ---- */
+  var forms = document.querySelectorAll("form");
+  forms.forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var note = form.parentElement ? form.parentElement.querySelector("[data-form-note]") : null;
+      var input = form.querySelector("input[type='email']");
+      if (note) {
+        note.textContent = (input && input.value)
+          ? "Welcome aboard — the next Compass letter sails to " + input.value + "."
+          : "Add an email above and we'll send the Compass letter your way.";
+      }
+      if (input && input.value) input.value = "";
+    });
+  });
+
+  /* ---- 4. Close the mobile menu after choosing a destination ---- */
+  var menuToggle = document.getElementById("menu-toggle");
+  var navLinks = document.querySelectorAll("#site-nav a");
+  if (menuToggle && navLinks.length) {
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        menuToggle.checked = false;
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Solstice is a wellness retreat collective gathering small groups in quiet corners of the American West. Come back to yourself.">
+<title>Solstice — Come Back to Yourself · A Wellness Retreat Collective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Karla:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TERRA — Solstice retreat collective
+   Earth tokens only. Slow transitions are the signature.
+   ============================================================ */
+
+@property --sweep {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -30%;
+}
+
+:root {
+  /* base palette */
+  --sand:  #E8DCC8;
+  --cream: #FAF6EE;
+  --clay:  #B4654A;
+  --moss:  #7A8450;
+  --bark:  #33302B;
+
+  /* derived (hex fallbacks; refined with color-mix below) */
+  --sand-soft: #F2EADD;
+  --clay-deep: #985943;
+  --moss-deep: #666C46;
+  --ink:       #33302B;
+  --ink-soft:  #635F5A;
+  --line:      #DAD6CF;
+  --clay-line: #E2BCA9;
+  --halo:      #F2DDBC;
+  --card-bg:   #FBF8F1;
+
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-body: "Karla", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* the signature: deliberately slow */
+  --dur: 500ms;
+  --ease-slow: cubic-bezier(.33, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.3, .44, 1);
+
+  --radius-card: 36px;
+  --shadow-soft: 0 30px 60px -34px rgba(51, 48, 43, .32);
+  --shadow-lift: 0 44px 80px -36px rgba(51, 48, 43, .4);
+}
+
+@supports (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --sand-soft: color-mix(in oklab, var(--sand) 44%, var(--cream));
+    --clay-deep: color-mix(in oklab, var(--clay) 78%, var(--bark));
+    --moss-deep: color-mix(in oklab, var(--moss) 70%, var(--bark));
+    --ink-soft:  color-mix(in oklab, var(--bark) 76%, var(--cream));
+    --line:      color-mix(in oklab, var(--bark) 15%, var(--cream));
+    --clay-line: color-mix(in oklab, var(--clay) 36%, var(--cream));
+    --card-bg:   color-mix(in oklab, var(--cream) 88%, var(--sand));
+  }
+}
+
+@supports (color: oklch(0.9 0.05 80)) {
+  :root { --halo: oklch(0.93 0.05 82); }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%,
+      1.017 18.9%, 1.077 21.4%, 1.105 24.5%, 1.101 27.1%,
+      1.062 32.9%, 0.99 43.3%, 0.988 50%, 1.001 64.8%, 1
+    );
+  }
+}
+
+/* ---------- reset & base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: 104px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--sand); color: var(--bark); }
+
+img, svg { display: block; max-width: 100%; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--bark);
+  margin: 0 0 .5em;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a { color: var(--clay-deep); }
+
+:focus-visible {
+  outline: 3px solid var(--clay-deep);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: min(1160px, 92%);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 200;
+  background: var(--bark);
+  color: var(--cream);
+  padding: 12px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: top var(--dur) var(--ease-slow);
+}
+.skip-link:focus-visible { top: 16px; }
+
+/* ---------- eyebrow & headings ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: .78rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--clay-deep);
+  margin-bottom: 18px;
+}
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1.5px;
+  background: var(--clay);
+  border-radius: 999px;
+}
+
+.section-head { max-width: 640px; margin-bottom: clamp(40px, 5vw, 64px); }
+.section-head h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+.section-head p { color: var(--ink-soft); font-size: 1.1rem; }
+.section-head--center { margin-inline: auto; text-align: center; }
+.section-head--center .eyebrow::before { display: none; }
+.section-head--center .eyebrow::after { content: ""; width: 28px; height: 1.5px; background: var(--clay); border-radius: 999px; }
+.section-head--center .eyebrow { gap: 12px; }
+.section-head--center .eyebrow::before { display: inline-block; }
+
+/* ---------- buttons (slow, warm) ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 32px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font: 700 1rem/1.2 var(--font-body);
+  letter-spacing: .01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease-slow),
+    color var(--dur) var(--ease-slow),
+    border-color var(--dur) var(--ease-slow),
+    box-shadow 600ms var(--ease-slow),
+    transform 450ms var(--ease-spring),
+    --sweep 600ms var(--ease-slow);
+}
+.btn:active { transform: scale(.965); transition-duration: 150ms; }
+
+.btn-solid {
+  background-color: var(--clay-deep);
+  background-image: linear-gradient(110deg,
+    rgba(250, 246, 238, .24) var(--sweep),
+    rgba(250, 246, 238, 0) calc(var(--sweep) + 28%));
+  color: var(--cream);
+  box-shadow: 0 14px 28px -16px rgba(152, 89, 67, .65);
+}
+.btn-solid:hover, .btn-solid:focus-visible {
+  --sweep: 130%;
+  background-color: var(--clay);
+  box-shadow: 0 22px 38px -18px rgba(152, 89, 67, .7);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--bark);
+  border-color: var(--line);
+}
+.btn-ghost:hover, .btn-ghost:focus-visible {
+  background: var(--sand);
+  border-color: var(--sand);
+}
+
+.btn-sm { padding: 11px 24px; font-size: .92rem; }
+
+/* ---------- header ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--cream);
+  transition: box-shadow 600ms var(--ease-slow), background-color 600ms var(--ease-slow);
+}
+@supports (backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px)) {
+  .site-header {
+    background: rgba(250, 246, 238, .82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.site-header.is-scrolled { box-shadow: 0 10px 34px -22px rgba(51, 48, 43, .35); }
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 18px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: .015em;
+  color: var(--bark);
+  text-decoration: none;
+}
+.brand svg { width: 32px; height: 32px; }
+
+.site-nav ul {
+  display: flex;
+  gap: clamp(20px, 3vw, 40px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav a {
+  position: relative;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .98rem;
+  text-decoration: none;
+  padding-block: 6px;
+}
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--clay-deep);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 500ms var(--ease-slow);
+}
+.site-nav a:hover::after, .site-nav a:focus-visible::after { transform: scaleX(1); }
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  background:
+    radial-gradient(720px 540px at 86% -8%, var(--halo), rgba(242, 221, 188, 0) 70%),
+    var(--cream);
+  overflow: hidden;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.04fr .96fr;
+  gap: clamp(44px, 6vw, 88px);
+  align-items: center;
+  padding-block: clamp(56px, 7vw, 104px) clamp(72px, 8vw, 120px);
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 5.4vw, 4.5rem);
+  line-height: 1.06;
+  margin-bottom: 24px;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--clay-deep);
+}
+
+.hero-lede {
+  font-size: clamp(1.08rem, 1.4vw, 1.22rem);
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin-bottom: 36px;
+}
+
+.hero-cta { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 48px; }
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(28px, 4vw, 56px);
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.hero-stats strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+.hero-stats span { font-size: .92rem; color: var(--ink-soft); }
+
+/* arch landscape */
+
+.arch-area {
+  justify-self: end;
+  width: 100%;
+  max-width: 520px;
+}
+.arch-wrap {
+  position: relative;
+  width: 100%;
+}
+.arch-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border: 1.5px solid var(--clay-line);
+  border-radius: 50% 50% 28px 28px / 44% 44% 28px 28px;
+  pointer-events: none;
+}
+.arch-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 26px -26px -20px 26px;
+  background: var(--sand);
+  border-radius: 50% 50% 28px 28px / 44% 44% 28px 28px;
+  z-index: -1;
+}
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(to bottom, var(--sky-a), var(--sky-b));
+}
+.arch { aspect-ratio: 4 / 5; border-radius: 50% 50% 24px 24px / 42% 42% 24px 24px; box-shadow: var(--shadow-soft); }
+
+.s-sun {
+  position: absolute;
+  left: 38%;
+  top: 20%;
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 48px 14px var(--glow);
+  translate: 0 0;
+  transition: translate 650ms var(--ease-slow);
+}
+.s-hill { position: absolute; border-radius: 50%; }
+.s-h1 { width: 150%; height: 58%; left: -40%;  bottom: -30%; background: var(--h1); }
+.s-h2 { width: 150%; height: 55%; right: -45%; bottom: -32%; background: var(--h2); }
+.s-h3 { width: 175%; height: 52%; left: -36%;  bottom: -33%; background: var(--h3); }
+.s-mist {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 34%;
+  background: linear-gradient(to bottom, rgba(250, 246, 238, 0), rgba(250, 246, 238, .45));
+}
+.s-birds {
+  position: absolute;
+  top: 26%;
+  left: 14%;
+  width: 26%;
+  opacity: .6;
+}
+
+.arch-wrap:hover .s-sun,
+.arch-wrap:focus-within .s-sun { translate: 0 -12%; }
+
+/* scene palettes — all earth, no exceptions */
+.scene--dawn   { --sky-a: #F7E5C6; --sky-b: #EFC59B; --sun: #BE6E4C; --glow: rgba(190, 110, 76, .35);
+                 --h1: #D9C39B; --h2: #9DA06B; --h3: #6F7549; }
+.scene--desert { --sky-a: #F6E7CD; --sky-b: #ECC9A4; --sun: #C97B57; --glow: rgba(201, 123, 87, .35);
+                 --h1: #DFC5A0; --h2: #CE9F78; --h3: #9A5A40; }
+.scene--forest { --sky-a: #EFEAD3; --sky-b: #D8D6B4; --sun: #F2E2BC; --glow: rgba(242, 226, 188, .55);
+                 --h1: #A9AE7E; --h2: #7A8450; --h3: #565E3C; }
+.scene--coast  { --sky-a: #F4E0CD; --sky-b: #E1B795; --sun: #BE6C49; --glow: rgba(190, 108, 73, .32);
+                 --h1: #D4B894; --h2: #ABA883; --h3: #75704C; }
+
+.arch-caption {
+  margin-top: 22px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: .98rem;
+  color: var(--ink-soft);
+}
+
+/* drifting leaf accents */
+.leaf {
+  position: absolute;
+  width: 54px;
+  color: var(--moss);
+  opacity: .4;
+  pointer-events: none;
+}
+.leaf--a { top: 14%; left: 3%; animation: leaf-sway 13s ease-in-out infinite alternate; }
+.leaf--b { bottom: 12%; right: 4%; width: 42px; color: var(--clay); animation: leaf-sway 17s ease-in-out infinite alternate-reverse; }
+@keyframes leaf-sway {
+  from { transform: rotate(-8deg) translateY(0); }
+  to   { transform: rotate(10deg) translateY(18px); }
+}
+
+/* ---------- wave dividers ---------- */
+
+.wave { line-height: 0; }
+.wave svg { width: 100%; height: clamp(44px, 7.5vw, 100px); }
+.wave path { fill: currentColor; }
+.wave--cream-sand { background: var(--cream); color: var(--sand-soft); }
+.wave--sand-cream { background: var(--sand-soft); color: var(--cream); }
+.wave--sand-bark  { background: var(--sand-soft); color: var(--bark); }
+
+/* ---------- sections ---------- */
+
+.section { padding-block: clamp(72px, 9vw, 124px); }
+.section--sand { background: var(--sand-soft); }
+.section--cream { background: var(--cream); }
+
+/* ---------- retreats ---------- */
+
+.retreats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(24px, 3vw, 40px);
+  container-type: inline-size;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 550ms var(--ease-spring), filter 550ms var(--ease-slow);
+}
+.card:hover { transform: translateY(-10px); }
+.card:has(.card-link:focus-visible) {
+  outline: 3px solid var(--clay-deep);
+  outline-offset: 6px;
+  border-radius: 50% 50% var(--radius-card) var(--radius-card) / 30% 30% var(--radius-card) var(--radius-card);
+}
+.card:has(.card-link:focus-visible) .card-link:focus-visible { outline: none; }
+
+.card .scene {
+  aspect-ratio: 5 / 4;
+  border-radius: 50% 50% 0 0 / 68% 68% 0 0;
+  margin: 0;
+  box-shadow: 0 26px 44px -32px rgba(51, 48, 43, .38);
+  transition: box-shadow 600ms var(--ease-slow);
+}
+.card:hover .scene { box-shadow: 0 40px 60px -34px rgba(51, 48, 43, .46); }
+.card:hover .s-sun,
+.card:focus-within .s-sun { translate: 0 -14%; }
+
+.card-body {
+  flex: 1;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  padding: clamp(24px, 4cqw, 34px) clamp(22px, 4cqw, 32px) clamp(28px, 4cqw, 36px);
+}
+
+.card-tag {
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--moss-deep);
+  margin-bottom: 10px;
+}
+.card h3 { font-size: 1.55rem; margin-bottom: 10px; }
+.card-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease-slow);
+}
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card:hover .card-link { color: var(--clay-deep); }
+.card-body > p { color: var(--ink-soft); font-size: .99rem; }
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 18px 0 0;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--bark);
+}
+.card-meta span + span::before {
+  content: "·";
+  margin-right: 18px;
+  color: var(--clay);
+}
+
+@container (min-width: 640px) {
+  .card h3 { font-size: 1.7rem; }
+}
+
+/* ---------- philosophy / blob ---------- */
+
+.philosophy-grid {
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  gap: clamp(48px, 7vw, 100px);
+  align-items: center;
+}
+
+.blob-stage { text-align: center; }
+
+.blob {
+  position: relative;
+  width: min(400px, 86%);
+  aspect-ratio: 1;
+  margin: 0 auto 30px;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(250, 246, 238, .4), rgba(250, 246, 238, 0) 55%),
+    linear-gradient(140deg, var(--moss) 8%, var(--moss-deep) 78%);
+  border-radius: 62% 38% 46% 54% / 54% 46% 58% 42%;
+  box-shadow: inset -22px -28px 60px rgba(51, 48, 43, .22), var(--shadow-soft);
+  animation: blob-morph 8s ease-in-out infinite alternate;
+  display: grid;
+  place-items: center;
+}
+.blob-core {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  color: var(--cream);
+  max-width: 70%;
+  text-align: center;
+  line-height: 1.5;
+}
+
+@keyframes blob-morph {
+  0%   { border-radius: 62% 38% 46% 54% / 54% 46% 58% 42%; }
+  100% { border-radius: 38% 62% 58% 42% / 46% 60% 40% 56%; }
+}
+@keyframes blob-breathe {
+  0%   { scale: 1; }
+  42%  { scale: 1.13; }
+  56%  { scale: 1.13; }
+  100% { scale: 1; }
+}
+.blob.is-breathing {
+  animation:
+    blob-morph 8s ease-in-out infinite alternate,
+    blob-breathe 8.2s var(--ease-slow) 1;
+}
+
+.blob-note {
+  margin-top: 14px;
+  font-size: .92rem;
+  color: var(--ink-soft);
+  min-height: 1.6em;
+}
+
+.principles { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 26px; }
+.principles li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.principle-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--sand);
+  border-radius: 50% 50% 50% 12px;
+  color: var(--moss-deep);
+  transition: background-color var(--dur) var(--ease-slow), rotate 600ms var(--ease-spring);
+}
+.principles li:hover .principle-mark { background: var(--clay-line); rotate: -8deg; }
+.principles h3 { font-size: 1.28rem; margin-bottom: 4px; }
+.principles p { margin: 0; color: var(--ink-soft); font-size: .99rem; }
+
+/* ---------- rituals timeline ---------- */
+
+.timeline {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 720px;
+  position: relative;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 86px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, var(--clay-line), var(--moss), var(--clay-line));
+  opacity: .55;
+}
+.ritual {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 46px;
+  padding-block: 22px;
+}
+.ritual::before {
+  content: "";
+  position: absolute;
+  left: 80px;
+  top: 34px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--clay);
+  border: 3px solid var(--sand-soft);
+  box-shadow: 0 0 0 2px var(--clay-line);
+  transition: scale 450ms var(--ease-spring), background-color var(--dur) var(--ease-slow);
+}
+.ritual:hover::before { scale: 1.35; background: var(--clay-deep); }
+.ritual-time {
+  font-weight: 800;
+  font-size: .92rem;
+  letter-spacing: .08em;
+  color: var(--clay-deep);
+  padding-top: 6px;
+  text-align: right;
+}
+.ritual h3 { font-size: 1.32rem; margin-bottom: 6px; }
+.ritual p { margin: 0; color: var(--ink-soft); max-width: 52ch; }
+
+/* ---------- testimonials & stats ---------- */
+
+.quotes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(24px, 3vw, 36px);
+}
+.quote {
+  margin: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: clamp(28px, 3vw, 38px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: transform 550ms var(--ease-spring), box-shadow 600ms var(--ease-slow), border-color var(--dur) var(--ease-slow);
+}
+.quote:hover {
+  transform: translateY(-8px) rotate(-.4deg);
+  box-shadow: var(--shadow-soft);
+  border-color: var(--clay-line);
+}
+.quote::before {
+  content: "“";
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  line-height: .6;
+  color: var(--clay);
+  height: .42em;
+}
+.quote blockquote { margin: 0; }
+.quote blockquote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--bark);
+}
+.quote figcaption { margin-top: auto; font-weight: 700; font-size: .95rem; }
+.quote figcaption span { display: block; font-weight: 400; color: var(--ink-soft); font-size: .88rem; }
+
+.stats {
+  list-style: none;
+  margin: clamp(56px, 7vw, 88px) 0 0;
+  padding: clamp(32px, 4vw, 48px) clamp(24px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 28px;
+  background: var(--sand);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+.stats strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.4vw, 2.9rem);
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+.stats span { font-size: .92rem; color: var(--ink-soft); }
+
+/* ---------- booking CTA ---------- */
+
+.cta-panel {
+  container-type: inline-size;
+  background:
+    radial-gradient(560px 380px at 110% -20%, rgba(180, 101, 74, .14), rgba(180, 101, 74, 0) 70%),
+    var(--sand);
+  border-radius: 44px;
+  padding: clamp(36px, 5vw, 72px);
+  box-shadow: var(--shadow-soft);
+}
+.cta-grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: clamp(36px, 5cqw, 72px);
+  align-items: center;
+}
+.cta-grid h2 { font-size: clamp(1.9rem, 3.6cqw, 2.7rem); }
+.cta-grid .eyebrow { color: var(--moss-deep); }
+.cta-copy p { color: var(--ink-soft); }
+
+.cta-form { display: grid; gap: 18px; }
+.field { margin: 0; display: grid; gap: 7px; }
+.field label { font-weight: 800; font-size: .88rem; letter-spacing: .04em; color: var(--bark); transition: color var(--dur) var(--ease-slow); }
+.field:has(:focus-visible) label { color: var(--clay-deep); }
+
+.field input,
+.field select {
+  width: 100%;
+  font: 500 1rem/1.4 var(--font-body);
+  color: var(--bark);
+  background: var(--cream);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 13px 22px;
+  transition: border-color 450ms var(--ease-slow), box-shadow 450ms var(--ease-slow);
+}
+.field input::placeholder { color: var(--ink-soft); opacity: .65; }
+.field input:hover, .field select:hover { border-color: var(--clay-line); }
+.field input:focus-visible, .field select:focus-visible {
+  outline: none;
+  border-color: var(--clay-deep);
+  box-shadow: 0 0 0 4px rgba(152, 89, 67, .16);
+}
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23985943' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 22px center;
+  padding-right: 48px;
+  cursor: pointer;
+}
+
+.cta-fields { display: grid; gap: 18px; transition: opacity 600ms var(--ease-slow); }
+.cta-fields.is-sent { opacity: .4; pointer-events: none; }
+
+.form-note { font-size: .88rem; color: var(--ink-soft); margin: 4px 0 0; }
+
+.form-success {
+  margin: 4px 0 0;
+  padding: 16px 24px;
+  border-radius: 22px;
+  background: var(--cream);
+  border: 1.5px solid var(--moss);
+  color: var(--bark);
+  font-weight: 700;
+  opacity: 1;
+  transform: none;
+  transition: opacity 700ms var(--ease-slow), transform 700ms var(--ease-slow);
+}
+@starting-style {
+  .form-success { opacity: 0; transform: translateY(12px); }
+}
+.form-success[hidden] { display: none; }
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  background: var(--bark);
+  color: var(--sand);
+  padding: clamp(56px, 7vw, 88px) 0 36px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: clamp(32px, 4vw, 56px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+  border-bottom: 1px solid rgba(232, 220, 200, .18);
+}
+.footer-brand .brand { color: var(--cream); font-size: 1.5rem; }
+.footer-brand p { color: rgba(232, 220, 200, .75); max-width: 30ch; margin-top: 16px; font-size: .98rem; }
+.site-footer h3 {
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.site-footer ul a {
+  color: rgba(232, 220, 200, .8);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease-slow), padding-left var(--dur) var(--ease-slow);
+}
+.site-footer ul a:hover, .site-footer ul a:focus-visible { color: var(--cream); padding-left: 6px; }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 30px;
+  font-size: .88rem;
+  color: rgba(232, 220, 200, .6);
+}
+.footer-bottom a { color: rgba(232, 220, 200, .85); text-decoration: none; transition: color var(--dur) var(--ease-slow); }
+.footer-bottom a:hover, .footer-bottom a:focus-visible { color: var(--cream); }
+
+/* ---------- gallery pill ---------- */
+
+.gallery-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1.5px solid var(--line);
+  color: var(--bark);
+  font: 700 .92rem/1 var(--font-body);
+  text-decoration: none;
+  box-shadow: 0 12px 30px -14px rgba(51, 48, 43, .4);
+  transition: background-color var(--dur) var(--ease-slow), color var(--dur) var(--ease-slow), transform 450ms var(--ease-spring);
+}
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .gallery-pill {
+    background: rgba(250, 246, 238, .82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+.gallery-pill:hover, .gallery-pill:focus-visible {
+  background: var(--clay-deep);
+  color: var(--cream);
+  transform: translateY(-3px);
+}
+
+/* ---------- scroll reveals (JS-gated, motion-gated) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.no-reveal) .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 850ms var(--ease-slow), transform 850ms var(--ease-slow);
+    transition-delay: var(--rd, 0ms);
+  }
+  .js:not(.no-reveal) .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- scroll-driven enhancements ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card .s-sun {
+      animation: sun-climb linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+    .ritual {
+      animation: ritual-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+@keyframes sun-climb {
+  from { transform: translateY(150%); opacity: .3; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes ritual-drift {
+  from { opacity: 0; transform: translateX(26px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1024px) {
+  .hero-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; padding-top: 36px; }
+  .arch-area { justify-self: center; max-width: 460px; order: -1; }
+  .philosophy-grid { grid-template-columns: 1fr; }
+  .blob-stage { order: 2; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 860px) {
+  .cta-grid { grid-template-columns: 1fr; }
+}
+@container (max-width: 700px) {
+  .cta-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .site-nav { display: none; }
+  html { scroll-padding-top: 88px; }
+}
+
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .timeline::before { left: 64px; }
+  .ritual { grid-template-columns: 48px 1fr; gap: 36px; }
+  .ritual::before { left: 58px; }
+  .ritual-time { font-size: .82rem; }
+  .leaf { display: none; }
+}
+
+@media (max-width: 460px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero-cta .btn { width: 100%; }
+  .arch-wrap::before { inset: -12px; }
+  .arch-wrap::after { inset: 18px -14px -12px 18px; }
+}
+
+/* ---------- reduced motion: still, like the retreats ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .blob { animation-play-state: paused !important; }
+  .leaf { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M9.5 18a6.5 6.5 0 0 1 13 0Z" fill="#B4654A"/>
+        <path d="M16 5v4M7 9.5l2.6 2.6M25 9.5l-2.6 2.6" stroke="#B4654A" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M4 21.5h24" stroke="#7A8450" stroke-width="2" stroke-linecap="round"/>
+        <path d="M8 26h16" stroke="#7A8450" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      Solstice
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="#retreats">Retreats</a></li>
+        <li><a href="#philosophy">Philosophy</a></li>
+        <li><a href="#rituals">Rituals</a></li>
+        <li><a href="#stories">Stories</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-solid btn-sm" href="#reserve">Reserve</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="leaf leaf--a" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+      <path d="M30 4C14 16 8 34 12 52c18-2 34-14 38-32C40 12 34 8 30 4Z" fill="currentColor" opacity=".5"/>
+      <path d="M14 50C22 38 32 26 46 16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+    <svg class="leaf leaf--b" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+      <path d="M30 4C14 16 8 34 12 52c18-2 34-14 38-32C40 12 34 8 30 4Z" fill="currentColor" opacity=".5"/>
+      <path d="M14 50C22 38 32 26 46 16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">A wellness retreat collective · Est. 2019</p>
+        <h1 id="hero-title">Come back to <em>yourself.</em></h1>
+        <p class="hero-lede">
+          Solstice gathers small groups in quiet corners of the American West —
+          high desert, old forest, slow coastline — for days shaped by light,
+          land, and unhurried ritual. No itinerary to conquer. Nothing to
+          optimize. Just time, returned to you.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-solid" href="#retreats">Find your retreat</a>
+          <a class="btn btn-ghost" href="#philosophy">Why we go slow</a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>12</strong><span>guests, never more</span></li>
+          <li><strong>3</strong><span>landscapes, one pace</span></li>
+          <li><strong>0</strong><span>bars of signal</span></li>
+        </ul>
+      </div>
+
+      <div class="arch-area">
+        <div class="arch-wrap">
+          <figure class="scene arch scene--dawn" aria-hidden="true">
+            <span class="s-sun"></span>
+            <svg class="s-birds" viewBox="0 0 100 40" aria-hidden="true" focusable="false">
+              <path d="M8 22q6-8 12 0q6-8 12 0" stroke="#33302B" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+              <path d="M52 12q5-6 10 0q5-6 10 0" stroke="#33302B" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".5"/>
+            </svg>
+            <span class="s-hill s-h1"></span>
+            <span class="s-hill s-h2"></span>
+            <span class="s-hill s-h3"></span>
+            <span class="s-mist"></span>
+          </figure>
+        </div>
+        <p class="arch-caption">First light over Ember Mesa, October.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave wave--cream-sand" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path opacity=".45" d="M0,78 C180,30 360,108 540,76 C720,44 900,104 1080,70 C1260,36 1380,84 1440,66 L1440,120 L0,120 Z"/>
+      <path d="M0,92 C180,52 360,116 540,90 C720,64 900,112 1080,84 C1260,56 1380,96 1440,80 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <!-- ============ RETREATS ============ -->
+  <section class="section section--sand" id="retreats" aria-labelledby="retreats-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Seasonal retreats</p>
+        <h2 id="retreats-title">Three landscapes. One pace.</h2>
+        <p>
+          Every retreat is small by design — twelve guests, two hosts, one cook
+          who believes dinner is a love language. Choose the land that calls
+          loudest; the slowness comes standard.
+        </p>
+      </div>
+
+      <div class="retreats-grid">
+        <article class="card reveal">
+          <figure class="scene scene--desert" aria-hidden="true">
+            <span class="s-sun"></span>
+            <span class="s-hill s-h1"></span>
+            <span class="s-hill s-h2"></span>
+            <span class="s-hill s-h3"></span>
+            <span class="s-mist"></span>
+          </figure>
+          <div class="card-body">
+            <p class="card-tag">Stillness · High desert</p>
+            <h3><a class="card-link" href="#reserve">The Ember Mesa</a></h3>
+            <p>
+              Four nights at the edge of a slickrock canyon in Ojo Seco, New
+              Mexico. Sunrise sits on the rim, afternoons of clay work and long
+              shadows, and a silence you can lean against.
+            </p>
+            <p class="card-meta"><span>4 nights</span><span>Oct – Apr</span><span>from $1,480</span></p>
+          </div>
+        </article>
+
+        <article class="card reveal" style="--rd:130ms">
+          <figure class="scene scene--forest" aria-hidden="true">
+            <span class="s-sun"></span>
+            <span class="s-hill s-h1"></span>
+            <span class="s-hill s-h2"></span>
+            <span class="s-hill s-h3"></span>
+            <span class="s-mist"></span>
+          </figure>
+          <div class="card-body">
+            <p class="card-tag">Immersion · Old forest</p>
+            <h3><a class="card-link" href="#reserve">Mosswood Hollow</a></h3>
+            <p>
+              Three nights under cedar and hemlock in the Cascade foothills of
+              Oregon. Fern light, rain on the roof, and guided walks slow
+              enough to notice both.
+            </p>
+            <p class="card-meta"><span>3 nights</span><span>Year-round</span><span>from $1,120</span></p>
+          </div>
+        </article>
+
+        <article class="card reveal" style="--rd:260ms">
+          <figure class="scene scene--coast" aria-hidden="true">
+            <span class="s-sun"></span>
+            <span class="s-hill s-h1"></span>
+            <span class="s-hill s-h2"></span>
+            <span class="s-hill s-h3"></span>
+            <span class="s-mist"></span>
+          </figure>
+          <div class="card-body">
+            <p class="card-tag">Slow coast · Headlands</p>
+            <h3><a class="card-link" href="#reserve">Clay &amp; Tide</a></h3>
+            <p>
+              Five nights on the Mendocino headlands, where tide charts replace
+              schedules. Bread by the woodstove, bluff walks at dusk, and fog
+              that does quiet, thorough work.
+            </p>
+            <p class="card-meta"><span>5 nights</span><span>May – Sep</span><span>from $1,860</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave wave--sand-cream" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path opacity=".45" d="M0,64 C240,108 480,28 720,64 C960,100 1200,40 1440,76 L1440,120 L0,120 Z"/>
+      <path d="M0,84 C240,114 480,54 720,84 C960,112 1200,62 1440,92 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <!-- ============ PHILOSOPHY ============ -->
+  <section class="section section--cream" id="philosophy" aria-labelledby="philosophy-title">
+    <div class="wrap philosophy-grid">
+      <div class="blob-stage reveal">
+        <div class="blob" id="breath-blob" aria-hidden="true">
+          <span class="blob-core">the pace of<br>a long exhale</span>
+        </div>
+        <button class="btn btn-ghost" id="breath-btn" type="button">Take one slow breath</button>
+        <p class="blob-note" id="breath-note">Eight seconds. In through the nose, out like a sigh.</p>
+      </div>
+
+      <div>
+        <div class="section-head reveal" style="margin-bottom:0">
+          <p class="eyebrow">Why we go slow</p>
+          <h2 id="philosophy-title">Slowness is a skill. We practice it.</h2>
+          <p>
+            Most retreats hand you a fuller calendar than the one you left.
+            Ours hands you margin. These are the three commitments behind
+            every Solstice gathering.
+          </p>
+        </div>
+
+        <ul class="principles">
+          <li class="reveal">
+            <span class="principle-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M12 3v3M5 7l2 2M19 7l-2 2M4 17a8 8 0 0 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 21h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h3>Nature sets the pace</h3>
+              <p>We plan around light and tide, not the clock. Dinner moves when the sunset does, and nobody has ever complained.</p>
+            </div>
+          </li>
+          <li class="reveal" style="--rd:120ms">
+            <span class="principle-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M4 13c0-5 4-9 8-10 4 1 8 5 8 10a8 8 0 0 1-16 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h3>Rest is not a reward</h3>
+              <p>You don't have to earn stillness here. It's the starting point of every day, not the prize at the end of one.</p>
+            </div>
+          </li>
+          <li class="reveal" style="--rd:240ms">
+            <span class="principle-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 4" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h3>Less, but deeper</h3>
+              <p>One walk taken slowly beats three taken rushing. One conversation that actually lands. One pot of tea, refilled.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="wave wave--cream-sand" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path opacity=".45" d="M0,90 C160,44 320,100 520,70 C720,40 880,96 1080,74 C1240,56 1360,86 1440,58 L1440,120 L0,120 Z"/>
+      <path d="M0,102 C160,66 320,110 520,88 C720,66 880,108 1080,90 C1240,76 1360,100 1440,80 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <!-- ============ RITUALS ============ -->
+  <section class="section section--sand" id="rituals" aria-labelledby="rituals-title">
+    <div class="wrap">
+      <div class="section-head section-head--center reveal">
+        <p class="eyebrow">A day at Solstice</p>
+        <h2 id="rituals-title">The shape of an unhurried day</h2>
+        <p>
+          The schedule fits on a postcard, on purpose. Everything is invited,
+          nothing is mandatory — including breakfast, though the smell usually
+          persuades you.
+        </p>
+      </div>
+
+      <ol class="timeline">
+        <li class="ritual">
+          <span class="ritual-time">06:40</span>
+          <div>
+            <h3>First light sit</h3>
+            <p>Wool blankets, hot tea, and twenty minutes of watching the sky decide on a color. No instruction beyond "stay."</p>
+          </div>
+        </li>
+        <li class="ritual">
+          <span class="ritual-time">08:30</span>
+          <div>
+            <h3>The slow table</h3>
+            <p>Breakfast cooked from what's near — stone fruit, oats, eggs from the neighbor's hens. No one clears a plate early.</p>
+          </div>
+        </li>
+        <li class="ritual">
+          <span class="ritual-time">11:00</span>
+          <div>
+            <h3>Land walk</h3>
+            <p>A guided wander at half-speed with our resident naturalist. We stop often. Naming plants is optional; noticing them isn't.</p>
+          </div>
+        </li>
+        <li class="ritual">
+          <span class="ritual-time">13:00</span>
+          <div>
+            <h3>Unscheduled hours</h3>
+            <p>The heart of every retreat. Nap, write, soak, wander, stare at a wall of juniper. We protect this time fiercely.</p>
+          </div>
+        </li>
+        <li class="ritual">
+          <span class="ritual-time">17:30</span>
+          <div>
+            <h3>Bath house &amp; clay studio</h3>
+            <p>Warm water or wet earth — both count as thinking. The kiln runs on Thursdays; the cedar tubs run always.</p>
+          </div>
+        </li>
+        <li class="ritual">
+          <span class="ritual-time">20:00</span>
+          <div>
+            <h3>Fire circle</h3>
+            <p>Stories if they come, quiet if they don't. The fire doesn't mind either way, and neither do we.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="wave wave--sand-cream" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path opacity=".45" d="M0,70 C200,110 420,34 660,68 C900,102 1160,44 1440,80 L1440,120 L0,120 Z"/>
+      <path d="M0,88 C200,114 420,58 660,86 C900,112 1160,66 1440,96 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <!-- ============ STORIES / STATS ============ -->
+  <section class="section section--cream" id="stories" aria-labelledby="stories-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Field notes from guests</p>
+        <h2 id="stories-title">What people carry home</h2>
+        <p>
+          We don't ask for reviews. These arrived anyway — postcards, emails,
+          one letter written on birch bark that we've since framed.
+        </p>
+      </div>
+
+      <div class="quotes-grid">
+        <figure class="quote reveal">
+          <blockquote>
+            <p>
+              I arrived with a to-do list still running in my head and left
+              having forgotten it existed. Three months later, I still cook
+              the way Solstice taught me to — like there's time.
+            </p>
+          </blockquote>
+          <figcaption>Maren K. <span>Mosswood Hollow, spring</span></figcaption>
+        </figure>
+
+        <figure class="quote reveal" style="--rd:130ms">
+          <blockquote>
+            <p>
+              The unscheduled hours scared me at first — four of them, daily,
+              with nothing to fill them. By day two they were the whole point.
+              By day four I was guarding them like a dog with a bone.
+            </p>
+          </blockquote>
+          <figcaption>Devon A. <span>The Ember Mesa, autumn</span></figcaption>
+        </figure>
+
+        <figure class="quote reveal" style="--rd:260ms">
+          <blockquote>
+            <p>
+              I've been on retreats that felt like conferences with incense.
+              This was the opposite: nothing to perform, nowhere to be, and
+              somehow I came home more myself than I'd been in years.
+            </p>
+          </blockquote>
+          <figcaption>Priya S. <span>Clay &amp; Tide, summer</span></figcaption>
+        </figure>
+      </div>
+
+      <ul class="stats reveal">
+        <li><strong>7</strong><span>years of slow seasons</span></li>
+        <li><strong>84</strong><span>retreats hosted to date</span></li>
+        <li><strong>92%</strong><span>of guests return or send a friend</span></li>
+        <li><strong>0</strong><span>wifi passwords to remember</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wave wave--cream-sand" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path opacity=".45" d="M0,78 C180,30 360,108 540,76 C720,44 900,104 1080,70 C1260,36 1380,84 1440,66 L1440,120 L0,120 Z"/>
+      <path d="M0,92 C180,52 360,116 540,90 C720,64 900,112 1080,84 C1260,56 1380,96 1440,80 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+
+  <!-- ============ RESERVE ============ -->
+  <section class="section section--sand" id="reserve" aria-labelledby="reserve-title">
+    <div class="wrap">
+      <div class="cta-panel reveal">
+        <div class="cta-grid">
+          <div class="cta-copy">
+            <p class="eyebrow">Reserve a place</p>
+            <h2 id="reserve-title">The land is patient. Your calendar isn't.</h2>
+            <p>
+              Tell us where you're drawn and we'll hold a place while you
+              decide. No deposit until you're sure, no pressure after —
+              the mesa has waited a few million years; it can wait for you.
+            </p>
+            <p>
+              Questions first? Write to
+              <a href="#reserve">hello@solstice.retreat</a> and a person —
+              not a sequence — will answer within two days.
+            </p>
+          </div>
+
+          <form class="cta-form" aria-label="Hold a place on a retreat">
+            <div class="cta-fields">
+              <p class="field">
+                <label for="f-name">Your name</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Rowan Hale" required>
+              </p>
+              <p class="field">
+                <label for="f-email">Email</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="rowan@example.com" required>
+              </p>
+              <p class="field">
+                <label for="f-retreat">Where are you drawn?</label>
+                <select id="f-retreat" name="retreat">
+                  <option value="ember">The Ember Mesa — high desert</option>
+                  <option value="mosswood">Mosswood Hollow — old forest</option>
+                  <option value="tide">Clay &amp; Tide — slow coast</option>
+                  <option value="unsure" selected>Not sure yet — surprise me</option>
+                </select>
+              </p>
+              <button class="btn btn-solid" type="submit">Hold my place</button>
+              <p class="form-note">We reply within two days. Kettle on, always.</p>
+            </div>
+            <p class="form-success" role="status" hidden>
+              Your place is held. Look for a note from a real human within two
+              days — we'll keep the kettle on. 🌿
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="wave wave--sand-bark" aria-hidden="true">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+    <path opacity=".45" d="M0,66 C240,104 480,30 720,62 C960,94 1200,38 1440,74 L1440,120 L0,120 Z"/>
+    <path d="M0,86 C240,112 480,56 720,84 C960,110 1200,64 1440,94 L1440,120 L0,120 Z"/>
+  </svg>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M9.5 18a6.5 6.5 0 0 1 13 0Z" fill="#B4654A"/>
+            <path d="M16 5v4M7 9.5l2.6 2.6M25 9.5l-2.6 2.6" stroke="#B4654A" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4 21.5h24" stroke="#7A8450" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 26h16" stroke="#7A8450" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+          </svg>
+          Solstice
+        </a>
+        <p>
+          A wellness retreat collective in the American West.
+          Come back to yourself — the land will handle the rest.
+        </p>
+      </div>
+
+      <nav aria-label="Retreats">
+        <h3>Retreats</h3>
+        <ul>
+          <li><a href="#retreats">The Ember Mesa</a></li>
+          <li><a href="#retreats">Mosswood Hollow</a></li>
+          <li><a href="#retreats">Clay &amp; Tide</a></li>
+          <li><a href="#reserve">Gift a stay</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Collective">
+        <h3>Collective</h3>
+        <ul>
+          <li><a href="#philosophy">Philosophy</a></li>
+          <li><a href="#rituals">Daily rituals</a></li>
+          <li><a href="#stories">Guest stories</a></li>
+          <li><a href="#reserve">Work with us</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Practical">
+        <h3>Practical</h3>
+        <ul>
+          <li><a href="#reserve">Getting there</a></li>
+          <li><a href="#reserve">What to pack</a></li>
+          <li><a href="#reserve">Seasons &amp; dates</a></li>
+          <li><a href="#reserve">Questions</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p style="margin:0">© 2026 Solstice Retreat Collective. Crafted slowly in the high desert.</p>
+      <a href="#top">Back to the top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  var root = doc.documentElement;
+  root.classList.add("js");
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (err) { reduceMotion = false; }
+
+  /* ---- scroll reveals ---- */
+  try {
+    var revealEls = Array.prototype.slice.call(doc.querySelectorAll(".reveal"));
+    if (!revealEls.length || reduceMotion || !("IntersectionObserver" in window)) {
+      root.classList.add("no-reveal");
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      revealEls.forEach(function (el) { io.observe(el); });
+    }
+  } catch (err) {
+    root.classList.add("no-reveal");
+  }
+
+  /* ---- header shadow on scroll ---- */
+  var header = doc.querySelector(".site-header");
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle("is-scrolled", (window.scrollY || 0) > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* ---- breathing blob ---- */
+  var blob = doc.getElementById("breath-blob");
+  var breathBtn = doc.getElementById("breath-btn");
+  var breathNote = doc.getElementById("breath-note");
+  if (blob && breathBtn) {
+    var breathTimer = null;
+    breathBtn.addEventListener("click", function () {
+      if (breathTimer) { return; }
+      if (reduceMotion) {
+        if (breathNote) {
+          breathNote.textContent = "In for four… hold… and out, slowly. That counts.";
+        }
+        return;
+      }
+      blob.classList.add("is-breathing");
+      breathBtn.textContent = "Breathing…";
+      if (breathNote) {
+        breathNote.textContent = "In through the nose… and out, like a sigh.";
+      }
+      breathTimer = window.setTimeout(function () {
+        blob.classList.remove("is-breathing");
+        breathBtn.textContent = "Take one slow breath";
+        if (breathNote) {
+          breathNote.textContent = "Eight seconds, once an hour. It adds up.";
+        }
+        breathTimer = null;
+      }, 8300);
+    });
+  }
+
+  /* ---- booking form (never actually submits) ---- */
+  var form = doc.querySelector(".cta-form");
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var fields = form.querySelector(".cta-fields");
+      var success = form.querySelector(".form-success");
+      var submitBtn = form.querySelector('button[type="submit"]');
+      if (fields) { fields.classList.add("is-sent"); }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Place held";
+      }
+      if (success) { success.hidden = false; }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

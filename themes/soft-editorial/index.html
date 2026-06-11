@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="The Ledger — a longform literary magazine. Stories worth your whole attention.">
+<title>The Ledger — Stories Worth Your Whole Attention</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THE LEDGER — soft editorial / quiet print-magazine calm
+   Palette: paper #FAF7F2 · ink #1C1B19 · terracotta #B4654A
+            hairline #E5DED4 · secondary #44403C
+   ============================================================ */
+
+:root{
+  --paper:#FAF7F2;
+  --ink:#1C1B19;
+  --terra:#B4654A;
+  --hair:#E5DED4;
+  --sec:#44403C;
+
+  /* fallbacks, refined below when color-mix() is supported */
+  --terra-deep:#96523B;
+  --terra-soft:#F3E6DF;
+  --paper-raise:#FFFDFA;
+  --ink-faint:#6E6A64;
+
+  --display:"Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui:"Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+
+  --measure:65ch;
+  --s1:8px; --s2:16px; --s3:32px; --s4:64px; --s5:128px;
+
+  --shadow-soft:0 1px 2px rgba(28,27,25,.04), 0 8px 24px rgba(28,27,25,.06);
+  --shadow-lift:0 1px 2px rgba(28,27,25,.05), 0 12px 32px rgba(28,27,25,.09), 0 24px 64px rgba(28,27,25,.07);
+
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.4,.5,1);
+}
+
+@supports (color: color-mix(in oklab, red, blue)){
+  :root{
+    --terra-deep:color-mix(in oklab, #B4654A 78%, #1C1B19);
+    --terra-soft:color-mix(in oklab, #B4654A 11%, #FAF7F2);
+    --paper-raise:color-mix(in oklab, #FAF7F2 88%, white);
+    --ink-faint:color-mix(in oklab, #44403C 62%, #FAF7F2);
+  }
+}
+
+@supports (transition-timing-function: linear(0,1)){
+  :root{
+    --ease-spring:linear(0, .0036 .8%, .0593 3.3%, .1565 6.2%, .5104 13.8%,
+      .738 18.5%, .8408 21.1%, .9302 23.9%, 1.0035 26.9%, 1.0594 30.2%,
+      1.0939 33.8%, 1.1014 36.4%, 1.0916 39.4%, 1.0316 47.4%, .9999 53.8%,
+      .9857 60.9%, .9931 76.2%, 1);
+  }
+}
+
+@property --sheen{ syntax:"<percentage>"; inherits:false; initial-value:-35%; }
+@property --rule-w{ syntax:"<percentage>"; inherits:false; initial-value:0%; }
+
+/* ---------- base ---------- */
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:84px;
+}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--display);
+  font-variation-settings:"opsz" 14, "SOFT" 30, "WONK" 0;
+  font-size:1.0625rem;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* faint paper grain laid over everything, like good uncoated stock */
+body::after{
+  content:"";
+  position:fixed; inset:0;
+  pointer-events:none;
+  z-index:90;
+  opacity:.55;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.11  0 0 0 0 0.10  0 0 0 0 0.09  0 0 0 0.03 0"/></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+}
+
+h1,h2,h3,h4{
+  font-family:var(--display);
+  font-weight:560;
+  line-height:1.12;
+  margin:0;
+  text-wrap:balance;
+}
+
+p{ margin:0 0 1.1em; max-width:var(--measure); text-wrap:pretty; }
+p:last-child{ margin-bottom:0; }
+
+a{ color:inherit; text-decoration:none; }
+
+::selection{ background:var(--terra-soft); color:var(--terra-deep); }
+
+:focus-visible{
+  outline:2px solid var(--terra);
+  outline:2px solid oklch(58% .1 40);
+  outline-offset:3px;
+  border-radius:2px;
+}
+
+img,svg{ max-width:100%; display:block; }
+
+.wrap{
+  width:min(1160px, 100% - clamp(32px, 7vw, 96px));
+  margin-inline:auto;
+}
+
+/* the eyebrow: small caps, letterspaced, the quiet voice of the magazine */
+.eyebrow{
+  font-family:var(--ui);
+  font-size:.7rem;
+  font-weight:600;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--terra-deep);
+  display:flex; align-items:center; gap:14px;
+}
+.eyebrow::after{
+  content:"";
+  height:1px; width:48px;
+  background:var(--hair);
+  flex:0 0 auto;
+}
+.eyebrow--center{ justify-content:center; }
+.eyebrow--center::before{
+  content:""; height:1px; width:48px; background:var(--hair); flex:0 0 auto;
+}
+
+.byline{
+  font-family:var(--ui);
+  font-size:.8125rem;
+  color:var(--ink-faint);
+  letter-spacing:.02em;
+}
+.byline b{ font-weight:600; color:var(--sec); }
+
+/* hairline rule between every region — the spine of the layout */
+.rule-top{ border-top:1px solid var(--hair); }
+
+section{ padding-block:clamp(56px, 8vw, var(--s5)); }
+
+/* ---------- skip link ---------- */
+
+.skip-link{
+  position:fixed; top:12px; left:12px;
+  z-index:200;
+  background:var(--ink); color:var(--paper);
+  font-family:var(--ui); font-size:.8125rem; font-weight:600;
+  padding:10px 18px; border-radius:999px;
+  transform:translateY(-72px);
+  transition:transform .3s var(--ease-out);
+}
+.skip-link:focus-visible{ transform:translateY(0); outline-offset:2px; }
+
+/* ---------- reading progress (scroll-driven, hidden if unsupported) ---------- */
+
+.progress{
+  position:fixed; top:0; left:0; right:0;
+  height:2px; background:var(--terra);
+  transform-origin:0 50%;
+  transform:scaleX(0);
+  z-index:120;
+  display:none;
+}
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion: no-preference){
+    .progress{
+      display:block;
+      animation:progress-grow linear both;
+      animation-timeline:scroll(root);
+    }
+  }
+}
+@keyframes progress-grow{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+
+/* ---------- masthead ---------- */
+
+.masthead{ position:relative; z-index:5; }
+
+.masthead-strip{
+  border-bottom:1px solid var(--hair);
+  font-family:var(--ui);
+  font-size:.72rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+}
+.masthead-strip .wrap{
+  display:flex; justify-content:space-between; gap:var(--s2);
+  padding-block:12px;
+}
+.masthead-strip span{ white-space:nowrap; }
+.masthead-strip .strip-mid{ flex:1; text-align:center; }
+
+.brand-block{
+  text-align:center;
+  padding-block:clamp(34px, 5vw, 58px) clamp(22px, 3.5vw, 36px);
+  opacity:1;
+  transition:opacity 1s var(--ease-out), transform 1s var(--ease-out);
+}
+@starting-style{
+  .brand-block{ opacity:0; transform:translateY(10px); }
+}
+
+.brand{
+  font-size:clamp(3.1rem, 9.5vw, 6.75rem);
+  font-weight:600;
+  letter-spacing:-.015em;
+  line-height:.95;
+  font-variation-settings:"opsz" 144, "SOFT" 55, "WONK" 0;
+  transition:font-variation-settings .35s var(--ease-out), color .35s var(--ease-out);
+}
+.brand a{ display:inline-block; }
+/* micro-interaction: hover the masthead and the W gets wonky — Fraunces' party trick */
+.brand a:hover{
+  font-variation-settings:"opsz" 144, "SOFT" 80, "WONK" 1;
+  color:var(--terra-deep);
+}
+
+.brand-motto{
+  margin:14px auto 0;
+  font-style:italic;
+  font-size:clamp(.95rem, 1.6vw, 1.1rem);
+  color:var(--sec);
+  font-variation-settings:"opsz" 20, "SOFT" 60, "WONK" 1;
+}
+
+/* double rule under the brand: thin over thick, classic broadsheet */
+.brand-rules{
+  border-top:1px solid var(--hair);
+  position:relative;
+}
+.brand-rules::after{
+  content:"";
+  position:absolute; left:0; right:0; top:3px;
+  border-top:3px solid var(--ink);
+  opacity:.92;
+}
+
+/* ---------- sticky section nav ---------- */
+
+.site-nav{
+  position:sticky; top:0; z-index:100;
+  border-bottom:1px solid var(--hair);
+  background:rgba(250,247,242,.96);
+  transition:box-shadow .4s var(--ease-out);
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))){
+  .site-nav{
+    background:rgba(250,247,242,.74);
+    -webkit-backdrop-filter:blur(10px) saturate(1.15);
+    backdrop-filter:blur(10px) saturate(1.15);
+  }
+}
+.site-nav.is-stuck{ box-shadow:var(--shadow-soft); }
+
+.site-nav .wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--s2);
+  min-height:56px;
+}
+
+.nav-links{
+  display:flex; align-items:center; gap:clamp(14px, 2.6vw, 30px);
+  list-style:none; margin:0; padding:4px 2px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.nav-links::-webkit-scrollbar{ display:none; }
+
+.nav-link{
+  font-family:var(--ui);
+  font-size:.78rem; font-weight:500;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:var(--sec);
+  white-space:nowrap;
+  padding-block:6px;
+  background:linear-gradient(currentColor, currentColor) no-repeat left calc(100% - 2px) / 0% 1px;
+  transition:background-size .35s var(--ease-out), color .25s var(--ease-out);
+}
+.nav-link:hover, .nav-link:focus-visible{
+  color:var(--terra-deep);
+  background-size:100% 1px;
+}
+
+.nav-sub{
+  font-family:var(--ui);
+  font-size:.74rem; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase;
+  color:var(--paper);
+  background-color:var(--ink);
+  padding:9px 18px; border-radius:999px;
+  white-space:nowrap;
+  position:relative; overflow:hidden;
+  background-image:linear-gradient(110deg,
+    transparent calc(var(--sheen) - 14%),
+    rgba(255,255,255,.16) var(--sheen),
+    transparent calc(var(--sheen) + 14%));
+  transition:--sheen .9s var(--ease-out), transform .25s var(--ease-spring), background-color .25s var(--ease-out);
+}
+.nav-sub:hover{ --sheen:135%; background-color:var(--terra-deep); }
+.nav-sub:active{ transform:scale(.96); }
+
+/* ---------- buttons ---------- */
+
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--ui); font-size:.8rem; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase;
+  padding:14px 26px; border-radius:999px;
+  border:1px solid var(--ink);
+  cursor:pointer;
+  background-color:transparent; color:var(--ink);
+  transition:transform .25s var(--ease-spring), background-color .25s var(--ease-out),
+             color .25s var(--ease-out), box-shadow .25s var(--ease-out), border-color .25s;
+}
+.btn:hover{ background-color:var(--ink); color:var(--paper); box-shadow:var(--shadow-soft); }
+.btn:active{ transform:translateY(1px) scale(.985); box-shadow:none; }
+
+.btn--solid{
+  background-color:var(--ink); color:var(--paper);
+  background-image:linear-gradient(110deg,
+    transparent calc(var(--sheen) - 14%),
+    rgba(255,255,255,.15) var(--sheen),
+    transparent calc(var(--sheen) + 14%));
+  transition:--sheen .9s var(--ease-out), transform .25s var(--ease-spring),
+             background-color .25s var(--ease-out), box-shadow .25s var(--ease-out);
+}
+.btn--solid:hover{ --sheen:135%; background-color:var(--terra-deep); border-color:var(--terra-deep); box-shadow:var(--shadow-lift); }
+
+.btn--terra{ border-color:var(--terra-deep); color:var(--terra-deep); }
+.btn--terra:hover{ background-color:var(--terra-deep); color:var(--paper); }
+
+.btn .arr{ transition:transform .3s var(--ease-spring); }
+.btn:hover .arr{ transform:translateX(4px); }
+
+/* ---------- lead story ---------- */
+
+.lead-grid{
+  display:grid;
+  grid-template-columns:minmax(0, 2fr) minmax(0, 1fr);
+  gap:clamp(40px, 6vw, 88px);
+  align-items:start;
+}
+
+.lead-kicker{ margin-bottom:var(--s3); }
+
+.lead-title{
+  font-size:clamp(2.1rem, 4.6vw, 3.55rem);
+  font-weight:540;
+  letter-spacing:-.012em;
+  font-variation-settings:"opsz" 144, "SOFT" 50, "WONK" 0;
+  margin-block:18px 22px;
+}
+
+.lead-dek{
+  font-size:clamp(1.08rem, 1.7vw, 1.28rem);
+  font-style:italic;
+  color:var(--sec);
+  font-variation-settings:"opsz" 24, "SOFT" 70, "WONK" 1;
+  max-width:56ch;
+}
+
+.lead-byline{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px;
+  padding-block:18px;
+  margin-block:26px 34px;
+  border-block:1px solid var(--hair);
+}
+.lead-byline .dot{ color:var(--hair); }
+
+.lead-body{ font-size:1.0625rem; color:var(--ink); }
+.lead-body p{ margin-bottom:1.35em; }
+
+/* the drop cap — terracotta Fraunces, three lines deep, a little wonky */
+.lead-body > p:first-of-type::first-letter{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:4.9em;
+  line-height:.76;
+  float:left;
+  padding:.085em .14em .02em 0;
+  color:var(--terra);
+  font-variation-settings:"opsz" 144, "SOFT" 45, "WONK" 1;
+}
+@supports (initial-letter: 3){
+  .lead-body > p:first-of-type::first-letter{
+    float:none; padding:0 .14em 0 0;
+    font-size:inherit; line-height:inherit;
+    initial-letter:3;
+  }
+}
+
+.pullquote{
+  margin:clamp(34px, 5vw, 52px) 0;
+  padding-block:clamp(26px, 4vw, 40px);
+  border-block:1px solid var(--hair);
+  text-align:center;
+}
+.pullquote blockquote{
+  margin:0 auto;
+  max-width:30ch;
+  font-size:clamp(1.45rem, 2.8vw, 2.05rem);
+  line-height:1.3;
+  font-style:italic;
+  font-weight:480;
+  font-variation-settings:"opsz" 60, "SOFT" 75, "WONK" 1;
+  color:var(--terra-deep);
+  text-wrap:balance;
+}
+.pullquote figcaption{
+  margin-top:14px;
+  font-family:var(--ui); font-size:.72rem; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-faint);
+}
+
+.continue-link{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--ui); font-size:.8rem; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase;
+  color:var(--terra-deep);
+  margin-top:6px;
+  background:linear-gradient(currentColor, currentColor) no-repeat left bottom / var(--rule-w) 1px;
+  transition:--rule-w .4s var(--ease-out);
+}
+.continue-link:hover{ --rule-w:100%; }
+.continue-link .arr{ transition:transform .3s var(--ease-spring); }
+.continue-link:hover .arr{ transform:translateX(5px); }
+
+/* sidebar — the 1/3 column */
+
+.lead-aside{
+  display:flex; flex-direction:column; gap:var(--s3);
+  position:sticky; top:84px;
+}
+
+.aside-card{
+  background:var(--paper-raise);
+  border:1px solid var(--hair);
+  border-radius:6px;
+  box-shadow:var(--shadow-soft);
+  padding:clamp(22px, 3vw, 30px);
+}
+.aside-card h3{
+  font-size:1.05rem; font-weight:600;
+  font-variation-settings:"opsz" 40, "SOFT" 50, "WONK" 0;
+  margin-bottom:6px;
+}
+.aside-card .eyebrow{ margin-bottom:16px; }
+
+.toc{ list-style:none; margin:0; padding:0; }
+.toc li{ border-top:1px solid var(--hair); }
+.toc li:first-child{ border-top:0; }
+.toc a{
+  display:flex; align-items:baseline; gap:14px;
+  padding-block:13px;
+  transition:padding-left .3s var(--ease-out), color .25s;
+}
+.toc a:hover{ padding-left:6px; color:var(--terra-deep); }
+.toc .pg{
+  font-family:var(--ui); font-size:.72rem; font-weight:600;
+  color:var(--terra); letter-spacing:.06em;
+  flex:0 0 2.2em;
+}
+.toc .t{ font-size:.95rem; line-height:1.4; font-weight:500; }
+
+.editors-note p{
+  font-size:.95rem; color:var(--sec); font-style:italic;
+  font-variation-settings:"opsz" 18, "SOFT" 65, "WONK" 1;
+}
+.editors-note .sig{
+  margin-top:14px;
+  font-family:var(--ui); font-style:normal; font-size:.78rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint);
+}
+
+/* ---------- article grid ---------- */
+
+.section-head{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:var(--s2); flex-wrap:wrap;
+  margin-bottom:clamp(34px, 5vw, 56px);
+}
+.section-title{
+  font-size:clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight:560;
+  font-variation-settings:"opsz" 110, "SOFT" 55, "WONK" 0;
+  margin-top:14px;
+}
+.section-note{
+  font-family:var(--ui); font-size:.8rem; color:var(--ink-faint);
+  max-width:34ch; text-align:right;
+}
+
+/* hairline dividers drawn with a 1px grid gap over the hairline colour */
+.article-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:1px;
+  background:var(--hair);
+  border-block:1px solid var(--hair);
+}
+
+.card-shell{
+  background:var(--paper);
+  container-type:inline-size;
+}
+
+.card{
+  display:flex; flex-direction:column; gap:14px;
+  height:100%;
+  padding:clamp(24px, 3vw, 36px);
+  background:var(--paper);
+  transition:background-color .35s var(--ease-out), box-shadow .35s var(--ease-out),
+             transform .35s var(--ease-spring);
+}
+.card:hover{
+  background-color:var(--paper-raise);
+  box-shadow:var(--shadow-lift);
+  transform:translateY(-3px);
+  position:relative; z-index:2;
+}
+
+.card .eyebrow{ font-size:.66rem; }
+.card h3{
+  font-size:clamp(1.18rem, 1.8vw, 1.42rem);
+  font-weight:560;
+  line-height:1.22;
+  font-variation-settings:"opsz" 80, "SOFT" 50, "WONK" 0;
+  transition:color .3s var(--ease-out);
+}
+.card:hover h3{ color:var(--terra-deep); }
+.card .dek{
+  font-size:.95rem; color:var(--sec); line-height:1.6;
+  flex:1;
+}
+.card-meta{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding-top:14px;
+  border-top:1px solid var(--hair);
+}
+.card-meta .read-arr{
+  color:var(--terra-deep);
+  font-family:var(--ui); font-size:.8rem;
+  opacity:0; transform:translateX(-6px);
+  transition:opacity .3s var(--ease-out), transform .3s var(--ease-spring);
+}
+.card:hover .read-arr{ opacity:1; transform:translateX(0); }
+
+/* container query: when a card runs narrow, stack its meta line */
+@container (max-width: 300px){
+  .card-meta{ flex-direction:column; align-items:flex-start; gap:6px; }
+  .card-meta .read-arr{ opacity:1; transform:none; }
+}
+
+/* ---------- interview ---------- */
+
+.interview{ background:var(--paper-raise); }
+
+.interview-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  gap:clamp(40px, 6vw, 88px);
+}
+
+.interview-intro h2{ margin-top:14px; }
+.interview-intro .who{
+  margin-top:22px;
+  font-size:1rem; color:var(--sec); font-style:italic;
+  font-variation-settings:"opsz" 18, "SOFT" 65, "WONK" 1;
+}
+
+.portrait{
+  margin-top:var(--s3);
+  border:1px solid var(--hair);
+  border-radius:6px;
+  box-shadow:var(--shadow-soft);
+  overflow:hidden;
+  background:linear-gradient(160deg, var(--terra-soft), var(--paper));
+}
+.portrait svg{ width:100%; height:auto; }
+.portrait-caption{
+  font-family:var(--ui); font-size:.72rem; color:var(--ink-faint);
+  letter-spacing:.06em;
+  padding:10px 14px;
+  border-top:1px solid var(--hair);
+  background:var(--paper);
+}
+
+.qa{ display:flex; flex-direction:column; gap:clamp(28px, 4vw, 44px); }
+
+.qa-q{
+  font-family:var(--ui); font-size:.84rem; font-weight:600;
+  letter-spacing:.04em; color:var(--terra-deep);
+  max-width:var(--measure);
+}
+.qa-q::before{
+  content:"The Ledger — ";
+  letter-spacing:.18em; text-transform:uppercase; font-size:.7rem;
+  color:var(--ink-faint);
+}
+
+.qa-a{
+  position:relative;
+  margin:0;
+  padding:6px 0 0 clamp(28px, 4vw, 56px);
+}
+/* the enormous quotation mark, ghosted terracotta */
+.qa-a::before{
+  content:"\201C";
+  position:absolute; left:-.06em; top:-.28em;
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(4.4rem, 8vw, 6.8rem);
+  line-height:1;
+  color:var(--terra);
+  opacity:.26;
+  font-variation-settings:"opsz" 144, "SOFT" 90, "WONK" 0;
+  pointer-events:none;
+}
+.qa-a p{
+  font-size:clamp(1.06rem, 1.5vw, 1.18rem);
+  line-height:1.7;
+}
+.qa-a .speaker{
+  display:block; margin-top:10px;
+  font-family:var(--ui); font-size:.7rem; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint);
+}
+
+.qa-big{
+  border-block:1px solid var(--hair);
+  padding-block:clamp(26px, 4vw, 38px);
+}
+.qa-big p{
+  font-size:clamp(1.4rem, 2.6vw, 1.9rem);
+  font-style:italic; line-height:1.35;
+  font-variation-settings:"opsz" 60, "SOFT" 80, "WONK" 1;
+  color:var(--ink);
+  max-width:34ch;
+}
+
+/* ---------- archive ---------- */
+
+.archive-list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--hair); }
+
+.archive-row{ border-bottom:1px solid var(--hair); }
+.archive-row a{
+  display:grid;
+  grid-template-columns:5.5rem minmax(0,1fr) auto auto;
+  align-items:baseline;
+  gap:clamp(14px, 3vw, 36px);
+  padding:clamp(18px, 2.6vw, 26px) clamp(4px, 1vw, 12px);
+  transition:background-color .3s var(--ease-out), padding-left .3s var(--ease-out);
+}
+.archive-row a:hover{
+  background-color:var(--terra-soft);
+  padding-left:clamp(12px, 2vw, 24px);
+}
+
+.archive-no{
+  font-family:var(--display);
+  font-size:clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight:560;
+  font-variation-settings:"opsz" 100, "SOFT" 50, "WONK" 0;
+  color:var(--ink-faint);
+  transition:color .3s var(--ease-out);
+}
+.archive-row a:hover .archive-no{ color:var(--terra-deep); }
+
+.archive-title{
+  font-size:clamp(1.05rem, 1.8vw, 1.3rem);
+  font-weight:540;
+}
+.archive-title em{
+  font-style:italic; color:var(--sec); font-weight:400;
+  font-variation-settings:"opsz" 18, "SOFT" 60, "WONK" 1;
+}
+
+.archive-season{
+  font-family:var(--ui); font-size:.76rem; color:var(--ink-faint);
+  letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
+}
+
+.archive-arr{
+  color:var(--terra-deep);
+  opacity:0; transform:translateX(-8px);
+  transition:opacity .3s var(--ease-out), transform .3s var(--ease-spring);
+}
+.archive-row a:hover .archive-arr{ opacity:1; transform:translateX(0); }
+
+.archive-foot{
+  margin-top:var(--s3);
+  text-align:center;
+}
+
+/* ---------- in numbers ---------- */
+
+.numbers{ padding-block:clamp(48px, 6vw, 88px); }
+
+.numbers-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:1px;
+  background:var(--hair);
+  border-block:1px solid var(--hair);
+}
+.stat{
+  background:var(--paper);
+  padding:clamp(26px, 3.4vw, 44px) clamp(18px, 2.4vw, 32px);
+  text-align:center;
+}
+.stat-num{
+  font-size:clamp(2.3rem, 4.6vw, 3.6rem);
+  font-weight:560;
+  line-height:1;
+  font-variation-settings:"opsz" 144, "SOFT" 50, "WONK" 0;
+  color:var(--terra-deep);
+}
+.stat-label{
+  margin-top:12px;
+  font-family:var(--ui); font-size:.72rem; font-weight:600;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:var(--ink-faint);
+}
+
+/* ---------- subscribe ---------- */
+
+.subscribe-panel{
+  background:var(--paper-raise);
+  border:1px solid var(--hair);
+  border-radius:8px;
+  box-shadow:var(--shadow-lift);
+  padding:clamp(30px, 5vw, 72px);
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:clamp(36px, 5vw, 80px);
+  position:relative;
+  overflow:hidden;
+}
+.subscribe-panel::before{
+  content:"\2766"; /* a floral heart, ghosted, like an end-mark blown up */
+  position:absolute; right:-.18em; bottom:-.34em;
+  font-family:var(--display);
+  font-size:clamp(10rem, 22vw, 19rem);
+  line-height:1;
+  color:var(--terra);
+  opacity:.07;
+  pointer-events:none;
+}
+
+.subscribe-copy h2{ margin-top:14px; }
+.subscribe-copy .pitch{
+  margin-top:18px;
+  font-size:1.06rem; color:var(--sec);
+}
+.sub-points{ list-style:none; margin:26px 0 0; padding:0; }
+.sub-points li{
+  display:flex; gap:12px; align-items:baseline;
+  padding-block:11px;
+  border-top:1px solid var(--hair);
+  font-size:.97rem; color:var(--sec);
+}
+.sub-points li::before{
+  content:"\2713";
+  color:var(--terra-deep);
+  font-family:var(--ui); font-weight:600; font-size:.85rem;
+  flex:0 0 auto;
+}
+
+.plans{ display:flex; flex-direction:column; gap:var(--s2); position:relative; z-index:1; }
+
+.plan{
+  display:block;
+  border:1px solid var(--hair);
+  border-radius:6px;
+  background:var(--paper);
+  padding:20px 22px;
+  cursor:pointer;
+  transition:border-color .3s var(--ease-out), box-shadow .3s var(--ease-out),
+             transform .3s var(--ease-spring), background-color .3s;
+}
+.plan:hover{ transform:translateY(-2px); box-shadow:var(--shadow-soft); }
+.plan input{
+  position:absolute; width:1px; height:1px; margin:-1px;
+  clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+/* :has() — the chosen plan warms up, no JS required */
+.plan:has(input:checked){
+  border-color:var(--terra);
+  background-color:var(--terra-soft);
+  box-shadow:var(--shadow-soft);
+}
+.plan:has(input:focus-visible){
+  outline:2px solid var(--terra);
+  outline-offset:3px;
+}
+.plan-row{
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+}
+.plan-name{ font-size:1.08rem; font-weight:600; }
+.plan-price{
+  font-family:var(--display); font-size:1.4rem; font-weight:560;
+  color:var(--terra-deep); white-space:nowrap;
+}
+.plan-price small{
+  font-family:var(--ui); font-size:.7rem; font-weight:500;
+  color:var(--ink-faint); letter-spacing:.06em;
+}
+.plan-desc{
+  margin-top:6px;
+  font-family:var(--ui); font-size:.84rem; color:var(--ink-faint);
+  line-height:1.55;
+}
+.plan-tag{
+  display:inline-block; margin-bottom:10px;
+  font-family:var(--ui); font-size:.62rem; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:var(--terra-deep);
+  border:1px solid var(--terra);
+  border-radius:999px; padding:4px 10px;
+}
+
+.supplement{
+  margin-top:6px;
+  border-top:1px solid var(--hair);
+  padding-top:var(--s2);
+}
+.supplement-label{
+  font-family:var(--ui); font-size:.78rem; font-weight:600;
+  letter-spacing:.05em; color:var(--sec);
+  display:block; margin-bottom:10px;
+}
+.field-row{
+  display:flex; gap:10px;
+  border:1px solid var(--hair);
+  border-radius:999px;
+  background:var(--paper);
+  padding:5px 5px 5px 20px;
+  transition:border-color .3s var(--ease-out), box-shadow .3s var(--ease-out);
+}
+.supplement:has(input:focus-visible) .field-row{
+  border-color:var(--terra);
+  box-shadow:0 0 0 3px var(--terra-soft);
+}
+.field-row input{
+  flex:1; min-width:0;
+  border:0; background:transparent;
+  font-family:var(--ui); font-size:.92rem; color:var(--ink);
+  outline:none;
+}
+.field-row input::placeholder{ color:var(--ink-faint); }
+.field-row .btn{ padding:11px 20px; flex:0 0 auto; }
+.field-hint{
+  display:none;
+  margin-top:8px;
+  font-family:var(--ui); font-size:.76rem; color:var(--terra-deep);
+}
+.supplement:has(input:invalid:not(:placeholder-shown)) .field-hint{ display:block; }
+
+.form-success{
+  margin-top:12px;
+  font-family:var(--ui); font-size:.86rem; font-weight:500;
+  color:var(--terra-deep);
+  background:var(--terra-soft);
+  border:1px solid var(--terra);
+  border-radius:6px;
+  padding:12px 16px;
+  opacity:1; transform:none;
+  transition:opacity .6s var(--ease-out), transform .6s var(--ease-spring);
+}
+.form-success[hidden]{ display:none; }
+@starting-style{
+  .form-success{ opacity:0; transform:translateY(8px); }
+}
+
+/* ---------- footer / colophon ---------- */
+
+.colophon{
+  border-top:1px solid var(--hair);
+  padding-block:clamp(48px, 6vw, 88px) 110px;
+  position:relative;
+}
+.colophon::before{
+  content:"";
+  position:absolute; left:0; right:0; top:3px;
+  border-top:3px solid var(--ink);
+  opacity:.92;
+}
+
+.colophon-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(32px, 5vw, 72px);
+}
+
+.colophon h3{
+  font-family:var(--ui); font-size:.7rem; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-bottom:18px;
+}
+.colophon-about .brand-small{
+  font-size:2rem; font-weight:600;
+  font-variation-settings:"opsz" 144, "SOFT" 55, "WONK" 0;
+  margin-bottom:14px;
+}
+.colophon-about p{
+  font-size:.93rem; color:var(--sec); max-width:42ch;
+}
+
+.staff{ list-style:none; margin:0; padding:0; }
+.staff li{
+  display:flex; justify-content:space-between; gap:14px;
+  padding-block:8px;
+  border-top:1px solid var(--hair);
+  font-size:.88rem;
+}
+.staff li:first-child{ border-top:0; }
+.staff .role{
+  font-family:var(--ui); font-size:.72rem; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-faint);
+  white-space:nowrap;
+}
+
+.foot-links{ list-style:none; margin:0; padding:0; }
+.foot-links li{ padding-block:6px; }
+.foot-links a{
+  font-size:.92rem; color:var(--sec);
+  background:linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+  transition:background-size .35s var(--ease-out), color .25s;
+}
+.foot-links a:hover{ color:var(--terra-deep); background-size:100% 1px; }
+
+.colophon-legal{
+  margin-top:clamp(40px, 5vw, 64px);
+  padding-top:var(--s2);
+  border-top:1px solid var(--hair);
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 24px;
+  font-family:var(--ui); font-size:.72rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-faint);
+}
+.colophon-legal .endmark{ color:var(--terra); letter-spacing:0; }
+
+/* ---------- gallery pill ---------- */
+
+.gallery-pill{
+  position:fixed; left:16px; bottom:16px;
+  z-index:150;
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--ui); font-size:.78rem; font-weight:600;
+  letter-spacing:.06em;
+  color:var(--ink);
+  background:rgba(250,247,242,.92);
+  border:1px solid var(--hair);
+  border-radius:999px;
+  padding:9px 16px;
+  box-shadow:var(--shadow-soft);
+  transition:transform .3s var(--ease-spring), box-shadow .3s var(--ease-out),
+             color .3s, border-color .3s;
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))){
+  .gallery-pill{
+    background:rgba(250,247,242,.7);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+}
+.gallery-pill:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-lift);
+  color:var(--terra-deep);
+  border-color:var(--terra);
+}
+.gallery-pill:active{ transform:translateY(0) scale(.97); }
+
+/* ---------- scroll-driven reveals (progressive, visible by default) ---------- */
+
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .reveal{
+      animation:rise both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 38%;
+    }
+    .reveal--soft{
+      animation-name:soften;
+      animation-range:entry 0% entry 50%;
+    }
+  }
+}
+@keyframes rise{
+  from{ opacity:0; transform:translateY(26px); }
+}
+@keyframes soften{
+  from{ opacity:0; }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1060px){
+  .lead-grid{ grid-template-columns:1fr; }
+  .lead-aside{ position:static; flex-direction:row; flex-wrap:wrap; }
+  .lead-aside > *{ flex:1 1 320px; }
+  .interview-grid{ grid-template-columns:1fr; }
+  .portrait{ max-width:420px; }
+}
+
+@media (max-width: 920px){
+  .article-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .numbers-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .subscribe-panel{ grid-template-columns:1fr; }
+  .colophon-grid{ grid-template-columns:1fr 1fr; }
+  .colophon-about{ grid-column:1 / -1; }
+  .section-note{ text-align:left; }
+}
+
+@media (max-width: 640px){
+  .article-grid{ grid-template-columns:1fr; }
+  .masthead-strip .strip-mid{ display:none; }
+  .masthead-strip .wrap{ flex-wrap:wrap; justify-content:center; row-gap:2px; text-align:center; }
+  .masthead-strip span{ white-space:normal; }
+  .archive-row a{ grid-template-columns:3.4rem minmax(0,1fr); }
+  .archive-season{ grid-column:2; justify-self:start; }
+  .archive-arr{ display:none; }
+  .nav-sub{ display:none; }
+  .field-row{ flex-direction:column; border-radius:18px; padding:14px; gap:12px; }
+  .field-row input{ padding:4px 6px; }
+  .field-row .btn{ justify-content:center; }
+}
+
+@media (max-width: 430px){
+  .numbers-grid{ grid-template-columns:1fr; }
+  .colophon-grid{ grid-template-columns:1fr; }
+  .masthead-strip .wrap{ justify-content:center; }
+  .masthead-strip span:last-child{ display:none; }
+}
+
+/* ---------- reduced motion: the page sits still, as paper should ---------- */
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .progress{ display:none !important; }
+  .card:hover, .plan:hover, .gallery-pill:hover{ transform:none; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to the lead story</a>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead-strip">
+    <div class="wrap">
+      <span>Thursday, 11 June 2026</span>
+      <span class="strip-mid">Founded MMXV &middot; Printed Quarterly &middot; Read Slowly</span>
+      <span>Issue No.&nbsp;47 &mdash; &ldquo;The Attention Issue&rdquo;</span>
+    </div>
+  </div>
+
+  <div class="brand-block wrap">
+    <h1 class="brand"><a href="#main">The&nbsp;Ledger</a></h1>
+    <p class="brand-motto">Stories worth your whole attention.</p>
+  </div>
+
+  <div class="brand-rules" aria-hidden="true"></div>
+
+  <nav class="site-nav" aria-label="Sections">
+    <div class="wrap">
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#lead">The Lead</a></li>
+        <li><a class="nav-link" href="#issue">This Issue</a></li>
+        <li><a class="nav-link" href="#interview">The Interview</a></li>
+        <li><a class="nav-link" href="#archive">Archive</a></li>
+        <li><a class="nav-link" href="#numbers">In Numbers</a></li>
+        <li><a class="nav-link" href="#subscribe">Subscribe</a></li>
+      </ul>
+      <a class="nav-sub" href="#subscribe">Subscribe &mdash; from $7</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ================= LEAD STORY ================= -->
+  <section id="lead" aria-labelledby="lead-title">
+    <div class="wrap lead-grid">
+      <article>
+        <p class="eyebrow lead-kicker">The Lead &middot; Essay</p>
+        <h2 class="lead-title" id="lead-title">What We Lost When We Learned to Skim</h2>
+        <p class="lead-dek">Speed was supposed to set us free. Instead it turned every page into a corridor we hurry through, glancing at the doors. A case for reading at the pace of thought.</p>
+
+        <div class="lead-byline">
+          <span class="byline">By <b>Eleanor Voss</b></span>
+          <span class="dot" aria-hidden="true">&middot;</span>
+          <span class="byline">Illustrations by <b>Sora Tanaka</b></span>
+          <span class="dot" aria-hidden="true">&middot;</span>
+          <span class="byline">28 minute read</span>
+        </div>
+
+        <div class="lead-body">
+          <p>The first thing my grandmother did with a new book was smell it. She would open it somewhere near the middle, press her nose into the gutter, and breathe in as though checking bread for doneness. Only then would she begin &mdash; at page one, with a pencil, at a pace that would embarrass a glacier. She finished perhaps fifteen books a year and could quote from all of them a decade later. I finish sixty and sometimes cannot tell you, by December, which of them contained the sentence that briefly rearranged my life.</p>
+
+          <p>Somewhere between her shelf and my feed, reading changed from an act of habitation into an act of harvest. We were taught &mdash; patiently, profitably &mdash; to extract. Find the thesis. Scan the subheads. Let the summary stand in for the journey, the way a postcard stands in for a country. The tools that promised to give us more time to read instead gave us more reasons never to arrive anywhere in particular.</p>
+
+          <figure class="pullquote reveal">
+            <blockquote>
+              <p>Attention is not a resource you spend. It is a room you furnish, slowly, with things worth keeping.</p>
+            </blockquote>
+            <figcaption>Eleanor Voss, Issue No. 47</figcaption>
+          </figure>
+
+          <p>This essay is not a eulogy, and it is certainly not a scold. Skimming is a skill, and an old one &mdash; medieval scholars built entire technologies of marginalia and finding-aids so they could move quickly through what did not matter. The difference is that they decided what did not matter. The corridor was theirs. Ours is increasingly built for us, by systems whose only architectural principle is that no room should ever be comfortable enough to stay in.</p>
+
+          <p>What follows is an argument in three movements: a history of how the long sentence lost its lease; a visit to the neuroscientists who can now watch deep reading happen, and watch it fail to happen; and a modest proposal involving an armchair, a closed door, and forty unbroken minutes. My grandmother makes a final appearance. The pencil survives her.</p>
+        </div>
+
+        <a class="continue-link" href="#issue">Continue reading in the issue <span class="arr" aria-hidden="true">&rarr;</span></a>
+      </article>
+
+      <aside class="lead-aside" aria-label="In this issue">
+        <div class="aside-card reveal">
+          <p class="eyebrow">Also in No. 47</p>
+          <ul class="toc">
+            <li><a href="#issue"><span class="pg">p.04</span><span class="t">The Last Linotype Operators of Vermont</span></a></li>
+            <li><a href="#issue"><span class="pg">p.18</span><span class="t">In Praise of the Unread Shelf</span></a></li>
+            <li><a href="#interview"><span class="pg">p.32</span><span class="t">Ursula Brandt on the Architecture of Silence</span></a></li>
+            <li><a href="#issue"><span class="pg">p.51</span><span class="t">The Cartographer&rsquo;s Daughter &mdash; new fiction</span></a></li>
+            <li><a href="#issue"><span class="pg">p.74</span><span class="t">Four Poems About Distance</span></a></li>
+          </ul>
+        </div>
+
+        <div class="aside-card editors-note reveal">
+          <p class="eyebrow">Editor&rsquo;s Note</p>
+          <p>We assembled this issue the way you would pack for a long train journey: nothing that can be finished before the first station. Every piece here asks for more than a glance &mdash; and earns it. Read it out of order. Read it twice. There is no feed beneath the last page.</p>
+          <p class="sig">&mdash; M. Okonkwo, Editor</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= ARTICLE GRID ================= -->
+  <section id="issue" class="rule-top" aria-labelledby="issue-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">This Issue</p>
+          <h2 class="section-title" id="issue-title">Six pieces, one sitting each</h2>
+        </div>
+        <p class="section-note">Every story in The Ledger is commissioned at full length and printed without interruption. No pagination tricks. No &ldquo;related content.&rdquo;</p>
+      </div>
+
+      <div class="article-grid">
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Reportage</p>
+          <h3>The Last Linotype Operators of Vermont</h3>
+          <p class="dek">In a converted dairy barn outside Montpelier, three octogenarians keep forty tons of hot-metal typesetting alive &mdash; and a waiting list of young apprentices proves they were never obsolete, only early.</p>
+          <div class="card-meta">
+            <span class="byline">Daniel Okafor &middot; 22 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Essay</p>
+          <h3>In Praise of the Unread Shelf</h3>
+          <p class="dek">Your tower of unread books is not a debt. It is a horizon. On tsundoku, anti-libraries, and why the books we haven&rsquo;t opened shape us almost as much as the ones we have.</p>
+          <div class="card-meta">
+            <span class="byline">Priya Raman &middot; 14 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Fiction</p>
+          <h3>The Cartographer&rsquo;s Daughter</h3>
+          <p class="dek">A new novella-length story. When a mapmaker dies mid-survey, his daughter inherits an unfinished coastline &mdash; and discovers that the blank stretch of shore is blank for a reason.</p>
+          <div class="card-meta">
+            <span class="byline">June Albright &middot; 31 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Criticism</p>
+          <h3>Why Every Novel Now Sounds Like a Screenplay</h3>
+          <p class="dek">Short chapters, present tense, dialogue you can hear the trailer over. Tracing the quiet annexation of literary style by the streaming economy &mdash; and the writers refusing terms.</p>
+          <div class="card-meta">
+            <span class="byline">Tomas Lindqvist &middot; 17 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Letters</p>
+          <h3>Dispatches from a Lighthouse Library</h3>
+          <p class="dek">For nine months a year, Margaret Hale runs the smallest lending library in the northern hemisphere &mdash; 212 books, one reading lamp, horizontal rain. Her winter correspondence, annotated.</p>
+          <div class="card-meta">
+            <span class="byline">Margaret Hale &middot; 9 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+
+        <div class="card-shell reveal"><a class="card" href="#issue">
+          <p class="eyebrow">Poetry</p>
+          <h3>Four Poems About Distance</h3>
+          <p class="dek">&ldquo;The sea does not measure itself in miles / but in the letters that fail to cross it.&rdquo; New work from the author of <em>Harmattan Season</em>, set in motion between Lagos and Tromsø.</p>
+          <div class="card-meta">
+            <span class="byline">Akin Adeyemi &middot; 6 min</span>
+            <span class="read-arr" aria-hidden="true">Read &rarr;</span>
+          </div>
+        </a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INTERVIEW ================= -->
+  <section id="interview" class="interview rule-top" aria-labelledby="interview-title">
+    <div class="wrap interview-grid">
+      <div class="interview-intro">
+        <p class="eyebrow">The Interview</p>
+        <h2 class="section-title" id="interview-title">The Architecture of Silence</h2>
+        <p class="who">A conversation with Ursula Brandt &mdash; the typographer who spent eleven years redrawing a single typeface, and who believes white space is the most honest material we have.</p>
+
+        <figure class="portrait reveal" aria-hidden="true">
+          <svg viewBox="0 0 400 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
+            <rect width="400" height="460" fill="#F3E6DF"/>
+            <!-- abstract engraved-style portrait: a reader in profile -->
+            <g fill="none" stroke="#B4654A" stroke-width="2" opacity=".85">
+              <path d="M118 332 C104 268 122 196 178 162 C232 130 300 148 318 210 C334 266 308 318 262 340"/>
+              <path d="M178 162 C170 132 186 104 216 98 C250 92 280 112 282 146 C284 172 270 190 252 200"/>
+              <path d="M252 200 C262 214 268 232 264 250"/>
+            </g>
+            <g fill="none" stroke="#1C1B19" stroke-width="2">
+              <path d="M96 392 L304 392 L304 368 C304 360 296 354 286 354 L114 354 C104 354 96 360 96 368 Z" opacity=".8"/>
+              <path d="M200 354 L200 392" opacity=".5"/>
+              <path d="M120 354 C140 330 180 322 200 338 C220 322 260 330 280 354" opacity=".8"/>
+            </g>
+            <g stroke="#44403C" stroke-width="1" opacity=".35">
+              <path d="M60 60 H140"/><path d="M60 76 H120"/><path d="M60 92 H132"/>
+              <path d="M260 412 H340"/><path d="M288 428 H340"/>
+            </g>
+            <circle cx="216" cy="146" r="5" fill="#1C1B19"/>
+            <text x="58" y="436" font-family="Georgia, serif" font-size="44" font-style="italic" fill="#B4654A" opacity=".9">Aa</text>
+          </svg>
+          <figcaption class="portrait-caption">Brandt at her bench in Basel. Engraving by S. Tanaka, after a photograph.</figcaption>
+        </figure>
+      </div>
+
+      <div class="qa">
+        <div class="reveal">
+          <p class="qa-q">You spent eleven years on one typeface. Most studios ship one a quarter. What were you waiting for?</p>
+          <blockquote class="qa-a">
+            <p>I wasn&rsquo;t waiting. I was listening. A letterform is a sound you make with your eyes, and for the first six years mine were shouting. A good text face should be like a good room &mdash; you only notice the proportions when they are wrong. Every year I took something away. The typeface was finished when there was nothing left that wanted my attention instead of the author&rsquo;s.</p>
+            <span class="speaker">Ursula Brandt</span>
+          </blockquote>
+        </div>
+
+        <div class="qa-big reveal">
+          <blockquote class="qa-a">
+            <p>White space is not emptiness. It is the page holding its breath so the words can speak.</p>
+            <span class="speaker">Brandt, on margins</span>
+          </blockquote>
+        </div>
+
+        <div class="reveal">
+          <p class="qa-q">Readers now meet your work mostly on screens that scroll. Does that grieve you?</p>
+          <blockquote class="qa-a">
+            <p>Grieve? No. Paper was also once a disruptive technology &mdash; ask a stonemason. What I resist is not the screen but the hurry that tends to live on it. A screen can be quiet. I have seen it. It simply has to be designed by someone who believes the reader is a guest, not a yield.</p>
+            <span class="speaker">Ursula Brandt</span>
+          </blockquote>
+        </div>
+
+        <div class="reveal">
+          <p class="qa-q">What would you put on the wall of every design school?</p>
+          <blockquote class="qa-a">
+            <p>Three words: <em>legibility is hospitality.</em> Everything else &mdash; the grids, the optical sizes, the kerning tables &mdash; is just the housekeeping you do before the guest arrives.</p>
+            <span class="speaker">Ursula Brandt</span>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARCHIVE ================= -->
+  <section id="archive" class="rule-top" aria-labelledby="archive-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">From the Archive</p>
+          <h2 class="section-title" id="archive-title">Back issues, still in print</h2>
+        </div>
+        <p class="section-note">Every issue remains available until the paper runs out. Several have. We do not reprint; we move forward.</p>
+      </div>
+
+      <ul class="archive-list">
+        <li class="archive-row reveal"><a href="#archive">
+          <span class="archive-no">No. 46</span>
+          <span class="archive-title">The Weather Issue <em>&mdash; on forecasting, fog, and the inner climate of novels</em></span>
+          <span class="archive-season">Spring 2026</span>
+          <span class="archive-arr" aria-hidden="true">&rarr;</span>
+        </a></li>
+        <li class="archive-row reveal"><a href="#archive">
+          <span class="archive-no">No. 45</span>
+          <span class="archive-title">On Hands <em>&mdash; bookbinders, surgeons, pianists, and the memory of touch</em></span>
+          <span class="archive-season">Winter 2025</span>
+          <span class="archive-arr" aria-hidden="true">&rarr;</span>
+        </a></li>
+        <li class="archive-row reveal"><a href="#archive">
+          <span class="archive-no">No. 44</span>
+          <span class="archive-title">The Night Shift <em>&mdash; bakers, astronomers, and the literature of 3 a.m.</em></span>
+          <span class="archive-season">Autumn 2025</span>
+          <span class="archive-arr" aria-hidden="true">&rarr;</span>
+        </a></li>
+        <li class="archive-row reveal"><a href="#archive">
+          <span class="archive-no">No. 43</span>
+          <span class="archive-title">Borrowed Time <em>&mdash; libraries, lending, and everything we return changed</em></span>
+          <span class="archive-season">Summer 2025</span>
+          <span class="archive-arr" aria-hidden="true">&rarr;</span>
+        </a></li>
+        <li class="archive-row reveal"><a href="#archive">
+          <span class="archive-no">No. 42</span>
+          <span class="archive-title">The Quiet Issue <em>&mdash; an entire number set without a single exclamation mark</em></span>
+          <span class="archive-season">Spring 2025</span>
+          <span class="archive-arr" aria-hidden="true">&rarr;</span>
+        </a></li>
+      </ul>
+
+      <div class="archive-foot reveal">
+        <a class="btn" href="#subscribe">Browse the complete archive <span class="arr" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IN NUMBERS ================= -->
+  <section id="numbers" class="numbers rule-top" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">In Numbers</p>
+          <h2 class="section-title" id="numbers-title">A small magazine, kept deliberately small</h2>
+        </div>
+      </div>
+      <div class="numbers-grid">
+        <div class="stat reveal">
+          <div class="stat-num">47</div>
+          <div class="stat-label">Issues printed since 2015</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">312</div>
+          <div class="stat-label">Contributors, paid on acceptance</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">38<small style="font-size:.45em">&nbsp;min</small></div>
+          <div class="stat-label">Median time spent per story</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Advertisements, ever</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SUBSCRIBE ================= -->
+  <section id="subscribe" class="rule-top" aria-labelledby="subscribe-title">
+    <div class="wrap">
+      <div class="subscribe-panel reveal--soft reveal">
+        <div class="subscribe-copy">
+          <p class="eyebrow">Subscribe</p>
+          <h2 class="section-title" id="subscribe-title">Read like it matters</h2>
+          <p class="pitch">The Ledger is reader-funded and ad-free. Subscriptions are the entire business model &mdash; which means you are the client, not the product. Cancel any time; keep every issue.</p>
+          <ul class="sub-points">
+            <li>Four print issues a year on 100&nbsp;gsm uncoated stock, sewn binding</li>
+            <li>Full digital archive &mdash; every story since Issue No.&nbsp;1, beautifully typeset</li>
+            <li>The Sunday Supplement, a fortnightly letter from the editors</li>
+            <li>Reader salons in eleven cities, members first</li>
+          </ul>
+        </div>
+
+        <div class="plans">
+          <label class="plan">
+            <input type="radio" name="plan" value="print-digital" checked>
+            <span class="plan-tag">Most chosen</span>
+            <span class="plan-row">
+              <span class="plan-name">Print &amp; Digital</span>
+              <span class="plan-price">$14 <small>/ month</small></span>
+            </span>
+            <span class="plan-desc">The quarterly in your letterbox, the archive in your pocket. Includes the annual anthology, bound in cloth.</span>
+          </label>
+
+          <label class="plan">
+            <input type="radio" name="plan" value="digital">
+            <span class="plan-row">
+              <span class="plan-name">Digital</span>
+              <span class="plan-price">$7 <small>/ month</small></span>
+            </span>
+            <span class="plan-desc">Everything we publish, on a reading screen designed like a page &mdash; one column, no interruptions, your bookmark kept.</span>
+          </label>
+
+          <a class="btn btn--solid" href="#subscribe" style="justify-content:center">Begin subscription <span class="arr" aria-hidden="true">&rarr;</span></a>
+
+          <div class="supplement">
+            <form id="supplement-form" novalidate>
+              <label class="supplement-label" for="supp-email">Or just try the free Sunday Supplement</label>
+              <div class="field-row">
+                <input id="supp-email" type="email" name="email" placeholder="you@somewhere.quiet" autocomplete="email" required>
+                <button class="btn btn--terra" type="submit">Sign up</button>
+              </div>
+              <p class="field-hint">That address doesn&rsquo;t look quite right &mdash; one more glance?</p>
+            </form>
+            <p class="form-success" id="form-success" hidden role="status">Welcome. Your first Supplement arrives this Sunday, around the time the kettle boils.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= COLOPHON ================= -->
+<footer class="colophon" aria-label="Colophon">
+  <div class="wrap">
+    <div class="colophon-grid">
+      <div class="colophon-about">
+        <p class="brand-small">The&nbsp;Ledger</p>
+        <p>A quarterly magazine of longform writing, founded in 2015 on the premise that the best response to a noisy decade is a quiet page. Set in Fraunces with Inter for the furniture, printed on recycled uncoated stock in an old tram depot in Rotterdam, and bound to lie flat.</p>
+        <p>This page is a fictional demonstration piece for a design gallery. Any resemblance to real magazines is aspirational.</p>
+      </div>
+
+      <div>
+        <h3>Masthead</h3>
+        <ul class="staff">
+          <li><span>M. Okonkwo</span><span class="role">Editor</span></li>
+          <li><span>R. Castellanos</span><span class="role">Deputy Editor</span></li>
+          <li><span>S. Tanaka</span><span class="role">Art Director</span></li>
+          <li><span>H. Lindgren</span><span class="role">Poetry</span></li>
+          <li><span>D. Whitfield</span><span class="role">Fact Desk</span></li>
+          <li><span>A. Ferreira</span><span class="role">Production</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Index</h3>
+        <ul class="foot-links">
+          <li><a href="#lead">The lead essay</a></li>
+          <li><a href="#issue">Contents of No. 47</a></li>
+          <li><a href="#interview">The interview</a></li>
+          <li><a href="#archive">Back issues</a></li>
+          <li><a href="#subscribe">Subscriptions</a></li>
+          <li><a href="#main">Submissions &mdash; open each March</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="colophon-legal">
+      <span>&copy; <span id="year">2026</span> The Ledger Quarterly &mdash; All wrongs reversed</span>
+      <span>ISSN 2015-0047 (entirely invented)</span>
+      <span class="endmark" aria-hidden="true">&#10086;</span>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">&larr; Gallery</a>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Sticky nav: add a soft shadow once the masthead has scrolled away. */
+  var nav = document.querySelector('.site-nav');
+  if (nav) {
+    var onScroll = function () {
+      nav.classList.toggle('is-stuck', window.scrollY > 4);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Supplement form: never submits; shows a quiet confirmation instead. */
+  var form = document.querySelector('#supplement-form');
+  var success = document.querySelector('#form-success');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      if (input && (input.value.trim() === '' || (input.validity && !input.validity.valid))) {
+        input.focus();
+        return;
+      }
+      if (success) {
+        success.hidden = false;
+      }
+      form.setAttribute('hidden', '');
+    });
+  }
+
+  /* Keep the colophon year honest. */
+  var yearEl = document.querySelector('#year');
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  /* Gentle press feedback on plan cards for keyboard users:
+     selecting a radio scrolls it into view politely (no-op if unsupported). */
+  var plans = document.querySelectorAll('.plan input[type="radio"]');
+  for (var i = 0; i < plans.length; i++) {
+    plans[i].addEventListener('change', function () {
+      var label = this.closest ? this.closest('.plan') : null;
+      if (label && label.scrollIntoView) {
+        try {
+          label.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (err) {
+          /* older engines: ignore */
+        }
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

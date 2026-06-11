@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Themery — pick your next look</title>
+  <meta name="description" content="A living gallery of UI/UX themes. Browse live demos of the latest 2026 design aesthetics, preview them, and add your own.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238B5CF6'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='Georgia'%3E✳%3C/text%3E%3C/svg%3E">
+  <script>
+    /* apply saved scheme + motion before first paint to avoid flash */
+    (function () {
+      try {
+        var t = localStorage.getItem('themery.mode');
+        if (t === 'light' || t === 'dark' || t === 'auto') document.documentElement.dataset.theme = t;
+        var m = localStorage.getItem('themery.motion');
+        if (!m && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) m = 'reduced';
+        if (m === 'reduced' || m === 'full') document.documentElement.dataset.motion = m;
+      } catch (e) { /* private mode etc. */ }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/shell.css">
+</head>
+<body>
+
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="wordmark" href="#" id="home-link">themery<span>*</span></a>
+    <span class="theme-count mono" id="theme-count">— THEMES</span>
+
+    <div class="searchbox">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path>
+      </svg>
+      <input id="search" type="search" placeholder="Search themes, tags, vibes…" autocomplete="off" aria-label="Search themes">
+      <kbd>Ctrl K</kbd>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="seg" role="group" aria-label="Color scheme" id="mode-seg">
+        <button type="button" data-mode="light" aria-pressed="false" title="Day">☀</button>
+        <button type="button" data-mode="dark" aria-pressed="false" title="Night">☾</button>
+        <button type="button" data-mode="auto" aria-pressed="false" title="Follow system">AUTO</button>
+      </div>
+      <button type="button" class="icon-btn" id="motion-btn" aria-pressed="false" title="Toggle motion / animations">
+        ✦ <span class="label">Motion</span>
+      </button>
+      <button type="button" class="icon-btn" id="saved-btn" aria-pressed="false" title="Show saved themes">
+        ♡ <span class="label">Saved</span> <span class="mono" id="saved-count">0</span>
+      </button>
+      <button type="button" class="btn-accent" id="add-btn">+ <span class="label">Add theme</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow mono">[ A LIVING UI/UX THEME LIBRARY — 2026 EDITION ]</p>
+      <h1>Don't know what your next site should look like? Pick a look.</h1>
+      <p class="sub">Every card below is a <strong>real page, rendered live</strong> — the freshest aesthetics on the web right now, from Liquid Glass to Neo-Brutalism. Hover to scroll a preview, open one full-screen, copy its tokens, and <strong>steal generously</strong>. Got a style of your own? Drop it in.</p>
+    </section>
+
+    <section class="featured" aria-label="Featured themes">
+      <h2 class="row-label mono"><span class="star">★</span> FEATURED</h2>
+      <div class="featured-row" id="featured-row"></div>
+    </section>
+
+    <section class="browse" aria-label="All themes">
+      <div class="toolbar">
+        <div class="cats" id="cats" role="group" aria-label="Filter by category"></div>
+        <div class="refine">
+          <div class="seg" role="group" aria-label="Filter by base scheme" id="base-seg">
+            <button type="button" data-base="" aria-pressed="true">ALL</button>
+            <button type="button" data-base="light" aria-pressed="false">☀ LIGHT</button>
+            <button type="button" data-base="dark" aria-pressed="false">☾ DARK</button>
+          </div>
+          <div class="color-filter" id="color-filter" role="group" aria-label="Filter by color">
+            <span class="label mono">COLOR</span>
+          </div>
+          <label class="sort-wrap mono">SORT
+            <select id="sort" aria-label="Sort themes">
+              <option value="featured">★ Featured</option>
+              <option value="newest">Newest</option>
+              <option value="popular">Most opened</option>
+              <option value="name">A — Z</option>
+            </select>
+          </label>
+          <button type="button" class="btn-ghost" id="compare-btn" hidden>⇆ Compare</button>
+          <span class="result-count mono" id="result-count"></span>
+        </div>
+        <div class="chips" id="chips" hidden></div>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="empty" id="empty" hidden>
+        <span class="big">[ NO MATCHES ]</span>
+        <button type="button" class="btn-ghost" id="empty-clear">Clear all filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>themery</strong> — a living UI/UX theme library</span>
+    <span class="grow"></span>
+    <span class="mono">ADD YOUR OWN: DROP A FOLDER IN /THEMES + ONE ENTRY IN ASSETS/THEMES-DATA.JS</span>
+  </footer>
+
+  <!-- quick view -->
+  <dialog class="quickview" id="quickview" aria-label="Theme quick view">
+    <div class="qv">
+      <div class="qv-stage">
+        <div class="qv-chrome">
+          <span class="qv-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="qv-url mono" id="qv-url"></span>
+          <div class="seg" id="qv-vp" role="group" aria-label="Preview viewport">
+            <button type="button" data-vp="390" aria-pressed="false" title="Mobile (390px)">📱</button>
+            <button type="button" data-vp="768" aria-pressed="false" title="Tablet (768px)">▤</button>
+            <button type="button" data-vp="1280" aria-pressed="true" title="Desktop (1280px)">🖥</button>
+          </div>
+        </div>
+        <div class="qv-clip" id="qv-clip">
+          <div class="qv-frame" id="qv-frame"><iframe id="qv-iframe" title="Live theme preview"></iframe></div>
+        </div>
+        <button type="button" class="qv-nav prev" id="qv-prev" aria-label="Previous theme">←</button>
+        <button type="button" class="qv-nav next" id="qv-next" aria-label="Next theme">→</button>
+      </div>
+      <aside class="qv-side">
+        <p class="qv-cat mono" id="qv-cat"></p>
+        <h2 id="qv-name"></h2>
+        <p class="qv-vibe" id="qv-vibe"></p>
+        <div class="qv-swatches" id="qv-swatches"></div>
+        <dl class="qv-facts mono" id="qv-facts"></dl>
+        <div class="qv-tags" id="qv-tags"></div>
+        <div class="qv-actions">
+          <a class="btn-accent" id="qv-open" target="_blank" rel="noopener">Open full demo ↗</a>
+          <button type="button" class="btn-ghost" id="qv-copy">{ } Copy CSS tokens</button>
+          <button type="button" class="btn-ghost" id="qv-save">♡ Save to collection</button>
+        </div>
+        <p class="qv-hint mono">← → BROWSE · ESC CLOSE</p>
+      </aside>
+      <button type="button" class="dialog-close" id="qv-close" aria-label="Close quick view">✕</button>
+    </div>
+  </dialog>
+
+  <!-- command palette -->
+  <dialog class="palette" id="palette" aria-label="Command palette">
+    <div class="pal-box">
+      <input id="pal-input" type="text" placeholder="Jump to a theme, tag, color, category…" autocomplete="off" aria-label="Palette search">
+      <div class="pal-results" id="pal-results"></div>
+      <footer class="pal-foot mono">↑↓ NAVIGATE · ↵ SELECT · ESC CLOSE</footer>
+    </div>
+  </dialog>
+
+  <!-- add theme -->
+  <dialog class="add-dialog" id="add-dialog" aria-label="Add your own theme">
+    <div class="add-grid">
+      <form class="add-form" id="add-form">
+        <h2>Add your own theme</h2>
+        <p class="intro">Fill this in and Themery generates everything you need — a manifest entry and a starter page. No build step, no server.</p>
+        <label class="field"><span>Theme name</span>
+          <input type="text" id="af-name" placeholder="e.g. Midnight Mango" maxlength="40">
+        </label>
+        <label class="field"><span>One-line vibe</span>
+          <textarea id="af-vibe" placeholder="What does it feel like?" maxlength="160"></textarea>
+        </label>
+        <label class="field"><span>Category</span>
+          <select id="af-cat">
+            <option>minimal</option><option>bold</option><option>playful</option>
+            <option>dark</option><option>retro</option><option>futuristic</option>
+            <option>elegant</option><option>experimental</option>
+          </select>
+        </label>
+        <label class="field"><span>Base scheme</span>
+          <select id="af-base"><option>light</option><option>dark</option></select>
+        </label>
+        <div class="field"><span>Palette (background → accent)</span>
+          <div class="color-inputs">
+            <input type="color" id="af-c1" value="#101014" aria-label="Color 1">
+            <input type="color" id="af-c2" value="#1c1c24" aria-label="Color 2">
+            <input type="color" id="af-c3" value="#ff7a18" aria-label="Color 3">
+            <input type="color" id="af-c4" value="#ffd166" aria-label="Color 4">
+            <input type="color" id="af-c5" value="#f5f5f0" aria-label="Color 5">
+          </div>
+        </div>
+        <label class="field"><span>Google font</span>
+          <input type="text" id="af-font" placeholder="e.g. Space Grotesk" value="Inter">
+        </label>
+        <label class="field"><span>Tags (comma separated)</span>
+          <input type="text" id="af-tags" placeholder="warm, gradient, saas">
+        </label>
+      </form>
+      <div class="add-output">
+        <h3><span class="step">1</span> Add this entry to <code class="mono">assets/themes-data.js</code></h3>
+        <div class="codebox">
+          <pre><code id="out-manifest"></code></pre>
+          <button type="button" class="copy-btn" data-copy="out-manifest">Copy</button>
+        </div>
+        <h3><span class="step">2</span> Save this as <code class="mono" id="out-path">themes/your-slug/index.html</code></h3>
+        <div class="codebox">
+          <pre><code id="out-boilerplate"></code></pre>
+          <button type="button" class="copy-btn" data-copy="out-boilerplate">Copy</button>
+        </div>
+        <h3><span class="step">3</span> Refresh the gallery. That's it.</h3>
+        <p class="add-note">The starter page is a working landing page in your palette — replace it with anything you like. As long as the folder name matches the slug, Themery renders it live.</p>
+      </div>
+    </div>
+    <button type="button" class="dialog-close" data-close="add-dialog" aria-label="Close">✕</button>
+  </dialog>
+
+  <!-- compare -->
+  <dialog class="compare-dialog" id="compare-dialog" aria-label="Compare saved themes">
+    <div class="cmp">
+      <div class="cmp-head">
+        <h2>Compare</h2>
+        <div class="cats" id="cmp-chips"></div>
+      </div>
+      <div class="cmp-panes" id="cmp-panes"></div>
+    </div>
+    <button type="button" class="dialog-close" data-close="compare-dialog" aria-label="Close">✕</button>
+  </dialog>
+
+  <div class="toast" id="toast" popover="manual" role="status">Copied!</div>
+
+  <script src="assets/themes-data.js"></script>
+  <script src="assets/shell.js"></script>
+</body>
+</html>

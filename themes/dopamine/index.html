@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Fizz — the social events app. Your city is more fun than you think.">
+<title>Fizz — Your city is more fun than you think</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   FIZZ — DOPAMINE POP / Y2K NEON JOY
+   ============================================================ */
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --glow-a {
+  syntax: '<percentage>';
+  initial-value: 0%;
+  inherits: false;
+}
+
+:root {
+  --bg: #ffffff;
+  --ink: #190a2d;
+  --muted: #554a6b;
+  --pink: #FF2BD6;
+  --purple: #7C00FF;
+  --cyan: #00E5FF;
+  --yellow: #FFE600;
+  --pink-deep: #c4109f;
+  --purple-deep: #5e00c4;
+  --card: #ffffff;
+  --line: #efe7fb;
+  --radius-blob: 36px;
+  --font-display: "Unbounded", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", Roboto, Helvetica, Arial, system-ui, sans-serif;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.22, .9, .3, 1);
+  --shadow-soft: 0 10px 30px rgba(25, 10, 45, .08);
+  --shadow-pop: 0 18px 50px rgba(124, 0, 255, .16);
+}
+
+/* Wide-gamut neons: oklch first, then push to display-p3 where the screen can take it */
+@supports (color: oklch(60% 0.2 300)) {
+  :root {
+    --pink: oklch(67.5% 0.305 339);
+    --purple: oklch(53% 0.31 296);
+    --cyan: oklch(86% 0.142 207);
+    --yellow: oklch(91.5% 0.195 102);
+  }
+}
+@media (color-gamut: p3) {
+  @supports (color: color(display-p3 1 0 0)) {
+    :root {
+      --pink: color(display-p3 1 0.18 0.85);
+      --purple: color(display-p3 0.45 0 1);
+      --cyan: color(display-p3 0.1 0.9 1);
+      --yellow: color(display-p3 1 0.91 0.05);
+    }
+  }
+}
+/* Springier than a spring: real linear() curve when supported */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%,
+      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 .5em;
+  text-wrap: balance;
+}
+p { margin: 0 0 1em; text-wrap: pretty; }
+a { color: inherit; }
+::selection { background: var(--pink); color: #fff; }
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.5vw, 48px);
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+/* Gradient headline text — guarded so unsupporting browsers still show color */
+.grad-text { color: var(--purple); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .grad-text {
+    background: linear-gradient(100deg, var(--pink) 5%, var(--purple) 55%, var(--cyan) 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  font-family: var(--font-display);
+  font-weight: 600; font-size: .95rem;
+  text-decoration: none; cursor: pointer;
+  border: 0; border-radius: 999px;
+  padding: 1em 1.55em;
+  transition: translate .45s var(--spring), scale .45s var(--spring), box-shadow .35s ease;
+  will-change: transform;
+}
+.btn:active { scale: .94; }
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(115deg, var(--pink), var(--purple) 85%);
+  box-shadow: 0 10px 26px rgba(255, 43, 214, .35);
+}
+.btn-primary:hover {
+  translate: 0 -3px;
+  box-shadow: 0 14px 32px rgba(255, 43, 214, .45);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--pink) 60%, transparent),
+              0 14px 32px color-mix(in oklch, var(--purple) 35%, transparent);
+}
+.btn-ghost {
+  color: var(--ink);
+  background: linear-gradient(var(--bg), var(--bg)) padding-box,
+              linear-gradient(115deg, var(--pink), var(--purple), var(--cyan)) border-box;
+  border: 2px solid transparent;
+}
+.btn-ghost:hover {
+  translate: 0 -3px;
+  box-shadow: 0 10px 24px rgba(124, 0, 255, .18);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--cyan) 45%, transparent);
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: .45em;
+  font-weight: 700; font-size: .82rem;
+  padding: .42em .95em; border-radius: 999px;
+}
+
+/* ---------- Scroll progress (scroll-driven, hidden when unsupported) ---------- */
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block; position: fixed; inset: 0 0 auto 0; height: 5px; z-index: 90;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan), var(--yellow));
+    transform-origin: 0 50%; transform: scaleX(0);
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes progress-grow { to { transform: scaleX(1); } }
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 80;
+  background: rgba(255, 255, 255, .94);
+  border-bottom: 1px solid transparent;
+  transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .site-header {
+    background: rgba(255, 255, 255, .62);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+  }
+}
+.site-header.scrolled {
+  border-color: var(--line);
+  box-shadow: 0 6px 24px rgba(25, 10, 45, .06);
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; min-height: 76px;
+}
+.logo {
+  display: inline-flex; align-items: center; gap: .55rem;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.35rem;
+  text-decoration: none; letter-spacing: -0.02em;
+}
+.logo-mark {
+  width: 38px; height: 38px; border-radius: 13px;
+  display: grid; place-items: center;
+  background: conic-gradient(from var(--angle, 220deg), var(--pink), var(--purple), var(--cyan), var(--yellow), var(--pink));
+  box-shadow: 0 4px 14px rgba(255, 43, 214, .35);
+}
+.logo:hover .logo-mark { animation: spin-angle 2.6s linear infinite; }
+.nav-links {
+  display: flex; gap: clamp(.4rem, 2vw, 1.4rem);
+  list-style: none; margin: 0; padding: 0;
+}
+.nav-links a {
+  text-decoration: none; font-weight: 600; font-size: .95rem;
+  color: var(--muted); padding: .5em .65em; border-radius: 999px; position: relative;
+  transition: color .25s ease;
+}
+.nav-links a::after {
+  content: ""; position: absolute; left: .65em; right: .65em; bottom: .15em;
+  height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .4s var(--spring);
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav .btn { padding: .8em 1.35em; font-size: .85rem; }
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  padding: clamp(120px, 16vh, 160px) 0 clamp(56px, 7vw, 96px);
+  overflow: clip;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(560px 420px at 8% 4%, rgba(255, 43, 214, .12), transparent 65%),
+    radial-gradient(620px 480px at 96% 18%, rgba(0, 229, 255, .14), transparent 65%),
+    radial-gradient(460px 380px at 70% 92%, rgba(255, 230, 0, .14), transparent 65%);
+}
+.hero-grid {
+  display: grid; gap: clamp(2rem, 5vw, 3.5rem);
+  grid-template-columns: 1fr; align-items: center;
+}
+@media (min-width: 1000px) {
+  .hero-grid { grid-template-columns: 1.05fr .95fr; }
+}
+.hero-badge {
+  gap: .5em; font-size: .85rem; color: var(--ink);
+  background: linear-gradient(#fff, #fff) padding-box,
+              linear-gradient(100deg, var(--yellow), var(--pink), var(--cyan)) border-box;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-soft);
+}
+.hero h1 {
+  font-size: clamp(2.1rem, 5.4vw, 4.1rem);
+  font-weight: 800;
+  margin: .6em 0 .35em;
+  max-width: 13ch;
+}
+.hero-sub {
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  color: var(--muted);
+  max-width: 46ch;
+}
+.hero-cta-row {
+  display: flex; flex-wrap: wrap; gap: .9rem; margin: 1.6rem 0 1.9rem;
+}
+.hero-proof { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.avatar-stack { display: flex; }
+.avatar-stack span {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 3px solid #fff;
+  display: grid; place-items: center;
+  font-size: 1.05rem;
+  margin-left: -10px;
+  box-shadow: 0 3px 8px rgba(25, 10, 45, .14);
+}
+.avatar-stack span:first-child { margin-left: 0; }
+.av-1 { background: linear-gradient(135deg, var(--pink), var(--purple)); }
+.av-2 { background: linear-gradient(135deg, var(--cyan), var(--purple)); }
+.av-3 { background: linear-gradient(135deg, var(--yellow), var(--pink)); }
+.av-4 { background: linear-gradient(135deg, var(--purple), var(--cyan)); }
+.av-5 { background: linear-gradient(135deg, var(--pink), var(--yellow)); }
+.hero-proof small { color: var(--muted); font-size: .9rem; font-weight: 600; line-height: 1.4; }
+.hero-proof .stars { color: var(--pink-deep); letter-spacing: .1em; }
+
+/* Entrance: @starting-style, motion-safe only */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-badge, .hero h1, .hero-sub, .hero-cta-row, .hero-proof {
+    transition: opacity .8s ease, translate .8s var(--spring);
+    transition-delay: var(--d, 0s);
+  }
+  @starting-style {
+    .hero-badge, .hero h1, .hero-sub, .hero-cta-row, .hero-proof {
+      opacity: 0; translate: 0 26px;
+    }
+  }
+  .hero h1 { --d: .08s; }
+  .hero-sub { --d: .16s; }
+  .hero-cta-row { --d: .24s; }
+  .hero-proof { --d: .32s; }
+}
+
+/* The rotating conic halo + phone */
+.hero-stage {
+  position: relative;
+  display: grid; place-items: center;
+  min-height: clamp(440px, 60vw, 600px);
+}
+.ring {
+  position: absolute; left: 50%; top: 50%;
+  translate: -50% -50%;
+  width: min(540px, 96vw, 100%); aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from var(--angle, 0deg),
+    var(--pink), var(--purple), var(--cyan), var(--yellow), var(--pink));
+  filter: saturate(1.15);
+}
+.ring::before {
+  content: ""; position: absolute; inset: -18px; border-radius: 50%;
+  background: inherit; filter: blur(34px); opacity: .35;
+}
+.ring::after {
+  content: ""; position: absolute; inset: 24px; border-radius: 50%;
+  background: var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: spin-angle 10s linear infinite; }
+}
+@keyframes spin-angle { to { --angle: 360deg; } }
+
+.phone-tilt { position: relative; z-index: 2; perspective: 1100px; }
+.phone {
+  width: min(290px, 74vw);
+  aspect-ratio: 9 / 19;
+  border-radius: 46px;
+  background: #14081f;
+  padding: 11px;
+  box-shadow: 0 34px 70px rgba(25, 10, 45, .35), 0 8px 20px rgba(124, 0, 255, .25);
+  transition: transform .5s var(--spring);
+  transform-style: preserve-3d;
+}
+.screen {
+  height: 100%; border-radius: 36px; overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, #fdf4ff 100%);
+  display: flex; flex-direction: column;
+  font-size: 13px; line-height: 1.35;
+}
+.statusbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px 6px; font-weight: 700; font-size: 12px; color: var(--ink);
+}
+.statusbar .pill-cam {
+  width: 74px; height: 22px; border-radius: 999px; background: #14081f;
+}
+.statusbar .sig { letter-spacing: .12em; font-size: 10px; }
+.app-head { padding: 8px 16px 4px; }
+.app-head .hi { font-weight: 600; color: var(--muted); font-size: 11px; }
+.app-head .city {
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; gap: .35em;
+}
+.seg {
+  display: flex; gap: 6px; padding: 8px 16px 10px; flex-wrap: wrap;
+}
+.seg span {
+  font-size: 10.5px; font-weight: 700; padding: .4em .85em; border-radius: 999px;
+  background: #f3ecfd; color: var(--muted);
+}
+.seg .on {
+  color: #fff;
+  background: linear-gradient(115deg, var(--pink), var(--purple));
+}
+.app-list { flex: 1; padding: 2px 12px; display: flex; flex-direction: column; gap: 8px; }
+.mini-card {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  padding: 8px; box-shadow: 0 4px 12px rgba(25, 10, 45, .05);
+}
+.mini-thumb {
+  width: 50px; height: 50px; flex: none; border-radius: 14px;
+  display: grid; place-items: center; font-size: 22px;
+}
+.mt-1 { background: linear-gradient(135deg, var(--pink), var(--purple)); }
+.mt-2 { background: linear-gradient(135deg, var(--cyan), var(--purple)); }
+.mt-3 { background: linear-gradient(135deg, var(--yellow), var(--pink)); }
+.mini-card b { display: block; font-size: 11.5px; letter-spacing: -.01em; }
+.mini-card small { color: var(--muted); font-size: 10px; font-weight: 600; }
+.mini-go {
+  margin-left: auto; flex: none;
+  font-size: 9.5px; font-weight: 800; color: #fff;
+  background: linear-gradient(115deg, var(--pink), var(--purple));
+  border-radius: 999px; padding: .5em .9em;
+}
+.tabbar {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 14px 14px; font-size: 17px;
+}
+.tabbar .fab {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 800;
+  background: conic-gradient(from 200deg, var(--pink), var(--purple), var(--cyan), var(--pink));
+  box-shadow: 0 6px 16px rgba(255, 43, 214, .45);
+  margin-top: -18px;
+}
+.tabbar .dim { opacity: .35; }
+
+/* Floating stickers */
+.sticker {
+  position: absolute; z-index: 3;
+  display: grid; place-items: center;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  width: 2.4em; height: 2.4em;
+  border-radius: 38% 62% 55% 45% / 50% 42% 58% 50%;
+  background: #fff;
+  box-shadow: var(--shadow-pop);
+  user-select: none;
+}
+.st-1 { top: 6%; left: 4%; rotate: -10deg; background: linear-gradient(135deg, #fff, #ffe9fb); }
+.st-2 { top: 14%; right: 2%; rotate: 8deg; background: linear-gradient(135deg, #fff, #e8fcff); }
+.st-3 { bottom: 12%; left: 0; rotate: 6deg; background: linear-gradient(135deg, #fff, #fffbe0); }
+.st-4 { bottom: 4%; right: 8%; rotate: -8deg; background: linear-gradient(135deg, #fff, #f1e6ff); }
+@media (max-width: 480px) { .st-2, .st-3 { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sticker { animation: floaty 5.2s ease-in-out infinite; }
+  .st-2 { animation-delay: -1.3s; }
+  .st-3 { animation-delay: -2.6s; }
+  .st-4 { animation-delay: -3.9s; }
+  @keyframes floaty {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -14px; }
+  }
+  /* Scroll-driven drift on top of the float — visible-by-default base state */
+  @supports (animation-timeline: view()) {
+    .hero-stage { view-timeline: --stage block; }
+    .sticker {
+      animation: floaty 5.2s ease-in-out infinite, sticker-drift linear both;
+      animation-timeline: auto, --stage;
+      animation-range: normal, exit 0% exit 100%;
+    }
+    @keyframes sticker-drift { to { translate: 0 -90px; } }
+  }
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, #fff6fe, #f3fdff 50%, #fffce6);
+  overflow: hidden; padding: 1.1rem 0;
+}
+.marquee-track {
+  display: flex; gap: 2.6rem; width: max-content;
+  font-family: var(--font-display); font-weight: 600; font-size: .95rem;
+  white-space: nowrap;
+}
+.marquee-track span { display: inline-flex; gap: .5em; align-items: center; }
+.marquee-track i { font-style: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee 26s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { translate: -50% 0; } }
+}
+
+/* ---------- Sections shared ---------- */
+.section { padding: clamp(72px, 9vw, 128px) 0; position: relative; }
+.kicker {
+  font-family: var(--font-display); font-weight: 700; font-size: .8rem;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--pink-deep);
+  display: inline-flex; align-items: center; gap: .6em; margin-bottom: 1rem;
+}
+.kicker::before {
+  content: ""; width: 26px; height: 10px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
+}
+.section h2 { font-size: clamp(1.7rem, 3.6vw, 2.7rem); font-weight: 800; max-width: 22ch; }
+.section-sub { color: var(--muted); max-width: 56ch; font-size: 1.07rem; }
+.center { text-align: center; }
+.center h2, .center .section-sub { margin-inline: auto; }
+.center .kicker::before { display: none; }
+
+/* JS-gated scroll reveals (page fully visible without JS) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0; translate: 0 30px;
+    transition: opacity .7s ease, translate .8s var(--spring);
+    transition-delay: var(--d, 0s);
+  }
+  .js .reveal.in { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- Features ---------- */
+.features-grid {
+  display: grid; gap: 1.3rem; margin-top: 2.6rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
+.feature-card {
+  --accent: var(--pink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-blob);
+  padding: 1.9rem 1.6rem;
+  box-shadow: var(--shadow-soft);
+  transition: translate .5s var(--spring), box-shadow .35s ease, border-color .35s ease;
+}
+.feature-card:nth-child(2) { --accent: var(--purple); }
+.feature-card:nth-child(3) { --accent: var(--cyan); }
+.feature-card:nth-child(4) { --accent: var(--yellow); }
+.feature-card:hover {
+  translate: 0 -8px;
+  border-color: rgba(124, 0, 255, .25);
+  box-shadow: 0 14px 34px rgba(124, 0, 255, .18);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--accent) 55%, transparent),
+              0 18px 40px rgba(25, 10, 45, .1);
+}
+.f-icon {
+  width: 62px; height: 62px; font-size: 1.7rem;
+  display: grid; place-items: center;
+  border-radius: 42% 58% 60% 40% / 55% 45% 55% 45%;
+  background: linear-gradient(135deg, #fff, #f6efff);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 -4px 10px rgba(124, 0, 255, .08);
+  margin-bottom: 1.1rem;
+  transition: rotate .5s var(--spring), scale .5s var(--spring);
+}
+.feature-card:hover .f-icon { rotate: -8deg; scale: 1.12; }
+.feature-card h3 { font-size: 1.06rem; font-weight: 700; }
+.feature-card p { color: var(--muted); font-size: .95rem; margin: 0; }
+
+/* ---------- Tonight (event grid) ---------- */
+.tonight { background: linear-gradient(180deg, #fff, #fcf6ff 30%, #f4fdff 75%, #fff); }
+.tonight-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 1.2rem;
+}
+.live-chip {
+  background: #fff0fc; color: var(--pink-deep);
+  border: 1px solid rgba(255, 43, 214, .3);
+}
+.live-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--pink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 43, 214, .5); }
+    60% { box-shadow: 0 0 0 8px rgba(255, 43, 214, 0); }
+  }
+}
+.events { container-type: inline-size; container-name: events; margin-top: 2.4rem; }
+.event-grid { display: grid; gap: 1.4rem; grid-template-columns: 1fr; }
+@media (min-width: 660px) { .event-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .event-grid { grid-template-columns: repeat(3, 1fr); } }
+.t-card {
+  --accent: var(--pink);
+  container-type: inline-size;
+  container-name: tcard;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-blob);
+  overflow: clip;
+  box-shadow: var(--shadow-soft);
+  transition: translate .5s var(--spring), box-shadow .35s ease, border-color .35s ease;
+}
+.t-card:hover {
+  translate: 0 -7px;
+  box-shadow: 0 16px 38px rgba(255, 43, 214, .2);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--accent) 50%, transparent),
+              0 18px 42px rgba(25, 10, 45, .12);
+}
+.t-card:has(.heart input:checked) {
+  border-color: var(--pink);
+  box-shadow: 0 10px 28px rgba(255, 43, 214, .28);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--pink) 55%, transparent),
+              0 12px 30px rgba(25, 10, 45, .1);
+}
+.t-cover {
+  position: relative; height: 168px;
+  display: grid; place-items: center;
+  font-size: 3.2rem;
+}
+.t-cover .big { filter: drop-shadow(0 8px 14px rgba(25, 10, 45, .3)); transition: scale .5s var(--spring), rotate .5s var(--spring); }
+.t-card:hover .t-cover .big { scale: 1.22; rotate: -7deg; }
+.tc-1 { background: linear-gradient(135deg, var(--pink), var(--purple)); }
+.tc-2 { background: linear-gradient(135deg, var(--cyan), var(--purple)); }
+.tc-3 { background: linear-gradient(135deg, var(--yellow), var(--pink)); }
+.tc-4 { background: linear-gradient(135deg, var(--purple), var(--cyan)); }
+.tc-5 { background: linear-gradient(135deg, var(--pink), var(--yellow)); }
+.tc-6 { background: linear-gradient(135deg, var(--cyan), var(--yellow)); }
+.t-time, .t-price {
+  position: absolute; top: 12px;
+  font-size: .76rem; font-weight: 800;
+  padding: .4em .85em; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: var(--ink);
+}
+@supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) {
+  .t-time, .t-price {
+    background: rgba(255, 255, 255, .72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+.t-time { left: 12px; }
+.t-price { right: 12px; }
+.t-body { padding: 1.25rem 1.3rem 1.35rem; }
+.t-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: .25em; }
+.t-venue { color: var(--muted); font-size: .88rem; font-weight: 600; margin: 0 0 .9em; }
+.t-meta {
+  display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+  color: var(--muted); font-size: .84rem; font-weight: 600;
+  margin-bottom: 1rem;
+}
+.t-meta .dotsep { color: var(--pink); font-weight: 800; }
+.t-actions { display: flex; align-items: center; gap: .7rem; }
+.rsvp {
+  flex: 1;
+  font-family: var(--font-display); font-weight: 600; font-size: .8rem;
+  color: #fff; text-align: center; cursor: pointer;
+  background: linear-gradient(115deg, var(--accent), var(--purple));
+  border: 0; border-radius: 999px; padding: .9em 1em;
+  transition: translate .45s var(--spring), scale .45s var(--spring), box-shadow .3s ease;
+}
+.t-card:nth-child(odd) .rsvp { background: linear-gradient(115deg, var(--pink), var(--purple)); }
+.rsvp:hover {
+  translate: 0 -2px;
+  box-shadow: 0 8px 20px rgba(255, 43, 214, .35);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--pink) 55%, transparent);
+}
+.rsvp:active { scale: .93; }
+.heart { position: relative; flex: none; }
+.heart input {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0;
+}
+.heart .hi-shape {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--line);
+  color: #b9aed1; font-size: 1.15rem;
+  transition: scale .45s var(--spring), color .25s ease, border-color .25s ease, background .25s ease;
+}
+.heart input:checked + .hi-shape {
+  color: #fff; border-color: var(--pink);
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  scale: 1.12;
+}
+.heart input:focus-visible + .hi-shape {
+  outline: 3px solid var(--purple); outline-offset: 3px;
+}
+.heart:hover .hi-shape { scale: 1.12; color: var(--pink); border-color: var(--pink); }
+/* Container query: roomy cards lay out horizontally */
+@container tcard (min-width: 460px) {
+  .t-inner { display: grid; grid-template-columns: 190px 1fr; align-items: stretch; }
+  .t-cover { height: 100%; min-height: 190px; }
+}
+
+/* ---------- Stats ---------- */
+.stats-band {
+  background:
+    radial-gradient(480px 320px at 12% 20%, rgba(255, 43, 214, .12), transparent 65%),
+    radial-gradient(520px 360px at 88% 80%, rgba(0, 229, 255, .14), transparent 65%),
+    linear-gradient(180deg, #fff, #fdf4ff);
+  border-block: 1px solid var(--line);
+}
+.stats-grid {
+  display: grid; gap: 2rem; text-align: center;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 880px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat b {
+  display: block;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  color: var(--purple);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .stat b {
+    background: linear-gradient(110deg, var(--pink), var(--purple) 60%, var(--cyan));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.stat span { color: var(--muted); font-weight: 600; font-size: .92rem; }
+
+/* ---------- Testimonials ---------- */
+.quotes-grid { display: grid; gap: 1.4rem; margin-top: 2.6rem; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .quotes-grid { grid-template-columns: repeat(3, 1fr); } }
+.quote-card {
+  --accent: var(--cyan);
+  display: flex; flex-direction: column; gap: 1.2rem;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius-blob);
+  padding: 1.9rem 1.7rem;
+  box-shadow: var(--shadow-soft);
+  transition: translate .5s var(--spring), box-shadow .35s ease, rotate .5s var(--spring);
+}
+.quote-card:nth-child(1) { rotate: -1deg; --accent: var(--pink); }
+.quote-card:nth-child(3) { rotate: 1.2deg; --accent: var(--yellow); }
+.quote-card:hover {
+  translate: 0 -8px; rotate: 0deg;
+  box-shadow: 0 14px 36px rgba(0, 229, 255, .25);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--accent) 50%, transparent),
+              0 16px 38px rgba(25, 10, 45, .1);
+}
+.quote-card blockquote { margin: 0; font-size: 1rem; font-weight: 500; }
+.quote-card blockquote::before {
+  content: "“";
+  display: block;
+  font-family: var(--font-display); font-size: 2.6rem; line-height: .6;
+  margin-bottom: .4em;
+  color: var(--pink);
+}
+.quote-who { display: flex; align-items: center; gap: .8rem; margin-top: auto; }
+.quote-av {
+  width: 46px; height: 46px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: .85rem; color: #fff;
+}
+.qa-1 { background: linear-gradient(135deg, var(--pink), var(--purple)); }
+.qa-2 { background: linear-gradient(135deg, var(--purple), var(--cyan)); }
+.qa-3 { background: linear-gradient(135deg, var(--pink-deep), var(--yellow)); }
+.quote-who b { display: block; font-size: .95rem; }
+.quote-who small { color: var(--muted); font-weight: 600; }
+
+/* ---------- Download CTA ---------- */
+.dl-panel {
+  position: relative; overflow: clip;
+  border-radius: 48px;
+  padding: clamp(2.6rem, 6vw, 4.6rem) clamp(1.6rem, 5vw, 4.2rem);
+  color: #fff;
+  background:
+    radial-gradient(620px 420px at 85% 0%, rgba(0, 229, 255, .35), transparent 60%),
+    radial-gradient(520px 420px at 0% 100%, rgba(255, 230, 0, .28), transparent 55%),
+    linear-gradient(120deg, var(--purple-deep), var(--purple) 45%, var(--pink-deep));
+  box-shadow: 0 30px 80px rgba(124, 0, 255, .35);
+}
+.dl-panel h2 { color: #fff; font-size: clamp(1.8rem, 4vw, 3rem); max-width: 18ch; }
+.dl-panel .section-sub { color: rgba(255, 255, 255, .94); }
+.dl-grid { display: grid; gap: 2.4rem; align-items: center; grid-template-columns: 1fr; }
+@media (min-width: 960px) { .dl-grid { grid-template-columns: 1.2fr .8fr; } }
+.dl-form { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0 1rem; }
+.dl-field {
+  flex: 1 1 240px; display: flex; align-items: center;
+  background: rgba(255, 255, 255, .14);
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .dl-field { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
+.dl-field:has(input:focus-visible) {
+  border-color: var(--yellow);
+  background: rgba(255, 255, 255, .22);
+  box-shadow: 0 0 24px rgba(255, 230, 0, .4);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--yellow) 60%, transparent);
+}
+.dl-field input {
+  flex: 1; min-width: 0;
+  background: none; border: 0; outline: none;
+  color: #fff; font: 600 1rem var(--font-body);
+  padding: 1em 1.4em;
+}
+.dl-field input::placeholder { color: rgba(255, 255, 255, .75); }
+.dl-form .btn-sun {
+  color: var(--ink);
+  background: linear-gradient(115deg, var(--yellow), #ffd23f);
+  box-shadow: 0 10px 26px rgba(255, 230, 0, .4);
+}
+.dl-form .btn-sun:hover {
+  translate: 0 -3px;
+  box-shadow: 0 0 28px rgba(255, 230, 0, .65);
+  box-shadow: 0 0 28px color-mix(in oklch, var(--yellow) 70%, transparent);
+}
+.dl-success {
+  display: none;
+  font-weight: 700; font-size: 1rem;
+  background: rgba(255, 255, 255, .18);
+  border: 2px dashed rgba(255, 255, 255, .55);
+  border-radius: 22px; padding: 1rem 1.3rem; margin: 1.4rem 0 1rem;
+}
+.dl-form.sent { display: none; }
+.dl-form.sent + .dl-success { display: block; }
+.store-row { display: flex; flex-wrap: wrap; gap: .8rem; }
+.store-badge {
+  display: inline-flex; align-items: center; gap: .7em;
+  text-decoration: none; color: #fff;
+  background: rgba(10, 4, 18, .55);
+  border: 1.5px solid rgba(255, 255, 255, .35);
+  border-radius: 16px; padding: .65em 1.2em;
+  transition: translate .45s var(--spring), background .25s ease, box-shadow .3s ease;
+}
+.store-badge:hover {
+  translate: 0 -3px; background: rgba(10, 4, 18, .75);
+  box-shadow: 0 0 22px rgba(0, 229, 255, .45);
+  box-shadow: 0 0 22px color-mix(in oklch, var(--cyan) 55%, transparent);
+}
+.store-badge small { display: block; font-size: .64rem; opacity: .85; font-weight: 600; }
+.store-badge b { font-size: .98rem; font-weight: 700; letter-spacing: .01em; }
+.dl-fine { font-size: .85rem; opacity: .85; margin: 1.1rem 0 0; }
+.qr-art {
+  justify-self: center;
+  width: min(260px, 70vw); aspect-ratio: 1;
+  border-radius: 34px;
+  background: #fff; padding: 18px;
+  box-shadow: 0 24px 60px rgba(10, 4, 18, .4);
+  rotate: 2deg;
+  transition: rotate .5s var(--spring), scale .5s var(--spring);
+}
+.qr-art:hover { rotate: -2deg; scale: 1.04; }
+.qr-grid {
+  width: 100%; height: 100%; border-radius: 18px;
+  background:
+    radial-gradient(circle at 14% 14%, var(--purple) 0 11%, transparent 12%),
+    radial-gradient(circle at 86% 14%, var(--pink) 0 11%, transparent 12%),
+    radial-gradient(circle at 14% 86%, var(--cyan) 0 11%, transparent 12%),
+    conic-gradient(from 0deg at 50% 50%, var(--ink) 0 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0),
+    repeating-linear-gradient(0deg, var(--ink) 0 7px, transparent 7px 16px),
+    repeating-linear-gradient(90deg, var(--ink) 0 7px, #fff 7px 16px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26% 26%, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 50% 50%, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  opacity: .92;
+}
+.dl-stickers span {
+  position: absolute; font-size: clamp(1.6rem, 3vw, 2.4rem);
+  filter: drop-shadow(0 6px 12px rgba(10, 4, 18, .35));
+}
+.dls-1 { top: 8%; right: 6%; rotate: 12deg; }
+.dls-2 { bottom: 10%; left: 4%; rotate: -14deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .dl-stickers span { animation: floaty 4.6s ease-in-out infinite; }
+  .dls-2 { animation-delay: -2.3s; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: clamp(72px, 9vw, 120px);
+  border-top: 6px solid transparent;
+  border-image: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan), var(--yellow)) 1;
+  background: #fdfbff;
+  padding: clamp(48px, 6vw, 80px) 0 110px;
+}
+.footer-grid {
+  display: grid; gap: 2.4rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+.footer-brand p { color: var(--muted); font-size: .92rem; max-width: 30ch; }
+.footer-col h3 {
+  font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink); margin-bottom: 1rem;
+}
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.footer-col a {
+  text-decoration: none; color: var(--muted); font-size: .95rem; font-weight: 500;
+  background-image: linear-gradient(90deg, var(--pink), var(--cyan));
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 0 2px;
+  transition: background-size .35s var(--ease-out), color .25s ease;
+}
+.footer-col a:hover { color: var(--ink); background-size: 100% 2px; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem; margin-top: 3rem; padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .88rem;
+}
+.palette-dots { display: flex; gap: .4rem; }
+.palette-dots i {
+  width: 14px; height: 14px; border-radius: 50%;
+  transition: scale .4s var(--spring);
+}
+.palette-dots i:hover { scale: 1.5; }
+.pd-1 { background: var(--pink); } .pd-2 { background: var(--purple); }
+.pd-3 { background: var(--cyan); } .pd-4 { background: var(--yellow); }
+
+/* ---------- Gallery pill ---------- */
+.gallery-pill {
+  position: fixed; left: 16px; bottom: 16px; z-index: 9999;
+  display: inline-flex; align-items: center; gap: .45em;
+  font: 700 .85rem/1 var(--font-body);
+  color: var(--ink); text-decoration: none;
+  padding: .7em 1.1em; border-radius: 999px;
+  background: linear-gradient(#fff, #fff) padding-box,
+              linear-gradient(115deg, var(--pink), var(--purple), var(--cyan)) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 8px 24px rgba(25, 10, 45, .18);
+  transition: translate .45s var(--spring), box-shadow .3s ease;
+}
+.gallery-pill:hover {
+  translate: 0 -3px;
+  box-shadow: 0 0 24px rgba(255, 43, 214, .4);
+  box-shadow: 0 0 24px color-mix(in oklch, var(--pink) 55%, transparent);
+}
+
+/* ---------- Confetti (spawned by JS) ---------- */
+.confetti-bit {
+  position: fixed; z-index: 9998; pointer-events: none;
+  width: 10px; height: 10px; border-radius: 2px;
+  will-change: transform, opacity;
+}
+
+/* ---------- Reduced motion: calm everything ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .marquee-track { animation: none !important; }
+  .ring { animation: none !important; }
+  .phone { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="Fizz — home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z" fill="#fff"/>
+        </svg>
+      </span>
+      fizz
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#tonight">Tonight</a></li>
+        <li><a href="#stories">Stories</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary" href="#download" data-confetti>Get the app</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="chip hero-badge">✨ Now popping in 180+ cities</span>
+        <h1 id="hero-title">Your city is <span class="grad-text">more fun</span> than you think.</h1>
+        <p class="hero-sub">Fizz finds the warehouse raves, taco crawls, run clubs, and gloriously weird little nights happening around you right now — then gets your friends off &ldquo;maybe&rdquo; and out the door.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="#download" data-confetti>Get the app — it&rsquo;s free</a>
+          <a class="btn btn-ghost" href="#tonight">See tonight&rsquo;s lineup ↓</a>
+        </div>
+        <div class="hero-proof">
+          <div class="avatar-stack" aria-hidden="true">
+            <span class="av-1">🦄</span><span class="av-2">🪩</span><span class="av-3">🌮</span><span class="av-4">🛼</span><span class="av-5">🎧</span>
+          </div>
+          <small><span class="stars" aria-hidden="true">★★★★★</span> 4.9 across the app stores<br>Loved by 2.4M plan-makers</small>
+        </div>
+      </div>
+
+      <div class="hero-stage" aria-hidden="true">
+        <div class="ring"></div>
+        <span class="sticker st-1">🪩</span>
+        <span class="sticker st-2">🎟️</span>
+        <span class="sticker st-3">🌮</span>
+        <span class="sticker st-4">🎧</span>
+        <div class="phone-tilt" id="phone-tilt">
+          <div class="phone" id="phone">
+            <div class="screen">
+              <div class="statusbar">
+                <span>21:04</span>
+                <span class="pill-cam"></span>
+                <span class="sig">●●● ⚡</span>
+              </div>
+              <div class="app-head">
+                <div class="hi">Friday · feels like a big one</div>
+                <div class="city">Tonight in Portland <span>🔥</span></div>
+              </div>
+              <div class="seg">
+                <span class="on">All vibes</span><span>Music</span><span>Food</span><span>Weird</span>
+              </div>
+              <div class="app-list">
+                <div class="mini-card">
+                  <span class="mini-thumb mt-1">🪩</span>
+                  <span><b>Neon Rooftop: DJ Mala b2b Suzu</b><small>9:00 PM · 0.4 mi · 312 going</small></span>
+                  <span class="mini-go">GOING</span>
+                </div>
+                <div class="mini-card">
+                  <span class="mini-thumb mt-2">🎬</span>
+                  <span><b>Rooftop Cinema: Y2K Night</b><small>9:30 PM · 1.1 mi · 96 going</small></span>
+                  <span class="mini-go">RSVP</span>
+                </div>
+                <div class="mini-card">
+                  <span class="mini-thumb mt-3">🌮</span>
+                  <span><b>Late-Night Taco Crawl</b><small>10:15 PM · 0.7 mi · 58 going</small></span>
+                  <span class="mini-go">RSVP</span>
+                </div>
+              </div>
+              <div class="tabbar">
+                <span>🏠</span><span class="dim">🔍</span><span class="fab">+</span><span class="dim">💬</span><span class="dim">😎</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span><i>🪩</i> warehouse raves</span><span><i>🌮</i> taco crawls</span><span><i>🎤</i> open mics</span><span><i>🛼</i> skate jams</span><span><i>🎬</i> rooftop cinema</span><span><i>🏃</i> run clubs</span><span><i>🎧</i> vinyl nights</span><span><i>🧶</i> craft circles</span><span><i>🌅</i> sunrise hikes</span><span><i>😂</i> basement comedy</span>
+      <span><i>🪩</i> warehouse raves</span><span><i>🌮</i> taco crawls</span><span><i>🎤</i> open mics</span><span><i>🛼</i> skate jams</span><span><i>🎬</i> rooftop cinema</span><span><i>🏃</i> run clubs</span><span><i>🎧</i> vinyl nights</span><span><i>🧶</i> craft circles</span><span><i>🌅</i> sunrise hikes</span><span><i>😂</i> basement comedy</span>
+    </div>
+  </div>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="kicker">Why Fizz hits different</p>
+      <h2 id="features-title">Less doomscrolling. <span class="grad-text">More door-stepping.</span></h2>
+      <p class="section-sub">Every other app shows you what happened last weekend. Fizz is built around one question: what&rsquo;s good <em>tonight</em>, near you, with people you actually like?</p>
+
+      <div class="features-grid">
+        <article class="feature-card reveal" style="--d:0s">
+          <div class="f-icon" aria-hidden="true">🎯</div>
+          <h3>Tonight Radar</h3>
+          <p>Open the app at 6:00, have plans by 6:02. A live map of everything starting in the next six hours, ranked by distance, hype, and how long the line is.</p>
+        </article>
+        <article class="feature-card reveal" style="--d:.08s">
+          <div class="f-icon" aria-hidden="true">🫂</div>
+          <h3>Crew Up</h3>
+          <p>Drop an event into your group chat as a poll. Fizz tallies the votes, books the table, and roasts whoever flakes. Democracy, but for fun.</p>
+        </article>
+        <article class="feature-card reveal" style="--d:.16s">
+          <div class="f-icon" aria-hidden="true">⚡</div>
+          <h3>One-Tap RSVP</h3>
+          <p>No ticket-site labyrinth, no &ldquo;create an account to continue.&rdquo; Tap once, you&rsquo;re on the list, the QR code is in your pocket. Done in four seconds flat.</p>
+        </article>
+        <article class="feature-card reveal" style="--d:.24s">
+          <div class="f-icon" aria-hidden="true">🌈</div>
+          <h3>Vibe Filters</h3>
+          <p>Filter the whole city by mood: <strong>chaotic</strong>, <strong>cozy</strong>, <strong>free</strong>, <strong>dancey</strong>, or <strong>gloriously weird</strong>. Your Tuesday self and your Friday self are different people. We get it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TONIGHT ============ -->
+  <section class="section tonight" id="tonight" aria-labelledby="tonight-title">
+    <div class="wrap">
+      <div class="tonight-head">
+        <div>
+          <p class="kicker">Live from the Fizz feed</p>
+          <h2 id="tonight-title">Happening <span class="grad-text">tonight</span> near you</h2>
+          <p class="section-sub">A real slice of the feed in Portland right now. Heart the ones that look good — Fizz learns your taste embarrassingly fast.</p>
+        </div>
+        <span class="chip live-chip"><span class="live-dot" aria-hidden="true"></span> 47 events live</span>
+      </div>
+
+      <div class="events">
+        <div class="event-grid">
+          <article class="t-card reveal" style="--d:0s; --accent: var(--pink)">
+            <div class="t-inner">
+              <div class="t-cover tc-1"><span class="big" aria-hidden="true">🪩</span>
+                <span class="t-time">9:00 PM</span><span class="t-price">$12</span>
+              </div>
+              <div class="t-body">
+                <h3>Neon Rooftop: DJ Mala b2b Suzu</h3>
+                <p class="t-venue">The Zipper Rooftop · Burnside</p>
+                <p class="t-meta">312 going <span class="dotsep">·</span> 0.4 mi <span class="dotsep">·</span> dancey</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Neon Rooftop to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="t-card reveal" style="--d:.07s; --accent: var(--cyan)">
+            <div class="t-inner">
+              <div class="t-cover tc-2"><span class="big" aria-hidden="true">🎬</span>
+                <span class="t-time">9:30 PM</span><span class="t-price">Free</span>
+              </div>
+              <div class="t-body">
+                <h3>Rooftop Cinema: Y2K Night</h3>
+                <p class="t-venue">Hotel Vivid Parking Deck · Pearl</p>
+                <p class="t-meta">96 going <span class="dotsep">·</span> 1.1 mi <span class="dotsep">·</span> cozy</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Rooftop Cinema to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="t-card reveal" style="--d:.14s; --accent: var(--yellow)">
+            <div class="t-inner">
+              <div class="t-cover tc-3"><span class="big" aria-hidden="true">🌮</span>
+                <span class="t-time">10:15 PM</span><span class="t-price">$5</span>
+              </div>
+              <div class="t-body">
+                <h3>Late-Night Taco Crawl</h3>
+                <p class="t-venue">Five carts, one mile · Division St</p>
+                <p class="t-meta">58 going <span class="dotsep">·</span> 0.7 mi <span class="dotsep">·</span> chaotic</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Taco Crawl to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="t-card reveal" style="--d:.21s; --accent: var(--purple)">
+            <div class="t-inner">
+              <div class="t-cover tc-4"><span class="big" aria-hidden="true">😂</span>
+                <span class="t-time">8:00 PM</span><span class="t-price">$8</span>
+              </div>
+              <div class="t-body">
+                <h3>Comedy in a Laundromat</h3>
+                <p class="t-venue">Spin Cycle Wash &amp; Fold · Alberta</p>
+                <p class="t-meta">41 going <span class="dotsep">·</span> 2.3 mi <span class="dotsep">·</span> weird</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Comedy in a Laundromat to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="t-card reveal" style="--d:.28s; --accent: var(--pink)">
+            <div class="t-inner">
+              <div class="t-cover tc-5"><span class="big" aria-hidden="true">🛼</span>
+                <span class="t-time">7:30 PM</span><span class="t-price">Free</span>
+              </div>
+              <div class="t-body">
+                <h3>Sunset Skate Jam + Polaroid Wall</h3>
+                <p class="t-venue">Riverfront Bowl · Eastbank</p>
+                <p class="t-meta">127 going <span class="dotsep">·</span> 1.6 mi <span class="dotsep">·</span> dancey</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Sunset Skate Jam to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="t-card reveal" style="--d:.35s; --accent: var(--cyan)">
+            <div class="t-inner">
+              <div class="t-cover tc-6"><span class="big" aria-hidden="true">🎧</span>
+                <span class="t-time">11:00 PM</span><span class="t-price">$10</span>
+              </div>
+              <div class="t-body">
+                <h3>Open Decks Vinyl Night</h3>
+                <p class="t-venue">Basement of Treble Records · Hawthorne</p>
+                <p class="t-meta">73 going <span class="dotsep">·</span> 0.9 mi <span class="dotsep">·</span> cozy</p>
+                <div class="t-actions">
+                  <button class="rsvp" type="button" data-confetti>RSVP — I&rsquo;m in</button>
+                  <label class="heart"><input type="checkbox" aria-label="Save Open Decks Vinyl Night to favorites"><span class="hi-shape" aria-hidden="true">♥</span></label>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="section stats-band" aria-labelledby="stats-title">
+    <div class="wrap">
+      <h2 id="stats-title" class="sr-only">Fizz by the numbers</h2>
+      <div class="stats-grid">
+        <div class="stat reveal" style="--d:0s"><b><span class="stat-num" data-to="2.4" data-decimals="1">2.4</span>M</b><span>plans made this year</span></div>
+        <div class="stat reveal" style="--d:.08s"><b><span class="stat-num" data-to="180" data-decimals="0">180</span>+</b><span>cities and counting</span></div>
+        <div class="stat reveal" style="--d:.16s"><b><span class="stat-num" data-to="92" data-decimals="0">92</span>%</b><span>say &ldquo;yes, I actually had fun&rdquo;</span></div>
+        <div class="stat reveal" style="--d:.24s"><b><span class="stat-num" data-to="4.9" data-decimals="1">4.9</span>★</b><span>average store rating</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="section" id="stories" aria-labelledby="stories-title">
+    <div class="wrap center">
+      <p class="kicker">Receipts from the group chat</p>
+      <h2 id="stories-title">People keep <span class="grad-text">accidentally</span> having the best night of their year</h2>
+      <p class="section-sub">Unfiltered, lightly chaotic, 100% real reviews from Fizz crews around the world.</p>
+
+      <div class="quotes-grid">
+        <article class="quote-card reveal" style="--d:0s">
+          <blockquote>I moved to a new city knowing exactly zero people. Three weeks of Fizz later I have a run club, a trivia team, and a group chat named &ldquo;taco cartel.&rdquo; This app is a cheat code for adulthood.</blockquote>
+          <div class="quote-who">
+            <span class="quote-av qa-1" aria-hidden="true">MR</span>
+            <div><b>Maya R.</b><small>Austin · 47 nights out</small></div>
+          </div>
+        </article>
+        <article class="quote-card reveal" style="--d:.1s">
+          <blockquote>The flake-tax feature alone deserves a Nobel Prize. My friends went from 20% show-up rate to 90%. Turns out public shame is a powerful motivator. Who knew.</blockquote>
+          <div class="quote-who">
+            <span class="quote-av qa-2" aria-hidden="true">DK</span>
+            <div><b>Dev K.</b><small>London · crew of 11</small></div>
+          </div>
+        </article>
+        <article class="quote-card reveal" style="--d:.2s">
+          <blockquote>Tuesday, 7pm, bored. Opened Fizz &ldquo;weird&rdquo; filter. By 9pm I was at a synth jam inside a former bank vault. By 11 I had new favorite humans. I don&rsquo;t open any other app first anymore.</blockquote>
+          <div class="quote-who">
+            <span class="quote-av qa-3" aria-hidden="true">SO</span>
+            <div><b>Sade O.</b><small>Portland · vibe: chaotic</small></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DOWNLOAD ============ -->
+  <section class="section" id="download" aria-labelledby="dl-title">
+    <div class="wrap">
+      <div class="dl-panel reveal">
+        <div class="dl-stickers" aria-hidden="true"><span class="dls-1">🎉</span><span class="dls-2">🪩</span></div>
+        <div class="dl-grid">
+          <div>
+            <h2 id="dl-title">Stop scrolling. Start going.</h2>
+            <p class="section-sub">Text yourself the download link and your city unlocks tonight. Free forever for going out — hosts pay nothing until their first 100 RSVPs.</p>
+            <form class="dl-form" id="dl-form" action="#download" novalidate>
+              <label class="sr-only" for="dl-email">Email address</label>
+              <span class="dl-field">
+                <input id="dl-email" type="email" name="email" placeholder="you@somewhere.fun" autocomplete="email" required>
+              </span>
+              <button class="btn btn-sun" type="submit" data-confetti>Send the link ⚡</button>
+            </form>
+            <p class="dl-success" id="dl-success" role="status">🎊 Sent! Check your inbox — your city is officially on notice.</p>
+            <div class="store-row">
+              <a class="store-badge" href="#download" aria-label="Download Fizz on the App Store">
+                <svg width="22" height="26" viewBox="0 0 22 26" fill="currentColor" aria-hidden="true"><path d="M18.1 13.8c0-3 2.5-4.5 2.6-4.6-1.4-2.1-3.6-2.3-4.4-2.4-1.9-.2-3.6 1.1-4.6 1.1-.9 0-2.4-1.1-4-1-2 0-3.9 1.2-5 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.5 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 4 1 1.6 0 2.7-1.5 3.7-2.9 1.2-1.7 1.6-3.3 1.7-3.4-.1-.1-3.2-1.3-3.2-4.9ZM15 4.9c.8-1 1.4-2.4 1.2-3.9-1.2.1-2.7.8-3.5 1.9-.8.9-1.5 2.4-1.3 3.8 1.4.1 2.8-.7 3.6-1.8Z"/></svg>
+                <span><small>Download on the</small><b>App Store</b></span>
+              </a>
+              <a class="store-badge" href="#download" aria-label="Get Fizz on Google Play">
+                <svg width="22" height="24" viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M2 1.6v22.8c0 .6.7 1 1.2.6l13-8L2 1.6Z" fill="#00E5FF"/><path d="M3.2 1c-.5-.3-1.2 0-1.2.6L16.2 13l3.6-2.2L3.2 1Z" fill="#FFE600"/><path d="M16.2 13 2 25c.1.1.7.3 1.2 0l16.6-9.8L16.2 13Z" fill="#FF2BD6"/><path d="m19.8 10.8-3.6 2.2 3.6 2.2 2.4-1.4c.9-.5.9-1.5 0-2l-2.4-1Z" fill="#7C00FF"/></svg>
+                <span><small>Get it on</small><b>Google Play</b></span>
+              </a>
+            </div>
+            <p class="dl-fine">No spam, no FOMO-bait notifications at 2am. Pinky promise.</p>
+          </div>
+          <div class="qr-art" aria-hidden="true"><div class="qr-grid"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#top" aria-label="Fizz — back to top">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M13 2 5 14h5l-1 8 8-12h-5l1-8Z" fill="#fff"/>
+            </svg>
+          </span>
+          fizz
+        </a>
+        <p>The social events app for people who are tired of saying &ldquo;we should hang out more&rdquo; and never doing it.</p>
+      </div>
+      <nav class="footer-col" aria-label="Product">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#tonight">Tonight Radar</a></li>
+          <li><a href="#stories">Stories</a></li>
+          <li><a href="#download">Download</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Company">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#top">About Fizz</a></li>
+          <li><a href="#top">Careers (we have snacks)</a></li>
+          <li><a href="#top">Press kit</a></li>
+          <li><a href="#top">City partnerships</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Community">
+        <h3>Community</h3>
+        <ul>
+          <li><a href="#top">Host an event</a></li>
+          <li><a href="#top">Community guidelines</a></li>
+          <li><a href="#top">Safety center</a></li>
+          <li><a href="#top">Flake-tax FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Fizz Labs, Inc. Made with too much glitter.</span>
+      <span class="palette-dots" aria-hidden="true"><i class="pd-1"></i><i class="pd-2"></i><i class="pd-3"></i><i class="pd-4"></i></span>
+      <span>Your city misses you.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+  var docEl = document.documentElement;
+  docEl.classList.add("js");
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { /* matchMedia unavailable — assume motion ok */ }
+
+  /* ---- 1. Header elevation on scroll ---- */
+  var header = document.querySelector(".site-header");
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle("scrolled", (window.scrollY || window.pageYOffset || 0) > 14);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* ---- 2. Scroll reveals (base state is visible; .js gates the hidden state) ---- */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  if (reveals.length) {
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && entry.target) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add("in"); });
+    }
+  }
+
+  /* ---- 3. Stat count-up (HTML already holds final values for no-JS) ---- */
+  var nums = Array.prototype.slice.call(document.querySelectorAll(".stat-num"));
+  if (nums.length && !reduceMotion && "IntersectionObserver" in window) {
+    var animateNum = function (el) {
+      var to = parseFloat(el.getAttribute("data-to"));
+      var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+      if (isNaN(to)) return;
+      var start = null, dur = 1300;
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (to * eased).toFixed(dec);
+        if (p < 1) { window.requestAnimationFrame(step); }
+        else { el.textContent = to.toFixed(dec); }
+      };
+      if (window.requestAnimationFrame) { window.requestAnimationFrame(step); }
+    };
+    var numIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && entry.target) {
+          animateNum(entry.target);
+          numIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    nums.forEach(function (el) { numIO.observe(el); });
+  }
+
+  /* ---- 4. Phone tilt (fine pointers + motion-ok only) ---- */
+  var stage = document.getElementById("phone-tilt");
+  var phone = document.getElementById("phone");
+  var finePointer = false;
+  try {
+    finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  } catch (e) { /* ignore */ }
+  if (stage && phone && finePointer && !reduceMotion) {
+    var heroStage = stage.parentElement || stage;
+    heroStage.addEventListener("pointermove", function (ev) {
+      var rect = heroStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var rx = ((ev.clientY - rect.top) / rect.height - 0.5) * -14;
+      var ry = ((ev.clientX - rect.left) / rect.width - 0.5) * 16;
+      phone.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+    });
+    heroStage.addEventListener("pointerleave", function () {
+      phone.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  }
+
+  /* ---- 5. Confetti bursts on data-confetti elements ---- */
+  var palette = ["#FF2BD6", "#7C00FF", "#00E5FF", "#FFE600"];
+  var burst = function (x, y) {
+    if (reduceMotion) return;
+    var count = 22;
+    for (var i = 0; i < count; i++) {
+      var bit = document.createElement("span");
+      bit.className = "confetti-bit";
+      bit.setAttribute("aria-hidden", "true");
+      var size = 6 + Math.random() * 8;
+      bit.style.width = size + "px";
+      bit.style.height = (Math.random() > 0.5 ? size : size * 0.5) + "px";
+      bit.style.left = x + "px";
+      bit.style.top = y + "px";
+      bit.style.background = palette[i % palette.length];
+      bit.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+      document.body.appendChild(bit);
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 60 + Math.random() * 110;
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 50;
+      if (typeof bit.animate === "function") {
+        var anim = bit.animate([
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+          { transform: "translate(" + dx + "px," + (dy + 120) + "px) rotate(" + (Math.random() * 540 - 270) + "deg)", opacity: 0 }
+        ], { duration: 650 + Math.random() * 450, easing: "cubic-bezier(.2,.7,.3,1)" });
+        anim.onfinish = (function (node) {
+          return function () { if (node && node.parentNode) { node.parentNode.removeChild(node); } };
+        })(bit);
+      } else if (bit.parentNode) {
+        bit.parentNode.removeChild(bit);
+      }
+    }
+  };
+  var confettiTriggers = Array.prototype.slice.call(document.querySelectorAll("[data-confetti]"));
+  confettiTriggers.forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      var cx = ev.clientX, cy = ev.clientY;
+      if (!cx && !cy) {
+        var r = el.getBoundingClientRect();
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
+      }
+      burst(cx, cy);
+    });
+  });
+
+  /* ---- 6. Email form: never actually submits ---- */
+  var form = document.getElementById("dl-form");
+  var success = document.getElementById("dl-success");
+  if (form) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var input = form.querySelector("input[type=email]");
+      if (input && input.value && input.value.indexOf("@") > 0) {
+        form.classList.add("sent");
+        if (success) {
+          var r = success.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + 10);
+        }
+      } else if (input) {
+        input.focus();
+        var field = input.closest ? input.closest(".dl-field") : null;
+        if (field && typeof field.animate === "function" && !reduceMotion) {
+          field.animate([
+            { transform: "translateX(0)" }, { transform: "translateX(-7px)" },
+            { transform: "translateX(7px)" }, { transform: "translateX(0)" }
+          ], { duration: 260, easing: "ease-in-out" });
+        }
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

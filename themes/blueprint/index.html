@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Schematic — the API layer your stack deserves. Draft contracts, deploy gateways, observe everything.">
+<title>Schematic — The API layer your stack deserves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SCHEMATIC — BLUEPRINT MONO
+   SHEET 01/01 · REV 2.4 · SCALE 1:1
+   ============================================================ */
+:root{
+  --paper:#FAFAF7;
+  --ink:#111111;
+  --signal:#FF5C00;          /* graphics, CTA, large accents      */
+  --signal-ink:#C24700;      /* AA-safe orange for small text     */
+  --hair:#D8D8D2;            /* hairlines / drafting grid         */
+  --hair-weak:#E8E8E2;
+  --ink-2:#5C5C57;           /* secondary text (AA on paper)      */
+  --ink-3:#8A8A83;           /* tertiary / decorative only        */
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --spring:cubic-bezier(.3,1.4,.5,1);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)){
+  :root{
+    --hair-weak:color-mix(in srgb, var(--hair) 52%, var(--paper));
+    --ink-2:color-mix(in srgb, var(--ink) 70%, var(--paper));
+  }
+}
+@supports (transition-timing-function: linear(0,1)){
+  :root{
+    --spring:linear(0, .0089 1.4%, .0345 2.8%, .1334 5.8%, .3122 9.6%, .6253 15%, .8462 19%,
+      1.0117 23.2%, 1.0939 27%, 1.1334 30.6%, 1.1346 33.4%, 1.1132 36.6%, 1.024 44.4%,
+      .9838 51%, .9743 56.6%, .9913 68.8%, 1.0022 81.4%, 1);
+  }
+}
+@property --dash-x{ syntax:"<length>"; inherits:false; initial-value:0px; }
+@property --dash-y{ syntax:"<length>"; inherits:false; initial-value:0px; }
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  font-family:var(--mono);
+  font-size:15px;
+  line-height:1.65;
+  color:var(--ink);
+  background-color:var(--paper);
+  /* the drafting grid — the schematic IS the product */
+  background-image:
+    linear-gradient(var(--hair) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hair) 1px, transparent 1px),
+    linear-gradient(var(--hair-weak) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hair-weak) 1px, transparent 1px);
+  background-size:160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  padding-top:52px;
+  -webkit-text-size-adjust:100%;
+}
+::selection{ background:var(--signal); color:var(--paper); }
+:focus-visible{ outline:2px solid var(--signal); outline-offset:2px; }
+img,svg{ max-width:100%; }
+p{ text-wrap:pretty; margin:0 0 1em; }
+h1,h2,h3{ text-wrap:balance; margin:0; }
+a{ color:inherit; }
+table{ font-variant-numeric:tabular-nums; }
+
+.vh{ position:absolute!important; width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
+.skip{ position:fixed; top:-60px; left:16px; z-index:1001; background:var(--ink); color:var(--paper); padding:10px 16px; font-size:11px; letter-spacing:.14em; text-decoration:none; transition:top .2s ease; }
+.skip:focus-visible{ top:8px; }
+
+/* ---------- shared atoms ------------------------------------ */
+.wrap{ max-width:1180px; margin:0 auto; padding-inline:24px; }
+.micro{
+  font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-2); font-variant-numeric:tabular-nums;
+}
+.micro b{ color:var(--ink); font-weight:700; }
+.sig{ color:var(--signal-ink); }
+.sec{ padding-block:84px; scroll-margin-top:72px; }
+.sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:40px; }
+.sec-head .rule{ flex:1; border-top:1px solid var(--hair); transform:translateY(-4px); }
+.sec-title{ font-size:clamp(22px,3.2vw,32px); font-weight:800; letter-spacing:-.02em; text-transform:uppercase; margin:6px 0 0; }
+
+/* panel with '+' corner registration marks */
+.tick{ position:relative; border:1px solid var(--ink); background:var(--paper); border-radius:2px; }
+.tick::before,.tick::after,
+.tick>.tk::before,.tick>.tk::after{
+  content:"+"; position:absolute; z-index:3; font-family:var(--mono);
+  font-size:15px; font-weight:500; line-height:1; color:var(--ink-3);
+  pointer-events:none; transition:color .25s ease;
+}
+.tick::before{ top:0; left:0; transform:translate(-50%,-50%); }
+.tick::after{ top:0; right:0; transform:translate(50%,-50%); }
+.tick>.tk{ position:absolute; inset:0; pointer-events:none; }
+.tick>.tk::before{ bottom:0; left:0; transform:translate(-50%,50%); }
+.tick>.tk::after{ bottom:0; right:0; transform:translate(50%,50%); }
+.tick:hover::before,.tick:hover::after,
+.tick:hover>.tk::before,.tick:hover>.tk::after{ color:var(--signal); }
+
+/* buttons — hard edges, hard shadows, spring press */
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  padding:14px 22px; border:1px solid var(--ink); border-radius:2px;
+  background:var(--paper); color:var(--ink); text-decoration:none; cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .4s var(--spring), box-shadow .4s var(--spring), background-color .2s ease;
+}
+.btn:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+.btn:active{ transform:translate(4px,4px); box-shadow:0 0 0 var(--ink); }
+.btn-sig{
+  background:var(--signal);
+  background:oklch(.68 .21 41);
+  color:var(--ink);
+}
+.btn-sig:hover{ background:var(--signal); }
+.btn .arr{ transition:transform .4s var(--spring); }
+.btn:hover .arr{ transform:translateX(4px); }
+
+/* ascii dividers */
+.ascii{
+  overflow:hidden; white-space:nowrap; text-align:center; user-select:none;
+  color:var(--ink-3); font-size:11px; letter-spacing:.35em; line-height:1; padding-block:10px;
+}
+
+/* blinking caret */
+.caret{ display:inline-block; width:.62em; height:1.05em; background:var(--signal); vertical-align:text-bottom; margin-left:2px; }
+@keyframes blink{ 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+.caret{ animation:blink 1.06s steps(1) infinite; }
+
+/* scroll reveal — visible by default, enhanced when supported */
+.reveal{ opacity:1; transform:none; }
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .reveal{
+      animation:rise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+  }
+}
+@keyframes rise{
+  from{ opacity:.12; transform:translateY(22px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* ---------- status-bar nav ---------------------------------- */
+.topbar{
+  position:fixed; inset:0 0 auto 0; height:52px; z-index:100;
+  border-bottom:1px solid var(--ink);
+  background:var(--paper);
+}
+@supports (backdrop-filter: blur(8px)){
+  .topbar{ background:rgba(250,250,247,.82); backdrop-filter:blur(8px); }
+}
+.topbar-in{ max-width:1180px; margin:0 auto; height:100%; padding-inline:24px;
+  display:flex; align-items:center; gap:22px; }
+.brand{ display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; letter-spacing:.08em; font-size:14px; }
+.brand svg{ display:block; }
+.sys{ display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.14em; color:var(--ink-2); white-space:nowrap; }
+.sys .dot{ width:8px; height:8px; background:var(--signal); border:1px solid var(--ink); animation:blink 1.6s steps(1) infinite; }
+.topnav{ display:flex; align-items:center; gap:4px; margin-left:auto; }
+.topnav a{
+  font-size:11px; letter-spacing:.14em; text-transform:uppercase; text-decoration:none;
+  color:var(--ink-2); padding:8px 10px; border:1px solid transparent; border-radius:2px;
+  transition:color .15s ease, border-color .15s ease;
+}
+.topnav a:hover{ color:var(--ink); border-color:var(--hair); }
+.topnav a.is-active{ color:var(--signal-ink); border-color:var(--signal); }
+.clock{ font-size:11px; letter-spacing:.1em; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.topbar .btn{ padding:9px 14px; box-shadow:3px 3px 0 var(--ink); }
+.topbar .btn:hover{ box-shadow:4px 4px 0 var(--ink); }
+.topbar .btn:active{ box-shadow:0 0 0 var(--ink); }
+@media (max-width:980px){ .clock{ display:none; } }
+@media (max-width:860px){ .topnav{ display:none; } .topbar-in{ justify-content:space-between; } }
+@media (max-width:560px){ .sys{ display:none; } }
+
+/* ---------- hero --------------------------------------------- */
+.hero{ padding-top:72px; padding-bottom:72px; scroll-margin-top:72px; }
+.hero-grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,6fr); gap:48px; align-items:start; }
+@media (max-width:1020px){ .hero-grid{ grid-template-columns:1fr; } }
+.hero-kicker{ display:flex; flex-wrap:wrap; gap:10px 24px; margin-bottom:26px; }
+.hero h1{
+  font-size:clamp(34px,5.2vw,62px); line-height:1.04; font-weight:800;
+  letter-spacing:-.025em; text-transform:uppercase;
+}
+.hero h1 .u{ box-shadow:inset 0 -10px 0 0 color-mix(in srgb, var(--signal) 28%, transparent); }
+@supports not (color: color-mix(in srgb, red 50%, blue)){
+  .hero h1 .u{ box-shadow:inset 0 -10px 0 0 #FFD9C2; }
+}
+.hero-sub{ max-width:54ch; margin:22px 0 30px; color:var(--ink-2); font-size:15px; }
+.hero-sub b{ color:var(--ink); font-weight:700; }
+.hero-ctas{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:30px; }
+.hero-specs{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2);
+  border:1px solid var(--hair); padding:5px 10px; border-radius:2px; background:var(--paper);
+  font-variant-numeric:tabular-nums;
+}
+.chip em{ font-style:normal; color:var(--signal-ink); }
+
+/* entrance — @starting-style, motion-safe */
+@media (prefers-reduced-motion: no-preference){
+  .rise-in{ opacity:1; translate:0 0; transition:opacity .7s ease, translate .7s var(--spring); }
+  .rise-in:nth-child(2){ transition-delay:.08s; }
+  .rise-in:nth-child(3){ transition-delay:.16s; }
+  .rise-in:nth-child(4){ transition-delay:.24s; }
+  .rise-in:nth-child(5){ transition-delay:.32s; }
+  @starting-style{
+    .rise-in{ opacity:0; translate:0 16px; }
+  }
+}
+
+/* ---------- hero diagram (CSS-drawn architecture) ------------ */
+.fig-panel{ padding:20px; }
+.fig-panel-head{ display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--hair); padding-bottom:12px; margin-bottom:24px; }
+.diagram{
+  display:grid;
+  grid-template-columns:1fr 44px 1fr 44px 1fr;
+  grid-template-rows:auto 34px 1px 34px auto;
+  align-items:stretch;
+}
+.d-node{
+  border:1px solid var(--ink); border-radius:2px; background:var(--paper);
+  padding:12px 12px 10px; position:relative; min-width:0;
+  transition:transform .35s var(--spring), box-shadow .35s var(--spring);
+}
+.d-node:hover{ transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--ink); }
+.d-id{ font-size:9px; letter-spacing:.18em; color:var(--ink-3); display:block; }
+.d-name{ font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; display:block; margin-top:2px; }
+.d-sub{ font-size:9px; letter-spacing:.12em; color:var(--ink-2); display:block; margin-top:4px; text-transform:uppercase; }
+.d-core{ background:var(--ink); color:var(--paper); }
+.d-core .d-id{ color:var(--signal); }
+.d-core .d-sub{ color:#B9B9B2; }
+.d-link{ position:relative; grid-row:1; align-self:center; height:44px; }
+.d-link::before{
+  content:""; position:absolute; left:4px; right:10px; top:50%; height:1px;
+  background-image:repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 10px);
+  background-position-x:var(--dash-x,0px);
+}
+.d-link::after{ content:"▸"; position:absolute; right:1px; top:50%; transform:translateY(-56%); font-size:11px; line-height:1; }
+.d-anno{
+  position:absolute; left:50%; top:2px; transform:translateX(-50%);
+  font-size:9px; letter-spacing:.1em; color:var(--signal-ink); white-space:nowrap; text-transform:uppercase;
+}
+.d-drop{ grid-column:5; grid-row:2; position:relative; }
+.d-drop::before{
+  content:""; position:absolute; left:50%; top:2px; bottom:0; width:1px;
+  background-image:repeating-linear-gradient(180deg, var(--ink) 0 5px, transparent 5px 10px);
+  background-position-y:var(--dash-y,0px);
+}
+.d-drop .d-anno{ left:auto; right:calc(50% + 10px); top:50%; transform:translateY(-50%); }
+.d-bus{ grid-column:1 / -1; grid-row:3; height:1px; margin-inline:calc((100% - 88px)/6);
+  background-image:repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 10px); }
+.d-stub{ grid-row:4; position:relative; }
+.d-stub::before{
+  content:""; position:absolute; left:50%; top:0; bottom:8px; width:1px;
+  background-image:repeating-linear-gradient(180deg, var(--ink) 0 5px, transparent 5px 10px);
+}
+.d-stub::after{ content:"▾"; position:absolute; left:50%; bottom:-2px; transform:translateX(-50%); font-size:11px; line-height:1; }
+.c1{ grid-column:1; } .c3{ grid-column:3; } .c5{ grid-column:5; }
+.r1{ grid-row:1; } .r5{ grid-row:5; }
+@media (prefers-reduced-motion: no-preference){
+  .d-link::before{ animation:dashx 1.3s linear infinite; }
+  .d-drop::before{ animation:dashy 1.3s linear infinite; }
+}
+@keyframes dashx{ to{ --dash-x:-10px; } }
+@keyframes dashy{ to{ --dash-y:10px; } }
+.d-caption{
+  display:flex; align-items:center; gap:10px; margin-top:24px; border-top:1px solid var(--hair); padding-top:14px;
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.d-caption .dim{ flex:1; display:flex; align-items:center; gap:6px; color:var(--signal-ink); white-space:nowrap; overflow:hidden; }
+.d-caption .dim::before,.d-caption .dim::after{ content:""; flex:1; border-top:1px solid var(--signal-ink); min-width:8px; }
+@media (max-width:700px){
+  .diagram{ grid-template-columns:1fr; grid-template-rows:none; }
+  .diagram > *{ grid-column:1 !important; grid-row:auto !important; }
+  .d-link{ height:38px; align-self:auto; }
+  .d-link::before{ left:50%; right:auto; top:4px; bottom:10px; width:1px; height:auto;
+    background-image:repeating-linear-gradient(180deg, var(--ink) 0 5px, transparent 5px 10px); }
+  .d-link::after{ content:"▾"; right:auto; left:50%; top:auto; bottom:1px; transform:translateX(-50%); }
+  .d-link .d-anno{ left:calc(50% + 12px); top:50%; transform:translateY(-50%); }
+  .d-drop,.d-bus,.d-stub{ display:none; }
+  .d-bot{ margin-top:38px; }
+  .d-bot::before{
+    content:""; position:absolute; left:50%; top:-34px; height:30px; width:1px;
+    background-image:repeating-linear-gradient(180deg, var(--ink) 0 5px, transparent 5px 10px);
+  }
+}
+
+/* ---------- trust strip -------------------------------------- */
+.trust{ border-block:1px solid var(--ink); background:var(--paper); padding-block:22px; }
+.trust-in{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 0; }
+.trust .micro{ margin-right:26px; }
+.trust-name{
+  font-size:12px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-2);
+  padding:6px 22px; border-left:1px solid var(--hair); transition:color .2s ease;
+}
+.trust-name:first-of-type{ border-left:0; }
+.trust-name:hover{ color:var(--signal-ink); }
+
+/* ---------- features (FIG panels) ----------------------------- */
+.figgrid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:28px; }
+@media (max-width:880px){ .figgrid{ grid-template-columns:1fr; } }
+.fig{ padding:0; container-type:inline-size; }
+.fig-head{
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  border-bottom:1px solid var(--ink); padding:12px 18px;
+}
+.fig-no{ font-size:11px; font-weight:700; letter-spacing:.18em; color:var(--signal-ink); }
+.fig-rev{ font-size:10px; letter-spacing:.16em; color:var(--ink-3); }
+.fig-body{ padding:22px 18px 20px; display:grid; gap:18px; }
+.fig-art{ border:1px solid var(--hair); padding:14px; display:flex; justify-content:center; background:var(--paper); }
+.fig h3{ font-size:16px; font-weight:800; letter-spacing:.02em; text-transform:uppercase; }
+.fig p{ color:var(--ink-2); font-size:13.5px; margin:8px 0 0; }
+.fig dl{
+  margin:0; display:grid; grid-template-columns:1fr; gap:0;
+  border-top:1px solid var(--hair); font-variant-numeric:tabular-nums;
+}
+.fig dl > div{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--hair-weak); }
+.fig dt{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2); }
+.fig dd{ margin:0; font-size:11px; font-weight:700; letter-spacing:.06em; }
+.fig dd.sig{ color:var(--signal-ink); }
+@container (min-width:480px){
+  .fig-body{ grid-template-columns:108px 1fr; align-items:start; }
+  .fig dl{ grid-column:1 / -1; grid-template-columns:1fr 1fr; column-gap:24px; }
+}
+.fig:hover .fig-no{ color:var(--signal); }
+
+/* ---------- endpoint table ------------------------------------ */
+.tablewrap{ border:1px solid var(--ink); background:var(--paper); border-radius:2px; }
+.tscroll{ overflow-x:auto; }
+table.api{ width:100%; min-width:780px; border-collapse:collapse; font-size:12.5px; }
+table.api caption{
+  text-align:left; padding:12px 16px; border-bottom:1px solid var(--ink);
+  font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-2);
+}
+table.api caption b{ color:var(--ink); }
+table.api th{
+  text-align:left; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-2);
+  font-weight:500; padding:10px 16px; border-bottom:1px solid var(--ink); background:var(--paper);
+  white-space:nowrap;
+}
+table.api td{ padding:11px 16px; border-bottom:1px solid var(--hair-weak); vertical-align:top; }
+table.api tbody tr:last-child td{ border-bottom:0; }
+table.api tbody tr{ transition:background-color .15s ease, box-shadow .15s ease; }
+table.api tbody tr:hover{
+  background:#FFF1E8;
+  background:color-mix(in srgb, var(--signal) 7%, var(--paper));
+  box-shadow:inset 3px 0 0 var(--signal);
+}
+.path{ font-weight:700; letter-spacing:.01em; white-space:nowrap; }
+.path .pp{ color:var(--signal-ink); }
+.desc{ color:var(--ink-2); font-size:12px; }
+.num{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+.meth{
+  display:inline-block; font-size:10px; font-weight:700; letter-spacing:.14em;
+  padding:3px 8px; border:1px solid var(--ink); border-radius:2px; min-width:52px; text-align:center;
+}
+.meth-post{ background:var(--ink); color:var(--paper); }
+.meth-del{ border-style:dashed; }
+.auth{ font-size:10px; letter-spacing:.14em; color:var(--ink-2); }
+.auth.adm{ color:var(--signal-ink); }
+
+/* ---------- quickstart / code --------------------------------- */
+.steps{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-bottom:36px; }
+@media (max-width:880px){ .steps{ grid-template-columns:1fr; } }
+.step{ padding:18px; }
+.step .n{ font-size:26px; font-weight:800; color:var(--signal); display:block; line-height:1; font-variant-numeric:tabular-nums; }
+.step h3{ font-size:13px; letter-spacing:.08em; text-transform:uppercase; margin:12px 0 6px; }
+.step p{ font-size:12.5px; color:var(--ink-2); margin:0; }
+.codegrid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:28px; align-items:start; }
+@media (max-width:980px){ .codegrid{ grid-template-columns:1fr; } }
+.codepanel{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.codepanel::before,.codepanel::after,
+.codepanel>.tk::before,.codepanel>.tk::after{ color:var(--ink); }
+.code-head{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:10px 16px; border-bottom:1px solid #3A3A36;
+  font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#B9B9B2;
+}
+.copybtn{
+  font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.16em;
+  background:transparent; color:var(--paper); border:1px solid #55554F; border-radius:2px;
+  padding:5px 12px; cursor:pointer; transition:border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+.copybtn:hover{ border-color:var(--signal); color:var(--signal); }
+.copybtn:active{ background:var(--signal); color:var(--ink); }
+pre.code{
+  margin:0; padding:18px 16px 20px; overflow-x:auto; font-family:var(--mono);
+  font-size:12.5px; line-height:1.75; tab-size:2; font-variant-numeric:tabular-nums;
+}
+.ln{ display:inline-block; width:2.2em; color:#6E6E67; user-select:none; }
+.c-cm{ color:#9C9C94; font-style:italic; }
+.c-kw{ color:var(--paper); font-weight:700; }
+.c-str{ color:var(--signal); }
+.c-num{ color:var(--signal); }
+.c-fn{ text-decoration:underline; text-decoration-color:#55554F; text-underline-offset:3px; }
+.c-pr{ color:#CFCFC8; }
+.term .code-head{ border-bottom-color:#3A3A36; }
+.t-prompt{ color:var(--signal); font-weight:700; }
+.t-ok{ color:#B9B9B2; }
+.t-ok .tick-ch{ color:var(--signal); }
+.t-live{ color:var(--paper); font-weight:700; }
+
+/* ---------- metrics band -------------------------------------- */
+.metrics{ border-block:1px solid var(--ink); background:var(--paper); }
+.metrics-in{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:880px){ .metrics-in{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:480px){ .metrics-in{ grid-template-columns:1fr; } }
+.metric{ padding:34px 28px 30px; border-left:1px solid var(--hair); position:relative; }
+.metric:first-child{ border-left:0; }
+@media (max-width:880px){ .metric:nth-child(3){ border-left:0; } .metric:nth-child(n+3){ border-top:1px solid var(--hair); } }
+@media (max-width:480px){ .metric{ border-left:0; } .metric:nth-child(n+2){ border-top:1px solid var(--hair); } }
+.metric .val{
+  display:block; font-size:clamp(36px,4.6vw,56px); font-weight:800; line-height:1;
+  letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+}
+.metric .val small{ font-size:.45em; font-weight:700; color:var(--ink-2); letter-spacing:0; }
+.metric .lab{ display:block; margin-top:12px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-2); }
+.metric::after{ content:""; position:absolute; left:28px; bottom:20px; width:34px; border-top:3px solid var(--signal); }
+
+/* ---------- field reports ------------------------------------- */
+.reports{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; }
+@media (max-width:880px){ .reports{ grid-template-columns:1fr; } }
+.report{ padding:24px 22px 20px; }
+.report blockquote{ margin:14px 0 18px; font-size:15.5px; line-height:1.7; font-weight:500; }
+.report blockquote .hl{ background:#FFE4D3; background:color-mix(in srgb, var(--signal) 16%, var(--paper)); }
+.report figcaption{ display:flex; justify-content:space-between; gap:10px; border-top:1px solid var(--hair); padding-top:12px; }
+
+/* ---------- pricing -------------------------------------------- */
+.billing{ display:flex; justify-content:center; margin-bottom:40px; }
+.switch{ display:inline-flex; align-items:center; gap:12px; cursor:pointer; position:relative; padding:10px 16px; border:1px solid var(--hair); background:var(--paper); border-radius:2px; }
+.switch input{ position:absolute; opacity:0; width:1px; height:1px; }
+.sw-track{ position:relative; width:38px; height:20px; border:1px solid var(--ink); border-radius:2px; background:var(--paper); flex:none; }
+.sw-track::before{
+  content:""; position:absolute; top:2px; left:2px; width:14px; height:14px;
+  background:var(--ink); border-radius:1px;
+  transition:translate .35s var(--spring), background-color .2s ease;
+}
+.switch input:checked ~ .sw-track::before{ translate:18px 0; background:var(--signal); }
+.switch:focus-within .sw-track{ outline:2px solid var(--signal); outline-offset:2px; }
+.sw-label{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; }
+.sw-save{ font-size:10px; letter-spacing:.12em; color:var(--signal-ink); font-weight:700; }
+.p-yr{ display:none; }
+.pricing:has(#bill-annual:checked) .p-mo{ display:none; }
+.pricing:has(#bill-annual:checked) .p-yr{ display:inline; }
+.plans{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; align-items:stretch; }
+@media (max-width:980px){ .plans{ grid-template-columns:1fr; max-width:560px; margin-inline:auto; } }
+.plan{ display:flex; flex-direction:column; padding:0; transition:transform .35s var(--spring), box-shadow .35s var(--spring); }
+.plan:hover{ transform:translate(-3px,-3px); box-shadow:5px 5px 0 var(--ink); }
+.plan-head{ padding:16px 20px 14px; border-bottom:1px solid var(--ink); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.plan-name{ font-size:13px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+.plan-tag{ font-size:9px; letter-spacing:.16em; color:var(--ink-3); text-transform:uppercase; }
+.plan-hot{ border-color:var(--signal); }
+.plan-hot .plan-head{ border-bottom-color:var(--signal); background:#FFF1E8; background:color-mix(in srgb, var(--signal) 8%, var(--paper)); }
+.plan-hot .plan-tag{ color:var(--signal-ink); font-weight:700; }
+.plan-hot:hover{ box-shadow:5px 5px 0 var(--signal); }
+.plan-price{ padding:22px 20px 4px; font-variant-numeric:tabular-nums; }
+.plan-price .amt{ font-size:46px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+.plan-price .per{ font-size:11px; letter-spacing:.12em; color:var(--ink-2); text-transform:uppercase; }
+.plan ul{ list-style:none; margin:14px 0 0; padding:0 20px 22px; flex:1; }
+.plan li{
+  font-size:12.5px; color:var(--ink-2); padding:9px 0 9px 22px; border-bottom:1px solid var(--hair-weak); position:relative;
+  font-variant-numeric:tabular-nums;
+}
+.plan li::before{ content:"+"; position:absolute; left:2px; color:var(--signal-ink); font-weight:700; }
+.plan li b{ color:var(--ink); font-weight:700; }
+.plan-cta{ padding:0 20px 22px; }
+.plan-cta .btn{ width:100%; justify-content:center; }
+
+/* FAQ */
+.faq{ max-width:760px; margin:56px auto 0; }
+.faq details{ border:1px solid var(--ink); border-radius:2px; background:var(--paper); margin-top:-1px; }
+.faq summary{
+  list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:14px;
+  padding:16px 18px; font-size:13px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+}
+.faq summary::-webkit-details-marker{ display:none; }
+.faq summary::before{ content:"+"; color:var(--signal-ink); font-weight:800; flex:none; }
+.faq details[open] summary::before{ content:"−"; }
+.faq details[open] summary{ border-bottom:1px solid var(--hair); }
+.faq .a{ padding:14px 18px 18px 44px; font-size:13px; color:var(--ink-2); }
+@media (prefers-reduced-motion: no-preference){
+  .faq .a{ transition:opacity .4s ease, translate .4s var(--spring); }
+  @starting-style{ .faq details[open] .a{ opacity:0; translate:0 -6px; } }
+}
+
+/* ---------- CTA ------------------------------------------------ */
+.cta-panel{ padding:clamp(28px,5vw,64px); text-align:center; }
+.cta-panel h2{ font-size:clamp(26px,4vw,44px); font-weight:800; letter-spacing:-.02em; text-transform:uppercase; margin:14px 0 10px; }
+.cta-panel .lede{ color:var(--ink-2); max-width:52ch; margin:0 auto 30px; }
+.keyform{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.keyform input[type="email"]{
+  font-family:var(--mono); font-size:13px; color:var(--ink); background:var(--paper);
+  border:1px solid var(--ink); border-radius:2px; padding:13px 16px; min-width:min(320px, 78vw);
+}
+.keyform input::placeholder{ color:var(--ink-3); letter-spacing:.06em; }
+.form-done{ font-size:12px; letter-spacing:.12em; color:var(--signal-ink); font-weight:700; text-transform:uppercase; margin-top:16px; }
+.cta-note{ margin-top:22px; }
+
+/* ---------- footer / title block ------------------------------- */
+footer{ border-top:1px solid var(--ink); background:var(--paper); }
+.f-word{
+  font-size:clamp(44px,11vw,158px); font-weight:800; letter-spacing:.02em; line-height:1;
+  text-align:center; text-transform:uppercase; padding:40px 12px 8px;
+  color:var(--hair); white-space:nowrap; overflow:hidden; user-select:none;
+}
+@supports (-webkit-text-stroke: 1px black){
+  .f-word{ color:var(--paper); -webkit-text-stroke:1.5px var(--ink); }
+}
+.f-cols{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:28px; padding-block:44px; border-top:1px solid var(--hair); }
+@media (max-width:880px){ .f-cols{ grid-template-columns:1fr 1fr; } }
+@media (max-width:480px){ .f-cols{ grid-template-columns:1fr; } }
+.f-col .micro{ display:block; margin-bottom:14px; }
+.f-col p{ font-size:12.5px; color:var(--ink-2); max-width:34ch; }
+.f-col ul{ list-style:none; margin:0; padding:0; }
+.f-col li{ margin-bottom:8px; }
+.f-col a{ font-size:12.5px; color:var(--ink-2); text-decoration:none; border-bottom:1px solid transparent; transition:color .15s ease, border-color .15s ease; }
+.f-col a:hover{ color:var(--signal-ink); border-bottom-color:var(--signal-ink); }
+.titleblock{
+  display:grid; grid-template-columns:2.4fr 1fr 1fr 1fr 1fr; border:1px solid var(--ink); border-radius:2px;
+  margin-bottom:28px; background:var(--paper); font-variant-numeric:tabular-nums;
+}
+.tb-cell{ padding:10px 14px; border-left:1px solid var(--ink); min-width:0; }
+.tb-cell:first-child{ border-left:0; }
+.tb-cell .k{ display:block; font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-2); }
+.tb-cell .v{ display:block; font-size:12px; font-weight:700; letter-spacing:.04em; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tb-cell .v.sig{ color:var(--signal-ink); }
+@media (max-width:880px){
+  .titleblock{ grid-template-columns:1fr 1fr; }
+  .tb-cell{ border-top:1px solid var(--ink); }
+  .tb-cell:nth-child(-n+2){ border-top:0; }
+  .tb-cell:nth-child(odd){ border-left:0; }
+  .tb-cell:first-child{ grid-column:1 / -1; }
+  .tb-cell:nth-child(2){ border-left:0; border-top:1px solid var(--ink); }
+}
+.f-legal{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; padding-block:18px 26px; border-top:1px solid var(--hair); }
+
+/* ---------- gallery pill --------------------------------------- */
+.gallery-pill{
+  position:fixed; left:16px; bottom:16px; z-index:1000;
+  font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink); background:var(--paper); border:1px solid var(--ink); border-radius:2px;
+  padding:9px 14px; text-decoration:none; box-shadow:3px 3px 0 var(--ink);
+  transition:transform .35s var(--spring), box-shadow .35s var(--spring), background-color .2s ease;
+}
+@supports (backdrop-filter: blur(8px)){
+  .gallery-pill{ background:rgba(250,250,247,.85); backdrop-filter:blur(8px); }
+}
+.gallery-pill:hover{ transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink); background:var(--paper); }
+.gallery-pill:active{ transform:translate(3px,3px); box-shadow:0 0 0 var(--ink); }
+
+/* ---------- reduced motion ------------------------------------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    transition-delay:0ms !important;
+  }
+  .caret,.sys .dot{ animation:none !important; opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ STATUS-BAR NAV ============ -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#overview" aria-label="Schematic — home">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1" y="1" width="18" height="18" fill="none" stroke="#111111" stroke-width="1.5"/>
+        <path d="M5 10h10M10 5v10" stroke="#111111" stroke-width="1.5"/>
+        <rect x="13" y="13" width="4" height="4" fill="#FF5C00"/>
+      </svg>
+      SCHEMATIC
+    </a>
+    <span class="sys"><span class="dot" aria-hidden="true"></span>SYS/ONLINE</span>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#features" data-spy>Figures</a>
+      <a href="#endpoints" data-spy>Endpoints</a>
+      <a href="#quickstart" data-spy>Quickstart</a>
+      <a href="#pricing" data-spy>Pricing</a>
+    </nav>
+    <span class="clock" id="utc-clock" aria-hidden="true">--:--:-- UTC</span>
+    <a class="btn btn-sig" href="#cta">Get API key</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="overview" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-kicker rise-in">
+            <span class="micro"><b>FIG 00</b> — SYSTEM OVERVIEW</span>
+            <span class="micro">REV 2.4</span>
+            <span class="micro">SHEET 01/01</span>
+            <span class="micro sig">DRAFT&nbsp;→&nbsp;PROD<span class="caret" aria-hidden="true"></span></span>
+          </div>
+          <h1 class="rise-in" id="h1">The API layer your <span class="u">stack&nbsp;deserves</span>.</h1>
+          <p class="hero-sub rise-in">Schematic turns your service boundary into a <b>drafted, versioned, observable contract</b>. Design endpoints like an engineer at a drafting table — then deploy them to 140 edge PoPs with one command. No YAML archaeology. No drift. Every line accounted for.</p>
+          <div class="hero-ctas rise-in">
+            <a class="btn btn-sig" href="#cta">Start drafting <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn" href="#quickstart">Read the quickstart</a>
+          </div>
+          <div class="hero-specs rise-in">
+            <span class="chip">SDK: TS · GO · PY · RUST</span>
+            <span class="chip">OPENAPI 3.1 NATIVE</span>
+            <span class="chip"><em>SOC 2</em> TYPE II</span>
+            <span class="chip">P99 41 MS GLOBAL</span>
+          </div>
+        </div>
+
+        <!-- CSS-drawn architecture diagram -->
+        <div class="tick fig-panel reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="fig-panel-head">
+            <span class="micro"><b>FIG 00</b> — SYSTEM TOPOLOGY</span>
+            <span class="micro">SCALE 1:1</span>
+          </div>
+          <div class="diagram" role="img" aria-label="Architecture diagram: a client SDK connects through an edge gateway to the Schematic core over mutual TLS. The core fans out to a delivery queue, a contract ledger, and telemetry.">
+            <div class="d-node c1 r1">
+              <span class="d-id">N-01</span>
+              <span class="d-name">Client SDK</span>
+              <span class="d-sub">TS / GO / PY / RS</span>
+            </div>
+            <div class="d-link"><span class="d-anno">mTLS 1.3</span></div>
+            <div class="d-node c3 r1">
+              <span class="d-id">N-02</span>
+              <span class="d-name">Edge Gateway</span>
+              <span class="d-sub">140 PoPs · Anycast</span>
+            </div>
+            <div class="d-link"><span class="d-anno">P99 12 MS</span></div>
+            <div class="d-node d-core c5 r1">
+              <span class="d-id">N-03 ●</span>
+              <span class="d-name">Schematic Core</span>
+              <span class="d-sub">Contract Engine</span>
+            </div>
+            <div class="d-drop"><span class="d-anno">FAN-OUT ×3</span></div>
+            <div class="d-bus"></div>
+            <div class="d-stub c1"></div>
+            <div class="d-stub c3"></div>
+            <div class="d-stub c5"></div>
+            <div class="d-node d-bot c1 r5">
+              <span class="d-id">N-04</span>
+              <span class="d-name">Queue</span>
+              <span class="d-sub">At-least-once</span>
+            </div>
+            <div class="d-node d-bot c3 r5">
+              <span class="d-id">N-05</span>
+              <span class="d-name">Ledger</span>
+              <span class="d-sub">Postgres · WAL</span>
+            </div>
+            <div class="d-node d-bot c5 r5">
+              <span class="d-id">N-06</span>
+              <span class="d-name">Telemetry</span>
+              <span class="d-sub">Traces · Replay</span>
+            </div>
+          </div>
+          <div class="d-caption">
+            <span>REQUEST PATH</span>
+            <span class="dim">41 MS P99 · GLOBAL</span>
+            <span>FIG 00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRUST STRIP ============ -->
+  <section class="trust" aria-label="Teams running Schematic in production">
+    <div class="wrap trust-in">
+      <span class="micro"><b>IN PRODUCTION AT</b></span>
+      <span class="trust-name">Northbeam</span>
+      <span class="trust-name">Kapsule</span>
+      <span class="trust-name">Octane Labs</span>
+      <span class="trust-name">Relayworks</span>
+      <span class="trust-name">Ferrotype</span>
+      <span class="trust-name">Heliostat</span>
+    </div>
+  </section>
+
+  <div class="ascii" aria-hidden="true">┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄</div>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="sec" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="micro"><b>SECTION A</b> — CAPABILITIES</span>
+          <h2 class="sec-title" id="features-h">Drawn to spec</h2>
+        </div>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="micro">04 FIGURES</span>
+      </div>
+
+      <div class="figgrid">
+        <article class="tick fig reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="fig-head">
+            <span class="fig-no">FIG 01</span>
+            <span class="fig-rev">REV 2.4 · APPROVED</span>
+          </div>
+          <div class="fig-body">
+            <div class="fig-art" aria-hidden="true">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <rect x="6" y="6" width="68" height="68" fill="none" stroke="#111111"/>
+                <rect x="18" y="18" width="44" height="44" fill="none" stroke="#111111" stroke-dasharray="4 3"/>
+                <rect x="30" y="30" width="20" height="20" fill="none" stroke="#111111"/>
+                <rect x="36" y="36" width="8" height="8" fill="#FF5C00"/>
+                <path d="M6 40h12M62 40h12M40 6v12M40 62v12" stroke="#111111"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Schema-first contracts</h3>
+              <p>Define the boundary once — TypeSpec, OpenAPI 3.1, or plain TypeScript. Schematic generates typed SDKs, mocks, docs, and gateway config on every push. The contract is the single source; everything else is a derived artifact.</p>
+            </div>
+            <dl>
+              <div><dt>Artifacts / push</dt><dd>11</dd></div>
+              <div><dt>Drift detected</dt><dd class="sig">0.0%</dd></div>
+              <div><dt>Codegen time</dt><dd>1.4 s</dd></div>
+              <div><dt>Languages</dt><dd>4</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="tick fig reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="fig-head">
+            <span class="fig-no">FIG 02</span>
+            <span class="fig-rev">REV 2.4 · APPROVED</span>
+          </div>
+          <div class="fig-body">
+            <div class="fig-art" aria-hidden="true">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#111111"/>
+                <ellipse cx="40" cy="40" rx="32" ry="13" fill="none" stroke="#111111" stroke-dasharray="4 3"/>
+                <path d="M40 8v64M8 40h64" stroke="#111111" stroke-dasharray="4 3"/>
+                <circle cx="58" cy="24" r="4" fill="#FF5C00"/>
+                <circle cx="22" cy="52" r="3" fill="none" stroke="#111111"/>
+                <circle cx="51" cy="58" r="3" fill="none" stroke="#111111"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Edge routing, measured</h3>
+              <p>Anycast across 140 points of presence with health-weighted failover. Requests take the shortest drawn line — and you can see the line. Every hop is annotated with real latency, not marketing latency.</p>
+            </div>
+            <dl>
+              <div><dt>Edge PoPs</dt><dd>140</dd></div>
+              <div><dt>Failover</dt><dd class="sig">&lt; 230 ms</dd></div>
+              <div><dt>Cold start</dt><dd>0 ms</dd></div>
+              <div><dt>Regions</dt><dd>31</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="tick fig reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="fig-head">
+            <span class="fig-no">FIG 03</span>
+            <span class="fig-rev">REV 2.1 · APPROVED</span>
+          </div>
+          <div class="fig-body">
+            <div class="fig-art" aria-hidden="true">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle cx="30" cy="32" r="14" fill="none" stroke="#111111"/>
+                <circle cx="30" cy="32" r="5" fill="none" stroke="#111111"/>
+                <path d="M40 42 62 64M54 56l6-6M60 62l6-6" stroke="#111111" stroke-width="2" fill="none"/>
+                <rect x="24" y="6" width="12" height="6" fill="#FF5C00"/>
+                <path d="M6 70h68" stroke="#111111" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Key vault &amp; rotation</h3>
+              <p>Scoped keys with per-route permissions, hardware-backed signing, and zero-downtime rotation over the API. Old keys drain gracefully on a schedule you set — no 3 a.m. revocation scrambles.</p>
+            </div>
+            <dl>
+              <div><dt>Rotation downtime</dt><dd class="sig">0 ms</dd></div>
+              <div><dt>Key scopes</dt><dd>Route-level</dd></div>
+              <div><dt>Audit events</dt><dd>Immutable</dd></div>
+              <div><dt>Signing</dt><dd>Ed25519</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="tick fig reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="fig-head">
+            <span class="fig-no">FIG 04</span>
+            <span class="fig-rev">REV 2.4 · APPROVED</span>
+          </div>
+          <div class="fig-body">
+            <div class="fig-art" aria-hidden="true">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <rect x="6" y="6" width="68" height="68" fill="none" stroke="#111111"/>
+                <path d="M6 50h14l6-22 8 34 8-44 8 32 6-12h26" fill="none" stroke="#111111" stroke-width="1.5"/>
+                <circle cx="42" cy="18" r="4" fill="#FF5C00"/>
+                <path d="M6 62h68" stroke="#111111" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Observability built-in</h3>
+              <p>Every request carries a trace you can open like a drawing: timings, retries, payload diffs, and a one-click replay against staging. When something breaks, you read the figure — you don't grep four dashboards.</p>
+            </div>
+            <dl>
+              <div><dt>Trace retention</dt><dd>30 days</dd></div>
+              <div><dt>Replay fidelity</dt><dd class="sig">Byte-exact</dd></div>
+              <div><dt>Log latency</dt><dd>&lt; 900 ms</dd></div>
+              <div><dt>Export</dt><dd>OTLP</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENDPOINT TABLE ============ -->
+  <section class="sec" id="endpoints" aria-labelledby="endpoints-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="micro"><b>TABLE A</b> — REFERENCE</span>
+          <h2 class="sec-title" id="endpoints-h">Endpoint schedule</h2>
+        </div>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="micro">BASE: API.SCHEMATIC.DEV</span>
+      </div>
+
+      <div class="tablewrap tick reveal">
+        <i class="tk" aria-hidden="true"></i>
+        <div class="tscroll">
+        <table class="api">
+          <caption><b>TABLE A</b> — PUBLIC ENDPOINT REFERENCE · ALL TIMINGS MEASURED AT P99, TRAILING 7 DAYS</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Path</th>
+              <th scope="col">Description</th>
+              <th scope="col">P99</th>
+              <th scope="col">Auth</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="meth">GET</span></td>
+              <td class="path">/v1/gateways</td>
+              <td class="desc">List gateways with live health across all regions</td>
+              <td class="num">38 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth meth-post">POST</span></td>
+              <td class="path">/v1/gateways</td>
+              <td class="desc">Provision an edge gateway from a drafted contract</td>
+              <td class="num">121 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth">GET</span></td>
+              <td class="path">/v1/gateways/<span class="pp">:id</span>/health</td>
+              <td class="desc">Real-time probe results, per PoP, with histories</td>
+              <td class="num">22 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth meth-post">POST</span></td>
+              <td class="path">/v1/contracts/diff</td>
+              <td class="desc">Diff two contract revisions; flags breaking changes</td>
+              <td class="num">64 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth meth-post">POST</span></td>
+              <td class="path">/v1/keys/rotate</td>
+              <td class="desc">Zero-downtime key rotation with scheduled drain</td>
+              <td class="num">57 ms</td>
+              <td><span class="auth adm">ADMIN</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth">GET</span></td>
+              <td class="path">/v1/logs/stream</td>
+              <td class="desc">Tail structured request logs over SSE, filterable</td>
+              <td class="num">9 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth meth-post">POST</span></td>
+              <td class="path">/v1/replay/<span class="pp">:trace</span></td>
+              <td class="desc">Replay a captured request byte-exact against staging</td>
+              <td class="num">88 ms</td>
+              <td><span class="auth">KEY</span></td>
+            </tr>
+            <tr>
+              <td><span class="meth meth-del">DELETE</span></td>
+              <td class="path">/v1/gateways/<span class="pp">:id</span></td>
+              <td class="desc">Drain traffic, decommission, archive the figure</td>
+              <td class="num">87 ms</td>
+              <td><span class="auth adm">ADMIN</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ascii" aria-hidden="true">── // ────── // ────── // ────── // ────── // ────── // ────── // ────── // ────── // ────── // ──</div>
+
+  <!-- ============ QUICKSTART ============ -->
+  <section class="sec" id="quickstart" aria-labelledby="quickstart-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="micro"><b>SECTION B</b> — PROCEDURE</span>
+          <h2 class="sec-title" id="quickstart-h">Live in five minutes</h2>
+        </div>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="micro">EST. 04:38</span>
+      </div>
+
+      <div class="steps">
+        <div class="tick step reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <span class="n">01</span>
+          <h3>Draft the contract</h3>
+          <p>Describe routes, payloads, and guarantees in one file. Idempotency, retries, and auth are part of the drawing — not tribal knowledge.</p>
+        </div>
+        <div class="tick step reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <span class="n">02</span>
+          <h3>Verify the revision</h3>
+          <p>Schematic diffs the new revision against production and blocks breaking changes before they leave your terminal.</p>
+        </div>
+        <div class="tick step reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <span class="n">03</span>
+          <h3>Deploy to the edge</h3>
+          <p>One command pushes config to 140 PoPs, mints scoped keys, and starts tracing. Rollback is the same command, reversed.</p>
+        </div>
+      </div>
+
+      <div class="codegrid">
+        <div class="tick codepanel reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="code-head">
+            <span>SRC / schematic.config.ts</span>
+            <button class="copybtn" id="copy-btn" type="button" aria-label="Copy code sample">COPY</button>
+          </div>
+<pre class="code" id="qs-code"><code><span class="ln">01</span><span class="c-cm">// one contract — every artifact derives from it</span>
+<span class="ln">02</span><span class="c-kw">import</span> { defineContract, deploy } <span class="c-kw">from</span> <span class="c-str">"@schematic/sdk"</span>;
+<span class="ln">03</span>
+<span class="ln">04</span><span class="c-kw">const</span> billing = <span class="c-fn">defineContract</span>({
+<span class="ln">05</span>  <span class="c-pr">name</span>: <span class="c-str">"billing-api"</span>,
+<span class="ln">06</span>  <span class="c-pr">version</span>: <span class="c-str">"2.4.0"</span>,
+<span class="ln">07</span>  <span class="c-pr">routes</span>: {
+<span class="ln">08</span>    <span class="c-str">"POST /v1/invoices"</span>: {
+<span class="ln">09</span>      <span class="c-pr">body</span>: Invoice,          <span class="c-cm">// zod | typespec | openapi</span>
+<span class="ln">10</span>      <span class="c-pr">returns</span>: InvoiceReceipt,
+<span class="ln">11</span>      <span class="c-pr">idempotent</span>: <span class="c-kw">true</span>,
+<span class="ln">12</span>      <span class="c-pr">retries</span>: <span class="c-num">3</span>,
+<span class="ln">13</span>    },
+<span class="ln">14</span>  },
+<span class="ln">15</span>});
+<span class="ln">16</span>
+<span class="ln">17</span><span class="c-kw">const</span> out = <span class="c-kw">await</span> <span class="c-fn">deploy</span>(billing, { <span class="c-pr">env</span>: <span class="c-str">"prod"</span>, <span class="c-pr">pops</span>: <span class="c-str">"all"</span> });
+<span class="ln">18</span>console.<span class="c-fn">log</span>(out.url);     <span class="c-cm">// https://billing.example.dev</span></code></pre>
+        </div>
+
+        <div class="tick codepanel term reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="code-head">
+            <span>TTY/01 · SCHEMATIC CLI v2.4.0</span>
+            <span>BASH</span>
+          </div>
+<pre class="code"><code><span class="t-prompt">$</span> npm i -g @schematic/cli
+<span class="t-prompt">$</span> schematic init billing-api
+<span class="t-ok">  <span class="tick-ch">✓</span> contract scaffolded — 9 routes drafted</span>
+<span class="t-prompt">$</span> schematic deploy --env prod
+<span class="t-ok">  <span class="tick-ch">✓</span> revision 2.4.0 verified · 0 breaking</span>
+<span class="t-ok">  <span class="tick-ch">✓</span> 140 edge PoPs updated in 1.92 s</span>
+<span class="t-ok">  <span class="tick-ch">✓</span> scoped keys minted · traces armed</span>
+<span class="t-live">  → LIVE https://billing.example.dev</span> <span class="caret" aria-hidden="true"></span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ METRICS ============ -->
+  <section class="metrics sec" id="metrics" aria-labelledby="metrics-h" style="padding-block:0;">
+    <h2 class="vh" id="metrics-h">Platform metrics</h2>
+    <div class="wrap" style="padding-inline:0; max-width:1180px;">
+      <div class="metrics-in">
+        <div class="metric">
+          <span class="val"><span class="count" data-final="99.993">99.993</span><small>%</small></span>
+          <span class="lab">Uptime · trailing 90 days</span>
+        </div>
+        <div class="metric">
+          <span class="val"><span class="count" data-final="41">41</span><small>ms</small></span>
+          <span class="lab">Global P99 · all routes</span>
+        </div>
+        <div class="metric">
+          <span class="val"><span class="count" data-final="8.2">8.2</span><small>B</small></span>
+          <span class="lab">Requests · last 30 days</span>
+        </div>
+        <div class="metric">
+          <span class="val"><span class="count" data-final="140">140</span></span>
+          <span class="lab">Edge points of presence</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIELD REPORTS ============ -->
+  <section class="sec" id="reports" aria-labelledby="reports-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="micro"><b>SECTION C</b> — FIELD REPORTS</span>
+          <h2 class="sec-title" id="reports-h">Verified in the field</h2>
+        </div>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="micro">02 ATTESTATIONS</span>
+      </div>
+
+      <div class="reports">
+        <figure class="tick report reveal" style="margin:0;">
+          <i class="tk" aria-hidden="true"></i>
+          <span class="micro"><b>FIG 05</b> — REPORT · NORTHBEAM</span>
+          <blockquote>
+            <p style="margin:0;">“We replaced 4,000 lines of bespoke gateway config with one Schematic contract. <span class="hl">Rollbacks went from forty minutes to one command.</span> The drawing never lies — that changed how our teams argue.”</p>
+          </blockquote>
+          <figcaption>
+            <span class="micro"><b>M. OKAFOR</b> · STAFF ENGINEER</span>
+            <span class="micro sig">VERIFIED 2026-04</span>
+          </figcaption>
+        </figure>
+
+        <figure class="tick report reveal" style="margin:0;">
+          <i class="tk" aria-hidden="true"></i>
+          <span class="micro"><b>FIG 06</b> — REPORT · KAPSULE</span>
+          <blockquote>
+            <p style="margin:0;">“The diff gate caught a breaking change that would have taken down mobile checkout on a Friday. <span class="hl">It paid for itself in week one.</span> Now the contract review is the design review.”</p>
+          </blockquote>
+          <figcaption>
+            <span class="micro"><b>PRIYA RAMAN</b> · PLATFORM LEAD</span>
+            <span class="micro sig">VERIFIED 2026-05</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="ascii" aria-hidden="true">┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄┼┄┄┄┄┄┄</div>
+
+  <!-- ============ PRICING ============ -->
+  <section class="sec pricing" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="micro"><b>TABLE B</b> — BILL OF MATERIALS</span>
+          <h2 class="sec-title" id="pricing-h">Priced per line, not per surprise</h2>
+        </div>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="micro">USD · TAX EXCL.</span>
+      </div>
+
+      <div class="billing">
+        <label class="switch">
+          <input type="checkbox" id="bill-annual">
+          <span class="sw-track" aria-hidden="true"></span>
+          <span class="sw-label">Bill annually</span>
+          <span class="sw-save">−20%</span>
+        </label>
+      </div>
+
+      <div class="plans">
+        <article class="tick plan reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="plan-head">
+            <span class="plan-name">Solo</span>
+            <span class="plan-tag">SPEC 01 · HOBBY</span>
+          </div>
+          <div class="plan-price">
+            <span class="amt">$0</span>
+            <span class="per">/ forever</span>
+          </div>
+          <ul>
+            <li><b>250K</b> requests / month</li>
+            <li><b>2</b> gateways · 1 region</li>
+            <li>Contract diffing &amp; breaking-change gate</li>
+            <li>Generated SDKs (TS, PY)</li>
+            <li>Community support</li>
+          </ul>
+          <div class="plan-cta"><a class="btn" href="#cta">Start free</a></div>
+        </article>
+
+        <article class="tick plan plan-hot reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="plan-head">
+            <span class="plan-name">Team</span>
+            <span class="plan-tag">SPEC 02 · RECOMMENDED</span>
+          </div>
+          <div class="plan-price">
+            <span class="amt"><span class="p-mo">$49</span><span class="p-yr">$39</span></span>
+            <span class="per">/ seat / month <span class="p-yr sig">· billed annually</span></span>
+          </div>
+          <ul>
+            <li><b>10M</b> requests / month included</li>
+            <li><b>Unlimited</b> gateways · 12 regions</li>
+            <li>RBAC, audit log, key rotation API</li>
+            <li>All SDKs (TS, GO, PY, RUST)</li>
+            <li><b>99.9%</b> uptime SLA</li>
+            <li>Trace replay · 30-day retention</li>
+          </ul>
+          <div class="plan-cta"><a class="btn btn-sig" href="#cta">Start 14-day trial <span class="arr" aria-hidden="true">→</span></a></div>
+        </article>
+
+        <article class="tick plan reveal">
+          <i class="tk" aria-hidden="true"></i>
+          <div class="plan-head">
+            <span class="plan-name">Scale</span>
+            <span class="plan-tag">SPEC 03 · FLEET</span>
+          </div>
+          <div class="plan-price">
+            <span class="amt"><span class="p-mo">$399</span><span class="p-yr">$319</span></span>
+            <span class="per">/ month, flat</span>
+          </div>
+          <ul>
+            <li><b>500M</b> requests / month included</li>
+            <li>Dedicated PoPs · all 31 regions</li>
+            <li>SSO / SAML · SOC 2 report access</li>
+            <li><b>99.99%</b> uptime SLA, credited</li>
+            <li>Named support engineer</li>
+            <li>Custom data residency</li>
+          </ul>
+          <div class="plan-cta"><a class="btn" href="#cta">Talk to engineering</a></div>
+        </article>
+      </div>
+
+      <div class="faq">
+        <span class="micro" style="display:block; margin-bottom:14px;"><b>APPENDIX</b> — COMMON QUERIES</span>
+        <details>
+          <summary>What counts as a request?</summary>
+          <div class="a">One inbound HTTP request that reaches a Schematic gateway, regardless of response code. Health probes, trace replays against staging, and webhook test fires are free and unmetered.</div>
+        </details>
+        <details>
+          <summary>Can I self-host the gateway?</summary>
+          <div class="a">Yes. The gateway ships as a single static binary and an OCI image. Self-hosted gateways sync contracts from the control plane over mTLS and keep serving from their last-known-good revision if the link drops.</div>
+        </details>
+        <details>
+          <summary>How does the breaking-change gate work?</summary>
+          <div class="a">Every deploy diffs the new revision against what production currently serves: removed routes, narrowed types, tightened auth. Breaking diffs block the deploy unless you ship a versioned migration path. Overrides are logged to the audit ledger.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="sec" id="cta" aria-labelledby="cta-h">
+    <div class="wrap">
+      <div class="tick cta-panel reveal">
+        <i class="tk" aria-hidden="true"></i>
+        <span class="micro"><b>FIG 07</b> — FINAL ASSEMBLY</span>
+        <h2 id="cta-h">Start drafting tonight.<br>Ship to the edge tomorrow.</h2>
+        <p class="lede">A draft key lands in your inbox in under a minute. Free tier, no card, and the first contract takes about five minutes — we timed it.</p>
+        <form class="keyform" id="key-form" action="#cta" novalidate>
+          <label class="vh" for="email">Work email</label>
+          <input type="email" id="email" inputmode="email" autocomplete="email" placeholder="you@yourstack.dev" required>
+          <button class="btn btn-sig" type="submit">Issue draft key <span class="arr" aria-hidden="true">→</span></button>
+          <p class="form-done" hidden>✓ Draft key dispatched — check your inbox</p>
+        </form>
+        <div class="cta-note micro">FREE TIER · NO CARD · <span class="sig">REV 2.4</span> · 250K REQ/MO INCLUDED</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER / TITLE BLOCK ============ -->
+<footer aria-label="Site footer">
+  <div class="f-word" aria-hidden="true">Schematic</div>
+  <div class="wrap">
+    <div class="f-cols">
+      <div class="f-col">
+        <span class="micro"><b>SCHEMATIC SYSTEMS, INC.</b></span>
+        <p>The API control plane drawn to scale. Contracts in, gateways out, every request a figure you can read.</p>
+        <p class="micro" style="margin-top:18px;">STATUS: <span class="sig">ALL SYSTEMS NOMINAL</span></p>
+      </div>
+      <nav class="f-col" aria-label="Product">
+        <span class="micro"><b>PRODUCT</b></span>
+        <ul>
+          <li><a href="#features">Capabilities</a></li>
+          <li><a href="#endpoints">Endpoint schedule</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#metrics">Platform metrics</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </nav>
+      <nav class="f-col" aria-label="Resources">
+        <span class="micro"><b>RESOURCES</b></span>
+        <ul>
+          <li><a href="#quickstart">Documentation</a></li>
+          <li><a href="#endpoints">API reference</a></li>
+          <li><a href="#reports">Field reports</a></li>
+          <li><a href="#overview">System overview</a></li>
+        </ul>
+      </nav>
+      <nav class="f-col" aria-label="Company">
+        <span class="micro"><b>COMPANY</b></span>
+        <ul>
+          <li><a href="#overview">About the bureau</a></li>
+          <li><a href="#reports">Customers</a></li>
+          <li><a href="#cta">Contact engineering</a></li>
+          <li><a href="#pricing">Security &amp; SOC 2</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="titleblock" role="group" aria-label="Drawing title block">
+      <div class="tb-cell"><span class="k">Project</span><span class="v">SCHEMATIC — API CONTROL PLANE</span></div>
+      <div class="tb-cell"><span class="k">Drawn</span><span class="v">DESIGN/OPS</span></div>
+      <div class="tb-cell"><span class="k">Checked</span><span class="v sig">CI · PASS</span></div>
+      <div class="tb-cell"><span class="k">Scale</span><span class="v">1:1</span></div>
+      <div class="tb-cell"><span class="k">Sheet</span><span class="v">01 / 01</span></div>
+      <div class="tb-cell"><span class="k">Project No.</span><span class="v">SCH-0042</span></div>
+      <div class="tb-cell"><span class="k">Date</span><span class="v">2026-06-11</span></div>
+      <div class="tb-cell"><span class="k">Revision</span><span class="v sig">REV 2.4</span></div>
+      <div class="tb-cell"><span class="k">Units</span><span class="v">MS / PX</span></div>
+      <div class="tb-cell"><span class="k">Tolerance</span><span class="v">±0 PX</span></div>
+    </div>
+
+    <div class="f-legal">
+      <span class="micro">© 2026 SCHEMATIC SYSTEMS, INC. ALL LINES DRAWN TO SCALE.</span>
+      <span class="micro">SET IN JETBRAINS MONO · 1 PX HAIRLINES THROUGHOUT</span>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { /* matchMedia unavailable — assume motion ok */ }
+
+  /* ---- UTC clock in the status bar ---- */
+  var clock = document.getElementById("utc-clock");
+  if (clock) {
+    var tickClock = function () {
+      try {
+        clock.textContent = new Date().toISOString().slice(11, 19) + " UTC";
+      } catch (e) { /* leave fallback text */ }
+    };
+    tickClock();
+    window.setInterval(tickClock, 1000);
+  }
+
+  /* ---- scroll-spy: light the active figure in the nav ---- */
+  var spyLinks = Array.prototype.slice.call(document.querySelectorAll(".topnav a[data-spy]"));
+  if (spyLinks.length && "IntersectionObserver" in window) {
+    var spyTargets = [];
+    spyLinks.forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (href.charAt(0) !== "#") return;
+      var target = document.getElementById(href.slice(1));
+      if (target) spyTargets.push(target);
+    });
+    if (spyTargets.length) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var id = "#" + entry.target.id;
+          spyLinks.forEach(function (link) {
+            link.classList.toggle("is-active", link.getAttribute("href") === id);
+          });
+        });
+      }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+      spyTargets.forEach(function (t) { spy.observe(t); });
+    }
+  }
+
+  /* ---- metric count-up (HTML already holds final values) ---- */
+  var counters = Array.prototype.slice.call(document.querySelectorAll(".count"));
+  if (counters.length && !reduceMotion && "IntersectionObserver" in window &&
+      typeof window.requestAnimationFrame === "function") {
+    var runCount = function (el) {
+      var finalText = el.getAttribute("data-final") || el.textContent || "0";
+      var target = parseFloat(finalText);
+      if (isNaN(target)) return;
+      var dot = finalText.indexOf(".");
+      var decimals = dot === -1 ? 0 : finalText.length - dot - 1;
+      var t0 = null;
+      var DURATION = 1100;
+      var frame = function (ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min((ts - t0) / DURATION, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * eased).toFixed(decimals);
+        if (p < 1) {
+          window.requestAnimationFrame(frame);
+        } else {
+          el.textContent = finalText; /* land exactly on the drawn value */
+        }
+      };
+      window.requestAnimationFrame(frame);
+    };
+    var seen = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runCount(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function (c) { seen.observe(c); });
+  }
+
+  /* ---- copy button on the code panel ---- */
+  var copyBtn = document.getElementById("copy-btn");
+  var codePre = document.getElementById("qs-code");
+  if (copyBtn && codePre) {
+    var restore = null;
+    copyBtn.addEventListener("click", function () {
+      var text = codePre.innerText || codePre.textContent || "";
+      var done = function (ok) {
+        copyBtn.textContent = ok ? "COPIED ✓" : "PRESS CTRL+C";
+        if (restore) window.clearTimeout(restore);
+        restore = window.setTimeout(function () { copyBtn.textContent = "COPY"; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { done(true); },
+          function () { done(false); }
+        );
+      } else {
+        done(false);
+      }
+    });
+  }
+
+  /* ---- draft-key form: never actually submits ---- */
+  var form = document.getElementById("key-form");
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var doneMsg = form.querySelector(".form-done");
+      var emailInput = form.querySelector("input[type='email']");
+      var submitBtn = form.querySelector("button[type='submit']");
+      if (emailInput && emailInput.value.indexOf("@") === -1) {
+        emailInput.focus();
+        return;
+      }
+      if (doneMsg) doneMsg.hidden = false;
+      if (emailInput) emailInput.value = "";
+      if (submitBtn) {
+        submitBtn.textContent = "KEY ISSUED ✓";
+        submitBtn.setAttribute("disabled", "disabled");
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Marginalia — Your thoughts, in your handwriting-adjacent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MARGINALIA — paper-grain theme demo
+   Imperfect by design: grain, tilt, torn edges, pencil marks.
+   ============================================================ */
+
+@property --tilt {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+:root {
+  --paper: #F5F0E8;
+  --paper-bright: #FBF7EF;
+  --ink: #2A2520;
+  --red: #CC5959;
+  --moss: #7A8450;
+  --kraft: #E0D5C5;
+  --moss-wash: color-mix(in srgb, #7A8450 12%, #F5F0E8);
+  --ink-soft: color-mix(in oklab, #2A2520 78%, #F5F0E8);
+  --ink-faint: color-mix(in oklab, #2A2520 38%, #F5F0E8);
+  --rule-line: rgba(42, 37, 32, 0.13);
+  --shadow-ink: rgba(42, 37, 32, 0.22);
+  --shadow-ink: oklch(28% 0.02 70 / 0.22);
+  --font-sans: "Bricolage Grotesque", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --paper-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.055'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.218 2.1%, 0.862 6.5%, 1.114 8.6%, 1.296 11.6%,
+      1.346 13.6%, 1.286 16.2%, 1.069 21%, 0.992 23.4%, 0.954 26.2%,
+      0.979 29.4%, 1.003 33%, 1.015 37.1%, 0.999 47%, 1 100%);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in srgb, var(--red) 28%, transparent); }
+
+h1, h2, h3 {
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0 0 0.5em;
+}
+
+p { text-wrap: pretty; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: fixed; top: -60px; left: 16px;
+  background: var(--ink); color: var(--paper);
+  padding: 10px 18px; border-radius: 10px 12px 11px 13px;
+  z-index: 1200; transition: top 0.25s ease;
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus-visible { top: 12px; }
+
+/* ---------- the grain itself: full-bleed, fixed, blended ---------- */
+.grain {
+  position: fixed;
+  inset: -40px;
+  z-index: 990;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* ---------- back-to-gallery pill ---------- */
+.gallery-pill {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1100;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+  padding: 9px 16px 10px;
+  border-radius: 13px 16px 14px 17px / 17px 13px 16px 14px;
+  box-shadow: 3px 4px 0 var(--shadow-ink);
+  transform: rotate(-2deg);
+  transition: transform 0.4s var(--spring), box-shadow 0.3s ease;
+}
+.gallery-pill:hover {
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: 4px 6px 0 var(--shadow-ink);
+}
+.gallery-pill:active { transform: rotate(0deg) translateY(1px); box-shadow: 1px 2px 0 var(--shadow-ink); }
+
+/* ---------- layout helpers ---------- */
+.wrap {
+  width: min(1160px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+section { position: relative; }
+
+.eyebrow {
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.55rem);
+  font-weight: 700;
+  color: var(--moss);
+  margin: 0 0 0.6rem;
+  transform: rotate(-1deg);
+  display: inline-block;
+}
+
+.section-head { max-width: 640px; margin-bottom: clamp(2rem, 5vw, 3.4rem); }
+.section-head h2 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); }
+.section-head p { color: var(--ink-soft); font-size: 1.1rem; margin: 0; }
+
+/* ---------- squiggle underline ---------- */
+.squiggle {
+  position: relative;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.squiggle svg {
+  position: absolute;
+  left: -2%;
+  bottom: -0.16em;
+  width: 104%;
+  height: 0.34em;
+  color: var(--red);
+  overflow: visible;
+}
+.squiggle svg path {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 0;
+}
+
+/* ---------- buttons: hand-cut, pressed-in ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 13px 26px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px 17px 13px 18px / 18px 13px 17px 14px;
+  background: var(--paper-bright);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--shadow-ink);
+  transform: translate(0, 0) rotate(0.0001deg);
+  transition: transform 0.45s var(--spring), box-shadow 0.25s ease, background-color 0.25s ease;
+}
+.btn:hover {
+  transform: translate(-1px, -2px) rotate(-0.6deg);
+  box-shadow: 5px 7px 0 var(--shadow-ink);
+}
+.btn:active {
+  transform: translate(2px, 3px);
+  box-shadow: 0px 1px 0 var(--shadow-ink);
+}
+.btn-red { background: var(--red); color: var(--ink); }
+.btn-red:hover { background: color-mix(in srgb, var(--red) 88%, white); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-ink:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }
+.btn-sm { padding: 9px 18px 10px; font-size: 0.92rem; }
+
+/* ---------- header / nav ---------- */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: var(--paper);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: box-shadow 0.3s ease;
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .site-head {
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+    backdrop-filter: blur(10px) saturate(1.15);
+  }
+}
+.site-head.scrolled { box-shadow: 0 6px 24px -12px var(--shadow-ink); }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 0;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  font-size: 1.32rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.brand svg { color: var(--red); flex: none; }
+.brand:hover svg { transform: rotate(-14deg); }
+.brand svg { transition: transform 0.5s var(--spring); }
+
+.nav-links {
+  display: flex;
+  gap: 0.4rem 1.4rem;
+  list-style: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  padding-bottom: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 6' preserveAspectRatio='none'%3E%3Cpath d='M2 4 Q 7 1 13 3.5 T 24 3 T 34 3.5 T 42 3' fill='none' stroke='%23CC5959' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom / 0% 6px;
+  transition: background-size 0.35s ease, color 0.25s ease;
+}
+.nav-links a:hover { background-size: 100% 6px; color: var(--ink); }
+.nav-links:has(a:hover) a:not(:hover) { color: var(--ink-faint); }
+
+@media (max-width: 700px) {
+  .site-nav { justify-content: center; text-align: center; }
+  .nav-links { margin: 0; justify-content: center; }
+  .nav-cta { display: none; }
+}
+
+/* ---------- hero ---------- */
+.hero {
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 6.5rem);
+  overflow: visible;
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.35rem, 1.2rem + 4.6vw, 4.35rem);
+  margin-bottom: 0.45em;
+}
+.lede {
+  font-size: clamp(1.08rem, 1rem + 0.5vw, 1.28rem);
+  color: var(--ink-soft);
+  max-width: 34rem;
+  margin: 0 0 1.8rem;
+}
+.hero-cta {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+}
+.hero-note {
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+  margin-top: 1.1rem;
+}
+
+.blob {
+  position: absolute;
+  z-index: -1;
+  border-radius: 38% 62% 55% 45% / 50% 40% 60% 50%;
+  filter: blur(2px);
+}
+.blob-moss {
+  width: clamp(260px, 34vw, 460px);
+  height: clamp(240px, 30vw, 420px);
+  background: color-mix(in srgb, var(--moss) 16%, transparent);
+  top: -8%;
+  left: -10%;
+}
+.blob-red {
+  width: clamp(200px, 24vw, 340px);
+  height: clamp(190px, 22vw, 320px);
+  background: color-mix(in srgb, var(--red) 11%, transparent);
+  bottom: -14%;
+  right: -6%;
+  border-radius: 55% 45% 40% 60% / 45% 55% 48% 52%;
+}
+
+/* handwritten annotations + arrows */
+.annot {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--red);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  pointer-events: none;
+  user-select: none;
+}
+.annot svg { color: var(--red); display: block; overflow: visible; }
+.annot-cta {
+  position: absolute;
+  left: clamp(220px, 24vw, 320px);
+  top: calc(100% + 6px);
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  transform: rotate(3deg);
+  width: max-content;
+}
+.annot-cta svg { width: 52px; height: 40px; transform: scaleX(-1) rotate(-30deg); margin-top: -4px; }
+
+/* ---------- journal page mock (hero) ---------- */
+.hero-page-wrap { position: relative; --tilt: 2.2deg; }
+.journal-page {
+  --lh: 2.15rem;
+  position: relative;
+  background-color: var(--paper-bright);
+  background-image:
+    linear-gradient(to right, transparent 0 52px, rgba(204, 89, 89, 0.45) 52px 54px, transparent 54px),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule-line) calc(var(--lh) - 1px) var(--lh)),
+    var(--paper-tex);
+  background-blend-mode: normal, normal, multiply;
+  border-radius: 4px 7px 5px 8px;
+  box-shadow:
+    0 22px 44px -18px oklch(28% 0.03 75 / 0.4),
+    0 2px 0 rgba(255, 255, 255, 0.65) inset;
+  padding: calc(var(--lh) * 1.45) 28px calc(var(--lh) * 1.2) 70px;
+  transform: rotate(var(--tilt));
+  transition: transform 0.6s var(--spring), --tilt 0.6s var(--spring), box-shadow 0.4s ease;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.journal-page:hover {
+  --tilt: 0.4deg;
+  transform: rotate(var(--tilt)) translateY(-4px);
+  box-shadow:
+    0 30px 54px -20px oklch(28% 0.03 75 / 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.65) inset;
+}
+.tape {
+  position: absolute;
+  width: 96px;
+  height: 27px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.16) 0 6px, transparent 6px 12px),
+    color-mix(in srgb, var(--moss) 42%, rgba(245, 240, 232, 0.55));
+  box-shadow: 0 2px 5px rgba(42, 37, 32, 0.12);
+  opacity: 0.92;
+}
+.tape-tl { top: -13px; left: 26px; transform: rotate(-5deg); }
+.tape-tr { top: -11px; right: 30px; transform: rotate(4deg); background-color: color-mix(in srgb, var(--red) 36%, rgba(245,240,232,0.55)); }
+
+.jp-date {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.7rem;
+  line-height: var(--lh);
+  margin: 0;
+  color: var(--ink);
+}
+.jp-line {
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: 1.45rem;
+  line-height: var(--lh);
+  margin: 0;
+  color: var(--ink-soft);
+}
+.jp-h {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: var(--lh);
+  margin: 0;
+  color: var(--ink);
+}
+
+/* interactive hand-drawn checkboxes */
+.todo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: 1.45rem;
+  line-height: var(--lh);
+  cursor: pointer;
+  position: relative;
+}
+.todo input {
+  position: absolute;
+  opacity: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.todo .box {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px;
+  transform: translateY(0.15rem) rotate(-2deg);
+  display: inline-grid;
+  place-items: center;
+  transition: border-color 0.25s ease;
+}
+.todo .box svg { width: 130%; height: 130%; overflow: visible; }
+.todo .box path {
+  stroke: var(--red);
+  stroke-width: 2.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.35s ease 0.05s;
+}
+.todo input:checked ~ .box path { stroke-dashoffset: 0; }
+.todo input:focus-visible ~ .box {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.todo .txt {
+  color: var(--ink-soft);
+  text-decoration: line-through 0.09em transparent;
+  text-decoration-skip-ink: none;
+  transition: text-decoration-color 0.3s ease, color 0.3s ease;
+}
+.todo input:checked ~ .txt {
+  text-decoration-color: var(--red);
+  color: var(--ink-faint);
+}
+.todo:hover .box { border-color: var(--ink); }
+
+.jp-margin-note {
+  position: absolute;
+  left: -14px;
+  top: 38%;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--red);
+  letter-spacing: 0.02em;
+}
+.annot-page {
+  position: absolute;
+  right: -8px;
+  bottom: -54px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: rotate(-4deg);
+}
+.annot-page svg { width: 56px; height: 42px; transform: rotate(150deg); }
+
+@media (max-width: 920px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .annot-cta { display: none; }
+  .annot-page { right: 4px; bottom: -50px; }
+  .hero-page-wrap { margin-top: 0.6rem; }
+}
+
+/* ---------- tape marquee ---------- */
+.tape-marquee {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(-1.1deg) scale(1.03);
+  overflow: hidden;
+  padding: 0.72rem 0;
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 8px 24px -12px var(--shadow-ink);
+}
+.tape-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: tape-scroll 32s linear infinite;
+}
+.tape-track > span {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.45rem;
+  white-space: nowrap;
+  padding-right: 1rem;
+}
+.tape-track .star { color: var(--red); }
+@keyframes tape-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- torn paper dividers ---------- */
+.torn {
+  display: block;
+  background: var(--from);
+  line-height: 0;
+  position: relative;
+  z-index: 1;
+}
+.torn svg {
+  display: block;
+  width: 100%;
+  height: clamp(22px, 3vw, 38px);
+}
+.torn path { fill: var(--to); }
+
+/* ---------- features: scattered paper cards ---------- */
+.features { background: var(--kraft); padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 6.5rem); }
+.features-grid {
+  container-type: inline-size;
+  container-name: cards;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+}
+.paper-card {
+  position: relative;
+  background-color: var(--paper-bright);
+  background-image: var(--paper-tex);
+  background-blend-mode: multiply;
+  border-radius: 5px 9px 6px 10px / 9px 5px 10px 6px;
+  padding: 1.9rem 1.7rem 1.7rem;
+  box-shadow: 0 14px 30px -16px oklch(28% 0.03 75 / 0.4);
+  transform: rotate(var(--tilt));
+  transition: transform 0.55s var(--spring), --tilt 0.55s var(--spring), box-shadow 0.35s ease;
+}
+.paper-card:nth-child(odd) { --tilt: -1.5deg; }
+.paper-card:nth-child(even) { --tilt: 1.2deg; }
+.paper-card:nth-child(3n) { --tilt: -0.7deg; }
+.paper-card:hover {
+  --tilt: 0deg;
+  transform: rotate(var(--tilt)) translateY(-7px);
+  box-shadow: 0 26px 44px -18px oklch(28% 0.03 75 / 0.48);
+}
+.paper-card h3 { font-size: 1.32rem; margin: 0.9rem 0 0.45rem; }
+.paper-card p { margin: 0; color: var(--ink-soft); font-size: 0.99rem; }
+.card-doodle {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 38% 62% 55% 45% / 50% 40% 60% 50%;
+  background: color-mix(in srgb, var(--moss) 17%, var(--paper-bright));
+  font-size: 1.5rem;
+}
+.paper-card:nth-child(even) .card-doodle {
+  background: color-mix(in srgb, var(--red) 14%, var(--paper-bright));
+  border-radius: 55% 45% 40% 60% / 45% 55% 48% 52%;
+}
+.card-pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  border-radius: 50% 48% 52% 50%;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--red) 60%, white), var(--red) 58%, color-mix(in srgb, var(--red) 70%, black));
+  box-shadow: 0 3px 5px rgba(42, 37, 32, 0.3);
+}
+.paper-card:nth-child(even) .card-pin {
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--moss) 55%, white), var(--moss) 58%, color-mix(in srgb, var(--moss) 70%, black));
+}
+@container cards (max-width: 640px) {
+  .paper-card { --tilt: 0deg !important; }
+  .paper-card:hover { transform: translateY(-5px); }
+}
+
+/* ---------- showcase: a real page ---------- */
+.showcase { background: var(--paper); padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(5rem, 9vw, 7.5rem); }
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.showcase-copy { position: sticky; top: 110px; }
+.showcase-copy ul { list-style: none; margin: 1.4rem 0 2rem; padding: 0; }
+.showcase-copy li {
+  padding-left: 2rem;
+  position: relative;
+  margin-bottom: 0.85rem;
+  color: var(--ink-soft);
+}
+.showcase-copy li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: -0.35rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--moss);
+}
+.big-page {
+  --lh: 2.3rem;
+  position: relative;
+  background-color: var(--paper-bright);
+  background-image:
+    linear-gradient(to right, transparent 0 60px, rgba(204, 89, 89, 0.42) 60px 62px, transparent 62px),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule-line) calc(var(--lh) - 1px) var(--lh)),
+    var(--paper-tex);
+  background-blend-mode: normal, normal, multiply;
+  border-radius: 5px 8px 6px 9px;
+  box-shadow: 0 30px 60px -24px oklch(28% 0.03 75 / 0.45);
+  padding: calc(var(--lh) * 1.5) clamp(22px, 4vw, 44px) calc(var(--lh) * 1.4) clamp(74px, 8vw, 86px);
+  transform: rotate(-1.2deg);
+  font-family: var(--font-hand);
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.55rem);
+  font-weight: 500;
+  line-height: var(--lh);
+  color: var(--ink-soft);
+}
+.big-page p { margin: 0 0 var(--lh); text-wrap: pretty; }
+.big-page .entry-date {
+  font-weight: 700;
+  font-size: 1.15em;
+  color: var(--ink);
+  margin-bottom: 0;
+}
+.strike {
+  text-decoration: line-through 0.1em var(--red);
+  text-decoration-skip-ink: none;
+  color: var(--ink-faint);
+}
+.hl {
+  background: linear-gradient(104deg, transparent 1.5%, color-mix(in srgb, var(--moss) 34%, transparent) 6% 94%, transparent 98%);
+  padding: 0 0.2em;
+  border-radius: 3px;
+}
+.red-note { color: var(--red); font-weight: 700; }
+.big-page-margin {
+  position: absolute;
+  left: 10px;
+  top: 30%;
+  width: 44px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--red);
+  text-align: center;
+}
+.photo {
+  float: right;
+  width: clamp(120px, 32%, 190px);
+  margin: 0.3rem 0 0.8rem 1.1rem;
+  background: var(--paper-bright);
+  padding: 8px 8px 30px;
+  box-shadow: 0 10px 22px -10px var(--shadow-ink);
+  transform: rotate(3deg);
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+.photo .img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 88%, rgba(122, 132, 80, 0.85), transparent 70%),
+    radial-gradient(circle 13% at 72% 30%, #F5E9D0 0 42%, transparent 60%),
+    linear-gradient(to bottom, #D9B98F, #CC8B6B 55%, #8F7B57 78%, #5C5A3E);
+  margin-bottom: 7px;
+}
+.stain {
+  position: absolute;
+  right: 8%;
+  bottom: 5%;
+  width: 110px;
+  height: 102px;
+  border-radius: 52% 48% 50% 50% / 50% 52% 48% 50%;
+  border: 11px solid rgba(140, 100, 56, 0.13);
+  box-shadow: inset 0 0 0 2px rgba(140, 100, 56, 0.07);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+.page-tabs {
+  position: absolute;
+  right: -12px;
+  top: 64px;
+  display: grid;
+  gap: 14px;
+}
+.page-tabs span {
+  width: 14px;
+  height: 44px;
+  border-radius: 0 5px 6px 0;
+  box-shadow: 2px 2px 4px rgba(42, 37, 32, 0.18);
+}
+.page-tabs span:nth-child(1) { background: var(--moss); }
+.page-tabs span:nth-child(2) { background: var(--red); height: 36px; }
+.page-tabs span:nth-child(3) { background: var(--kraft); height: 40px; }
+
+@media (max-width: 920px) {
+  .showcase-grid { grid-template-columns: 1fr; }
+  .showcase-copy { position: static; }
+  .big-page { transform: rotate(-0.6deg); }
+}
+
+/* ---------- voices: index cards + stats ---------- */
+.voices { background: var(--moss-wash); padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 6rem); }
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: clamp(1.4rem, 3vw, 2.2rem);
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+.index-card {
+  background-color: var(--paper-bright);
+  background-image:
+    linear-gradient(to bottom, transparent 0 46px, rgba(204, 89, 89, 0.5) 46px 48px, transparent 48px),
+    repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule-line) 27px 28px),
+    var(--paper-tex);
+  background-blend-mode: normal, normal, multiply;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: 0 16px 32px -16px oklch(28% 0.03 75 / 0.42);
+  padding: 58px 1.6rem 1.5rem;
+  transform: rotate(var(--tilt));
+  transition: transform 0.55s var(--spring), --tilt 0.55s var(--spring), box-shadow 0.35s ease;
+}
+.index-card:nth-child(1) { --tilt: -1.6deg; }
+.index-card:nth-child(2) { --tilt: 1.1deg; }
+.index-card:nth-child(3) { --tilt: -0.8deg; }
+.index-card:hover {
+  --tilt: 0deg;
+  transform: rotate(var(--tilt)) translateY(-6px);
+  box-shadow: 0 26px 44px -18px oklch(28% 0.03 75 / 0.5);
+}
+.index-card blockquote {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.index-card figcaption {
+  margin-top: 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.index-card figcaption span { display: block; font-weight: 400; color: var(--ink-faint); font-size: 0.85rem; }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1.6rem 2rem;
+  text-align: center;
+}
+.stat b {
+  display: block;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--moss);
+}
+.stat:nth-child(even) span { color: var(--red); }
+.stat u {
+  text-decoration: none;
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  border: 2.5px solid color-mix(in srgb, var(--red) 60%, transparent);
+  border-radius: 46% 54% 50% 50% / 60% 52% 48% 40%;
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- pricing: paper tickets ---------- */
+.pricing { background: var(--paper); padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4.5rem, 8vw, 7rem); }
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.4rem);
+  align-items: stretch;
+}
+.tickets:has(.ticket:hover) .ticket:not(:hover) {
+  opacity: 0.68;
+  transform: rotate(var(--tilt)) scale(0.985);
+}
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--paper-bright);
+  background-image: var(--paper-tex);
+  background-blend-mode: multiply;
+  border: 2px solid color-mix(in srgb, var(--ink) 72%, transparent);
+  border-radius: 10px 13px 11px 14px / 13px 10px 14px 11px;
+  padding: 1.6rem 1.6rem 1.5rem;
+  box-shadow: 4px 6px 0 var(--shadow-ink);
+  transform: rotate(var(--tilt));
+  transition: transform 0.55s var(--spring), --tilt 0.55s var(--spring),
+    box-shadow 0.35s ease, opacity 0.35s ease;
+}
+.ticket:nth-child(1) { --tilt: -1.4deg; }
+.ticket:nth-child(2) { --tilt: 0.6deg; }
+.ticket:nth-child(3) { --tilt: 1.4deg; }
+.ticket:hover {
+  --tilt: 0deg;
+  transform: rotate(var(--tilt)) translateY(-8px);
+  box-shadow: 6px 11px 0 var(--shadow-ink);
+}
+.ticket-head {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ticket h3 { font-size: 1.55rem; margin: 0 0 0.15rem; }
+.ticket .tag {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--moss);
+  margin: 0 0 1rem;
+}
+.ticket ul { list-style: none; margin: 0; padding: 0; }
+.ticket li {
+  padding: 0.34rem 0 0.34rem 1.9rem;
+  position: relative;
+  font-size: 0.97rem;
+  color: var(--ink-soft);
+}
+.ticket li::before {
+  content: "✓";
+  position: absolute;
+  left: 0.2rem;
+  top: -0.05rem;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--red);
+}
+.rip {
+  margin: auto -1.6rem 1.2rem;
+  padding-top: 1.4rem;
+  position: relative;
+  border-bottom: 2.5px dashed color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.rip::before, .rip::after {
+  content: "";
+  position: absolute;
+  bottom: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.rip::before { left: -12px; border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg); }
+.rip::after { right: -12px; border-right-color: transparent; border-top-color: transparent; transform: rotate(45deg); }
+.ticket-stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.price { line-height: 1.1; }
+.price b { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+.price span { display: block; font-size: 0.82rem; color: var(--ink-faint); }
+.stamp {
+  position: absolute;
+  top: 14px;
+  right: -14px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 3px solid var(--red);
+  border-radius: 6px 9px 7px 10px;
+  padding: 5px 12px;
+  transform: rotate(7deg);
+  opacity: 0.88;
+  background: color-mix(in srgb, var(--paper-bright) 80%, transparent);
+  mix-blend-mode: multiply;
+}
+.pricing-note {
+  text-align: center;
+  margin-top: 2.6rem;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.45rem;
+  color: var(--moss);
+  transform: rotate(-1deg);
+}
+
+/* ---------- final CTA: the desk at night ---------- */
+.cta {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(4rem, 8vw, 6.5rem) 0 clamp(4.5rem, 9vw, 7rem);
+}
+.cta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.cta h2 { font-size: clamp(2rem, 1.3rem + 3vw, 3.3rem); color: var(--paper); }
+.cta .section-head p { color: color-mix(in srgb, var(--paper) 76%, var(--ink)); }
+.cta .eyebrow { color: color-mix(in srgb, var(--moss) 60%, var(--paper)); }
+.cta-note-card {
+  background-color: var(--paper-bright);
+  background-image: var(--paper-tex);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  border-radius: 6px 10px 7px 11px;
+  box-shadow: 0 26px 50px -18px rgba(0, 0, 0, 0.55);
+  padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  transform: rotate(1.4deg);
+  position: relative;
+}
+.cta-note-card .tape-tl { left: 20px; }
+.cta-note-card h3 { font-size: 1.4rem; margin: 0 0 0.4rem; }
+.form-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 1.1rem 0 0.5rem;
+  color: var(--ink-soft);
+}
+.field { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+.field input {
+  flex: 1 1 200px;
+  font: inherit;
+  font-size: 1rem;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 12px 15px 13px 16px / 15px 12px 16px 13px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  min-width: 0;
+}
+.field input::placeholder { color: var(--ink-faint); }
+.field input:focus { outline: none; }
+.field:has(input:focus) input {
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent);
+}
+.field input.err { border-color: var(--red); }
+.form-hint { font-size: 0.86rem; color: var(--ink-faint); margin: 0.8rem 0 0; }
+.note-toast {
+  display: none;
+  margin: 1rem 0 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.45rem;
+  color: var(--moss);
+  transform: rotate(-1deg);
+  opacity: 1;
+  transition: opacity 0.6s ease, transform 0.6s var(--spring);
+}
+.note-toast.show { display: block; }
+@starting-style {
+  .note-toast.show {
+    opacity: 0;
+    transform: rotate(-3deg) translateY(10px);
+  }
+}
+@media (max-width: 880px) {
+  .cta-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- footer ---------- */
+.site-foot {
+  background: var(--kraft);
+  padding: clamp(3rem, 6vw, 4.5rem) 0 5.5rem;
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(130px, 1fr));
+  gap: 2rem 2.5rem;
+  margin-bottom: 2.8rem;
+}
+.foot-brand p { color: var(--ink-soft); font-size: 0.95rem; max-width: 26rem; margin: 0.7rem 0 0; }
+.site-foot h4 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.9rem;
+}
+.site-foot ul { list-style: none; margin: 0; padding: 0; }
+.site-foot li { margin-bottom: 0.55rem; }
+.site-foot a {
+  text-decoration: none;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 6' preserveAspectRatio='none'%3E%3Cpath d='M2 4 Q 7 1 13 3.5 T 24 3 T 34 3.5 T 42 3' fill='none' stroke='%237A8450' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left bottom / 0% 6px;
+  padding-bottom: 4px;
+  transition: background-size 0.3s ease, color 0.25s ease;
+}
+.site-foot a:hover { background-size: 100% 6px; color: var(--ink); }
+.foot-bottom {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  padding-top: 1.6rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+}
+.foot-sign {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--moss);
+  transform: rotate(-1.4deg);
+}
+@media (max-width: 820px) {
+  .foot-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+}
+@media (max-width: 480px) {
+  .foot-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- reveals ---------- */
+/* Visible by default. JS adds html.io for IntersectionObserver fallback;
+   native scroll-driven animation used where supported. */
+html.io .reveal {
+  opacity: 0;
+  transform: translateY(26px) rotate(var(--tilt, 0deg));
+  transition: opacity 0.75s ease, transform 0.75s var(--spring);
+}
+html.io .reveal.in {
+  opacity: 1;
+  transform: translateY(0) rotate(var(--tilt, 0deg));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.io) .reveal {
+      animation: sd-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+@keyframes sd-rise {
+  from {
+    opacity: 0.15;
+    transform: translateY(34px) rotate(var(--tilt, 0deg));
+  }
+}
+
+/* ---------- entrance + ambient animation ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .squiggle svg path { animation: draw-line 0.9s ease 0.45s both; }
+  .blob { animation: blob-morph 16s ease-in-out infinite; }
+  .blob-red { animation-duration: 21s; animation-delay: -7s; }
+}
+@keyframes draw-line { from { stroke-dashoffset: 150; } }
+@keyframes blob-morph {
+  0%, 100% { border-radius: 38% 62% 55% 45% / 50% 40% 60% 50%; }
+  50% { border-radius: 55% 45% 40% 60% / 45% 55% 48% 52%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .tape-track { animation: none !important; transform: none !important; }
+  .squiggle svg path { stroke-dashoffset: 0 !important; }
+}
+
+@media (max-width: 420px) {
+  .journal-page { padding-left: 58px; }
+  .jp-margin-note { display: none; }
+  .stamp { right: 8px; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head" id="top">
+  <nav class="site-nav wrap" aria-label="Primary">
+    <a class="brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+        <path d="M4 21 C2 12, 8 4, 14 4 C20 4, 23 9, 21 13 C19 17, 12 18, 10 14 C8 10, 13 7, 16 9"
+              fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      Marginalia
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#journal">The journal</a></li>
+      <li><a href="#voices">Voices</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <a class="btn btn-ink btn-sm nav-cta" href="#start">Start writing</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">a journaling app, est. on a rainy Tuesday</p>
+        <h1 id="hero-title">Your thoughts deserve
+          <span class="squiggle">better
+            <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M2 8 Q 16 2 30 7 T 58 7 T 86 6 T 118 7" pathLength="150"
+                    fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          than a notes app.</h1>
+        <p class="lede">Marginalia is a quiet place to write — daily prompts written by humans,
+          mood marks in the margins, and not a single feed, like, or follower.
+          Your thoughts, in your handwriting-adjacent.</p>
+        <div class="hero-cta">
+          <a class="btn btn-red" href="#start">Start your first page</a>
+          <a class="btn" href="#journal">Peek at a real page</a>
+          <span class="annot annot-cta" aria-hidden="true">
+            <svg viewBox="0 0 100 60" aria-hidden="true" focusable="false">
+              <path d="M6 8 C 28 38, 56 48, 86 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path d="M86 36 l-12 -2 M86 36 l-4 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span>free for 30 days —<br>no account, even!</span>
+          </span>
+        </div>
+        <p class="hero-note">No card. No feed. Just a blank page that's glad you came.</p>
+      </div>
+
+      <div class="hero-page-wrap reveal">
+        <div class="journal-page">
+          <span class="tape tape-tl" aria-hidden="true"></span>
+          <span class="tape tape-tr" aria-hidden="true"></span>
+          <span class="jp-margin-note" aria-hidden="true">remember this feeling</span>
+          <p class="jp-date">Tuesday, June 9 — rain again</p>
+          <p class="jp-line">slow morning. the good kind.</p>
+          <p class="jp-h">three good things:</p>
+          <label class="todo">
+            <input type="checkbox" checked>
+            <span class="box" aria-hidden="true">
+              <svg viewBox="0 0 14 12" aria-hidden="true" focusable="false"><path d="M2 6 L6 10 L13 1.5" pathLength="20"/></svg>
+            </span>
+            <span class="txt">the coffee was actually perfect</span>
+          </label>
+          <label class="todo">
+            <input type="checkbox" checked>
+            <span class="box" aria-hidden="true">
+              <svg viewBox="0 0 14 12" aria-hidden="true" focusable="false"><path d="M2 6 L6 10 L13 1.5" pathLength="20"/></svg>
+            </span>
+            <span class="txt">finished chapter four. finally.</span>
+          </label>
+          <label class="todo">
+            <input type="checkbox">
+            <span class="box" aria-hidden="true">
+              <svg viewBox="0 0 14 12" aria-hidden="true" focusable="false"><path d="M2 6 L6 10 L13 1.5" pathLength="20"/></svg>
+            </span>
+            <span class="txt">call mom (tomorrow. promise.)</span>
+          </label>
+          <p class="jp-line">mood: ☁️ → ☀️ by noon, somehow</p>
+        </div>
+        <span class="annot annot-page" aria-hidden="true">
+          <span>tap the boxes —<br>they really tick!</span>
+          <svg viewBox="0 0 100 60" aria-hidden="true" focusable="false">
+            <path d="M6 8 C 28 38, 56 48, 86 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M86 36 l-12 -2 M86 36 l-4 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+    <div class="blob blob-moss" aria-hidden="true"></div>
+    <div class="blob blob-red" aria-hidden="true"></div>
+  </section>
+
+  <!-- ================= TAPE MARQUEE ================= -->
+  <div class="tape-marquee" aria-hidden="true">
+    <div class="tape-track">
+      <span>morning pages <i class="star">✶</i> gratitude lists <i class="star">✶</i> field notes <i class="star">✶</i> dream logs <i class="star">✶</i> reading notes <i class="star">✶</i> tiny wins <i class="star">✶</i> long walks <i class="star">✶</i> honest sentences <i class="star">✶</i> letters never sent <i class="star">✶</i> </span>
+      <span>morning pages <i class="star">✶</i> gratitude lists <i class="star">✶</i> field notes <i class="star">✶</i> dream logs <i class="star">✶</i> reading notes <i class="star">✶</i> tiny wins <i class="star">✶</i> long walks <i class="star">✶</i> honest sentences <i class="star">✶</i> letters never sent <i class="star">✶</i> </span>
+    </div>
+  </div>
+
+  <div class="torn" style="--from: var(--paper); --to: var(--kraft);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">scattered across the desk</p>
+        <h2 id="features-title">Everything a notebook does, plus the things it can't.</h2>
+        <p>We kept the parts of paper that matter — the slowness, the privacy, the pleasant mess —
+           and quietly fixed the rest.</p>
+      </header>
+      <div class="features-grid">
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">✏️</div>
+          <h3>Prompts that don't pry</h3>
+          <p>One gentle question each morning, written by our small editorial team — never generated,
+             never cheesy. Skip it and the page won't sulk.</p>
+        </article>
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">🎨</div>
+          <h3>Mood in the margins</h3>
+          <p>Drag a little color into the edge of any entry. Months later, your year reads like a
+             weather map of how it actually felt.</p>
+        </article>
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">🔍</div>
+          <h3>Ink that remembers</h3>
+          <p>Every page is searchable in milliseconds. Find the night you decided to quit, the recipe
+             you scribbled, the name of that bookshop in Lisbon.</p>
+        </article>
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">🗝️</div>
+          <h3>Offline-first, like paper</h3>
+          <p>Entries live encrypted on your device and sync only when you say so. No servers reading
+             your diary. We mean it — there's a plain-English privacy letter.</p>
+        </article>
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">🌱</div>
+          <h3>Streaks without shame</h3>
+          <p>Miss a week? The app says "welcome back" and nothing else. No guilt-trip
+             notifications, no broken-chain graphics, no sad mascot.</p>
+        </article>
+        <article class="paper-card reveal">
+          <span class="card-pin" aria-hidden="true"></span>
+          <div class="card-doodle" aria-hidden="true">📚</div>
+          <h3>Print your year</h3>
+          <p>Every December, export a typeset, bind-ready book of everything you wrote — margins,
+             moods, doodles and all. Shelf-worthy by design.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="torn" style="--from: var(--kraft); --to: var(--paper);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+  <!-- ================= SHOWCASE ================= -->
+  <section class="showcase" id="journal" aria-labelledby="journal-title">
+    <div class="wrap showcase-grid">
+      <div class="showcase-copy reveal">
+        <p class="eyebrow">go on, read it. we wrote it for you.</p>
+        <h2 id="journal-title">A page from a real journal.</h2>
+        <p>Okay — it's ours. But this is exactly what writing in Marginalia feels like:
+           ruled lines that breathe, a red margin for second thoughts, and room to
+           tape in the day's evidence.</p>
+        <ul>
+          <li>Cross things out — the crossed-out word stays. First drafts are part of the record.</li>
+          <li>Highlight a sentence to send it to your <strong>Commonplace book</strong>, a private feed of one.</li>
+          <li>Attach photos that develop like prints: a little warm, a little imperfect.</li>
+          <li>Coffee stains not included. Bring your own.</li>
+        </ul>
+        <a class="btn btn-ink" href="#start">Write yours tonight</a>
+      </div>
+      <div class="reveal">
+        <div class="big-page">
+          <span class="tape tape-tl" aria-hidden="true"></span>
+          <span class="big-page-margin" aria-hidden="true">bring peaches Thursday!</span>
+          <div class="page-tabs" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="entry-date">Sunday, June 7 · 11:42 pm</p>
+          <p>couldn't sleep, so — pages.</p>
+          <span class="photo" aria-hidden="true"><span class="img"></span>the curb in question</span>
+          <p>The market was loud and gold-lit and R. bought too many peaches again.
+             We ate two on the curb like it was an emergency. Juice everywhere.
+             Worth it.</p>
+          <p>Today's prompt asked: <em>"what did you almost say today?"</em> …I almost
+             told her the new job <span class="strike">terrifies</span> scares me.
+             Wrote it here instead. That's closer than I got yesterday.</p>
+          <p><span class="hl">note to self: scared is not the same as wrong.</span></p>
+          <p class="red-note">^ circling back to this one in a month</p>
+          <p>watered the basil ✓ &nbsp; answered Dad's letter — tomorrow, with the good pen.</p>
+          <span class="stain" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="torn" style="--from: var(--paper); --to: var(--moss-wash);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+  <!-- ================= VOICES + STATS ================= -->
+  <section class="voices" id="voices" aria-labelledby="voices-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">found in other people's margins</p>
+        <h2 id="voices-title">People keep writing to tell us they keep writing.</h2>
+        <p>Index cards from the mailbag — reprinted with permission, smudges preserved.</p>
+      </header>
+      <div class="quote-grid">
+        <figure class="index-card reveal">
+          <blockquote>"I've bought eleven beautiful notebooks and abandoned all of them by page nine.
+            Marginalia is the first one that stuck — 212 days and counting."</blockquote>
+          <figcaption>June Akiyama <span>letterpress printer, Portland</span></figcaption>
+        </figure>
+        <figure class="index-card reveal">
+          <blockquote>"It feels less like an app and more like a desk drawer. I didn't know software
+            could be cozy. I write on night shifts now, between rounds."</blockquote>
+          <figcaption>Tomás Reyes <span>ICU nurse, Tucson</span></figcaption>
+        </figure>
+        <figure class="index-card reveal">
+          <blockquote>"The prompts are weirdly good. 'What did you almost say today?' absolutely
+            wrecked me, and then it fixed a friendship. Five stars, one tear."</blockquote>
+          <figcaption>Priya Krishnan <span>PhD candidate, Edinburgh</span></figcaption>
+        </figure>
+      </div>
+      <div class="stats-row reveal">
+        <div class="stat">
+          <b><span data-count="28412">28,412</span></b>
+          <span>journalers writing weekly</span>
+        </div>
+        <div class="stat">
+          <b><span data-count="1946212">1,946,212</span></b>
+          <span>pages filled so far</span>
+        </div>
+        <div class="stat">
+          <b><u><span data-count="94">94</span>%</u></b>
+          <span>still writing after 6 months</span>
+        </div>
+        <div class="stat">
+          <b><span data-count="0">0</span></b>
+          <span>ads, feeds, or likes. ever.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="torn" style="--from: var(--moss-wash); --to: var(--paper);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+  <!-- ================= PRICING ================= -->
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">torn neatly, mostly</p>
+        <h2 id="pricing-title">Pick a ticket. Keep the stub.</h2>
+        <p>Plain prices, no asterisks. Every plan starts with 30 free days, no card —
+           and your words are always yours to export, on any plan, forever.</p>
+      </header>
+      <div class="tickets">
+        <article class="ticket reveal">
+          <p class="ticket-head"><span>Marginalia</span><span>№ 001</span></p>
+          <h3>Pocket</h3>
+          <p class="tag">for the curious</p>
+          <ul>
+            <li>One journal, infinite pages</li>
+            <li>The daily prompt</li>
+            <li>Mood margins, 30-day view</li>
+            <li>On-device encryption</li>
+            <li>Export everything, anytime</li>
+          </ul>
+          <div class="rip" aria-hidden="true"></div>
+          <div class="ticket-stub">
+            <p class="price"><b>$0</b><span>forever, sincerely</span></p>
+            <a class="btn btn-sm" href="#start">Take this one</a>
+          </div>
+        </article>
+        <article class="ticket reveal">
+          <span class="stamp" aria-hidden="true">most loved</span>
+          <p class="ticket-head"><span>Marginalia</span><span>№ 002</span></p>
+          <h3>Notebook</h3>
+          <p class="tag">for the committed</p>
+          <ul>
+            <li>Unlimited journals &amp; notebooks</li>
+            <li>Ink that remembers — full search</li>
+            <li>Mood margins, full-year map</li>
+            <li>Commonplace book of highlights</li>
+            <li>Print-your-year December export</li>
+          </ul>
+          <div class="rip" aria-hidden="true"></div>
+          <div class="ticket-stub">
+            <p class="price"><b>$6</b><span>per month, billed monthly</span></p>
+            <a class="btn btn-red btn-sm" href="#start">Take this one</a>
+          </div>
+        </article>
+        <article class="ticket reveal">
+          <p class="ticket-head"><span>Marginalia</span><span>№ 003</span></p>
+          <h3>Archive</h3>
+          <p class="tag">for the long haul</p>
+          <ul>
+            <li>Everything in Notebook</li>
+            <li>Shared journals for two</li>
+            <li>Ink Vault — versioned backups</li>
+            <li>Letters to your future self</li>
+            <li>Two months on us</li>
+          </ul>
+          <div class="rip" aria-hidden="true"></div>
+          <div class="ticket-stub">
+            <p class="price"><b>$60</b><span>per year, one quiet invoice</span></p>
+            <a class="btn btn-sm" href="#start">Take this one</a>
+          </div>
+        </article>
+      </div>
+      <p class="pricing-note" aria-hidden="false">students &amp; teachers write for half price — just ask.</p>
+    </div>
+  </section>
+
+  <div class="torn" style="--from: var(--paper); --to: var(--ink);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section class="cta" id="start" aria-labelledby="cta-title">
+    <div class="wrap cta-grid">
+      <header class="section-head reveal" style="margin-bottom: 0;">
+        <p class="eyebrow">the desk lamp is already on</p>
+        <h2 id="cta-title">Start tonight's entry.</h2>
+        <p>It takes about four minutes. The prompt is waiting, the page is blank in the
+           friendly way, and nobody — truly nobody — is watching.</p>
+      </header>
+      <div class="cta-note-card reveal">
+        <span class="tape tape-tl" aria-hidden="true"></span>
+        <h3>Save yourself a page</h3>
+        <p style="margin: 0; color: var(--ink-soft); font-size: 0.97rem;">
+          We'll send one welcome email with your first prompt. Then we leave you
+          alone with your thoughts — that's the whole product.</p>
+        <form id="signup-form" novalidate>
+          <label class="form-label" for="email">Where should the first prompt go?</label>
+          <div class="field">
+            <input type="email" id="email" name="email" placeholder="you@somewhere.quiet"
+                   autocomplete="email" required>
+            <button type="submit" class="btn btn-red">Save me a page</button>
+          </div>
+          <p class="form-hint">One email. No newsletter ambush. Unsubscribe is one click and zero guilt.</p>
+          <p class="note-toast" id="signup-toast" role="status">done! check your inbox — your first page is waiting ✎</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="torn" style="--from: var(--ink); --to: var(--kraft);" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 L0 17 L42 22 L74 9 L118 19 L153 11 L198 23 L236 10 L281 18 L317 7 L362 20 L399 12 L444 24 L481 9 L526 18 L562 11 L607 23 L645 13 L690 20 L727 8 L772 21 L808 12 L853 19 L891 8 L936 22 L972 13 L1017 21 L1054 9 L1099 18 L1136 11 L1181 23 L1218 10 L1263 19 L1299 12 L1344 22 L1381 10 L1414 17 L1440 13 L1440 40 Z"/>
+    </svg>
+  </div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" focusable="false">
+            <path d="M4 21 C2 12, 8 4, 14 4 C20 4, 23 9, 21 13 C19 17, 12 18, 10 14 C8 10, 13 7, 16 9"
+                  fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          Marginalia
+        </a>
+        <p>A quiet journaling app for people who think in margins. Offline-first,
+           encrypted, and allergic to feeds. Your thoughts, in your handwriting-adjacent.</p>
+      </div>
+      <nav aria-label="Product">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#journal">A real page</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#start">Start writing</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#voices">Letters from readers</a></li>
+          <li><a href="#top">Field notes (blog)</a></li>
+          <li><a href="#top">The privacy letter</a></li>
+          <li><a href="#top">Press kit</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Paper goods">
+        <h4>Paper goods</h4>
+        <ul>
+          <li><a href="#pricing">Print your year</a></li>
+          <li><a href="#top">Pocket notebooks</a></li>
+          <li><a href="#top">The good pen</a></li>
+          <li><a href="#top">Gift a ticket</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Marginalia Paper Co. — all margins reserved.</span>
+      <span class="foot-sign">made slowly, in a sunny room ✎</span>
+    </div>
+  </div>
+</footer>
+
+<div class="grain" aria-hidden="true"></div>
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  root.classList.add('js');
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) { /* matchMedia unavailable — assume motion ok */ }
+
+  /* ---------- sticky header shadow ---------- */
+  var head = doc.querySelector('.site-head');
+  if (head) {
+    var onScroll = function () {
+      head.classList.toggle('scrolled', window.scrollY > 12);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- scroll reveals (IO fallback) ----------
+     Native scroll-driven animations handle this where supported;
+     otherwise IntersectionObserver. Content is visible without JS. */
+  var nativeTimeline = false;
+  try {
+    nativeTimeline = typeof CSS !== 'undefined' && CSS.supports &&
+      CSS.supports('animation-timeline: view()');
+  } catch (e) { /* CSS.supports unavailable */ }
+
+  if (!nativeTimeline && !reduceMotion && 'IntersectionObserver' in window) {
+    var targets = doc.querySelectorAll('.reveal');
+    if (targets.length) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        root.classList.add('io');
+        targets.forEach(function (el) { io.observe(el); });
+        /* safety net: never leave content hidden */
+        setTimeout(function () {
+          targets.forEach(function (el) { el.classList.add('in'); });
+        }, 4000);
+      } catch (e) {
+        root.classList.remove('io');
+      }
+    }
+  }
+
+  /* ---------- stat counters ---------- */
+  var counters = doc.querySelectorAll('[data-count]');
+  if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var animateCount = function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      if (isNaN(target)) { return; }
+      var start = null;
+      var dur = 1300;
+      var step = function (ts) {
+        if (start === null) { start = ts; }
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var val = Math.round(target * eased);
+        el.textContent = val.toLocaleString('en-US');
+        if (p < 1) { window.requestAnimationFrame(step); }
+      };
+      window.requestAnimationFrame(step);
+    };
+    try {
+      var statIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateCount(entry.target);
+            statIO.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.6 });
+      counters.forEach(function (el) { statIO.observe(el); });
+    } catch (e) { /* numbers already rendered in markup */ }
+  }
+
+  /* ---------- signup form: never actually submits ---------- */
+  var form = doc.getElementById('signup-form');
+  if (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      var toast = doc.getElementById('signup-toast');
+      if (!input) { return; }
+      var ok = input.value.length > 3 && input.value.indexOf('@') > 0;
+      if (!ok) {
+        input.classList.add('err');
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      input.classList.remove('err');
+      input.removeAttribute('aria-invalid');
+      if (toast) { toast.classList.add('show'); }
+      input.value = '';
+    });
+    var emailInput = form.querySelector('input[type="email"]');
+    if (emailInput) {
+      emailInput.addEventListener('input', function () {
+        emailInput.classList.remove('err');
+        emailInput.removeAttribute('aria-invalid');
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>

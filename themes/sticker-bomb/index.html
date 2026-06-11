@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFDF5">
+<meta name="description" content="Scrapyard — the internet's flea market. Weird stuff by weird people. Hand-bent, hand-poured, badly-behaved objects from 48,000 makers.">
+<title>Scrapyard — Weird Stuff by Weird People</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SCRAPYARD — sticker-bomb scrapbook maximalism
+   ============================================================ */
+@property --wig {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --cream:  #FFFDF5;
+  --pink:   #FF4D6D;
+  --yellow: #FFD60A;
+  --mint:   #06D6A0;
+  --lagoon: #118AB2;
+  --ink:    #1F1233;
+  --paper-pink: #FFE9EF;
+
+  /* static fallbacks, upgraded below when color-mix exists */
+  --pink-deep:   #D9304F;
+  --mint-deep:   #04A87D;
+  --lagoon-deep: #0D6E90;
+  --yellow-soft: #FFF3BF;
+  --grape:       #7B2CBF;
+
+  --shadow-hard: rgba(31, 18, 51, .25);
+  --font-display: "Archivo Black", "Arial Black", Impact, "Franklin Gothic Bold", sans-serif;
+  --font-body: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* jagged torn-paper edge, reused everywhere */
+  --tear: polygon(0 65%, 2% 22%, 5% 58%, 8% 12%, 11% 49%, 14% 80%, 17% 28%, 20% 62%, 24% 8%, 27% 50%, 30% 75%, 33% 30%, 36% 60%, 40% 14%, 43% 55%, 46% 82%, 50% 24%, 53% 58%, 56% 6%, 60% 44%, 63% 76%, 66% 22%, 70% 58%, 73% 10%, 76% 48%, 80% 78%, 83% 26%, 86% 60%, 90% 12%, 93% 50%, 96% 74%, 100% 30%, 100% 100%, 0 100%);
+  /* torn ends of washi tape */
+  --tape-rip: polygon(2% 0, 98% 3%, 100% 14%, 97% 30%, 100% 46%, 97% 62%, 100% 80%, 98% 100%, 3% 97%, 0 82%, 3% 64%, 0 48%, 2% 32%, 0 14%);
+}
+
+@supports (color: color-mix(in oklab, red 50%, blue)) {
+  :root {
+    --pink-deep:   color-mix(in oklab, var(--pink) 80%, black);
+    --mint-deep:   color-mix(in oklab, var(--mint) 76%, black);
+    --lagoon-deep: color-mix(in oklab, var(--lagoon) 82%, black);
+    --yellow-soft: color-mix(in oklab, var(--yellow) 26%, white);
+  }
+}
+@supports (color: oklch(60% 0.2 300)) {
+  :root { --grape: oklch(48% 0.21 305); }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 18.9%, 1.077 21.4%, 1.105 24.5%, 1.103 27.8%, 1.018 36.4%, 0.996 41.2%, 0.989 48.2%, 1.001 77.2%, 1);
+  }
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--cream);
+  background-image: radial-gradient(rgba(31, 18, 51, .07) 1.4px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 0 0 .5em;
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+p { margin: 0 0 1em; text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--lagoon-deep); }
+:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+::selection { background: var(--yellow); color: var(--ink); }
+
+.wrap {
+  width: min(1180px, calc(100% - clamp(32px, 6vw, 80px)));
+  margin-inline: auto;
+}
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  top: 10px; left: 10px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  translate: 0 -300%;
+}
+.skip-link:focus { translate: 0 0; }
+
+/* ---------- sticker primitives ---------- */
+.chip {
+  display: inline-block;
+  font-family: var(--font-display);
+  line-height: 1;
+  padding: .14em .3em .18em;
+  border-radius: .2em;
+  border: 5px solid #fff;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(3px 5px 0 var(--shadow-hard));
+}
+.chip--yellow { background: var(--yellow); color: var(--ink); }
+.chip--pink   { background: var(--pink);   color: var(--ink); }
+.chip--mint   { background: var(--mint);   color: var(--ink); }
+.chip--lagoon { background: var(--lagoon); color: #fff; }
+.chip--ink    { background: var(--ink);    color: var(--cream); }
+
+.kicker {
+  display: inline-block;
+  font: 800 .76rem/1 var(--font-body);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--cream);
+  border: 4px solid #fff;
+  border-radius: 999px;
+  padding: .55em 1.1em .6em;
+  rotate: var(--r, -1.5deg);
+  filter: drop-shadow(2px 4px 0 var(--shadow-hard));
+}
+
+.btn {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--ink);
+  background: var(--pink);
+  border: 5px solid #fff;
+  border-radius: 14px;
+  padding: .8em 1.3em .85em;
+  text-decoration: none;
+  cursor: pointer;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(0 6px 0 var(--shadow-hard));
+  transition: translate .25s var(--ease-spring), rotate .25s var(--ease-spring), filter .25s ease, background-color .2s ease;
+}
+.btn:hover { translate: 0 -4px; rotate: calc(var(--r, 0deg) - 1.5deg); filter: drop-shadow(0 10px 0 var(--shadow-hard)); }
+.btn:active { translate: 0 3px; filter: drop-shadow(0 1px 0 var(--shadow-hard)); }
+.btn--ghost { background: #fff; border-color: var(--ink); }
+.btn--mint  { background: var(--mint); }
+.btn--yellow{ background: var(--yellow); }
+.btn--small { font-size: .82rem; padding: .65em 1em .7em; border-width: 4px; border-radius: 11px; }
+
+/* washi tape */
+.tape {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: var(--tr, -4deg);
+  width: 118px;
+  height: 30px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(55deg, rgba(255, 255, 255, .22) 0 7px, transparent 7px 14px),
+    linear-gradient(var(--tape-c, rgba(255, 214, 10, .78)), var(--tape-c, rgba(255, 214, 10, .78)));
+  clip-path: var(--tape-rip);
+  box-shadow: 0 1px 3px rgba(31, 18, 51, .18);
+}
+.tape--pink   { --tape-c: rgba(255, 77, 109, .68); }
+.tape--mint   { --tape-c: rgba(6, 214, 160, .68); }
+.tape--lagoon { --tape-c: rgba(17, 138, 178, .62); }
+.tape--corner-l { left: 8px;  translate: 0 0; --tr: -38deg; }
+.tape--corner-r { left: auto; right: 8px; translate: 0 0; --tr: 38deg; }
+
+/* torn paper edges */
+.torn-top, .torn-bottom { position: relative; }
+.torn-top::before, .torn-bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 22px;
+  background: var(--torn-color, #fff);
+  clip-path: var(--tear);
+  pointer-events: none;
+}
+.torn-top::before { top: -21px; }
+.torn-bottom::after { bottom: -21px; transform: scaleY(-1); }
+
+/* hand-drawn squiggle under section titles */
+.squiggle {
+  width: clamp(150px, 24vw, 240px);
+  height: 14px;
+  color: var(--pink);
+  margin: 2px auto 0;
+}
+
+/* scroll-driven reveals: visible by default, animated only when supported */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 42%;
+    }
+  }
+}
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 46px; }
+}
+
+/* slap micro-interaction (added by JS) */
+@keyframes slap {
+  0%   { scale: 1; }
+  35%  { scale: .8; }
+  65%  { scale: 1.13; }
+  100% { scale: 1; }
+}
+.slapped { animation: slap .5s var(--ease-spring) both; }
+
+/* ============================================================
+   HEADER / NAV
+   ============================================================ */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(255, 253, 245, .94);
+  border-bottom: 4px solid var(--ink);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .site-head {
+    background: rgba(255, 253, 245, .72);
+    backdrop-filter: blur(10px) saturate(1.3);
+  }
+}
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+  padding-block: 12px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 4px solid #fff;
+  border-radius: 10px;
+  padding: .25em .5em .3em;
+  rotate: -2deg;
+  filter: drop-shadow(2px 4px 0 var(--shadow-hard));
+  transition: rotate .25s var(--ease-spring), scale .25s var(--ease-spring);
+}
+.logo:hover { rotate: 1deg; scale: 1.04; }
+.logo .star { color: var(--pink); }
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: clamp(6px, 1.4vw, 16px);
+  margin: 0 auto;
+  padding: 0;
+}
+.nav-links a {
+  font: 800 .82rem/1 var(--font-body);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  padding: .6em .75em;
+  border-radius: 9px;
+  border: 3px solid transparent;
+  transition: background-color .15s ease, rotate .25s var(--ease-spring), border-color .15s ease;
+}
+.nav-links a:hover {
+  background: var(--yellow);
+  border-color: #fff;
+  rotate: -2deg;
+  filter: drop-shadow(1px 3px 0 var(--shadow-hard));
+}
+.nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.cart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 800 .85rem/1 var(--font-body);
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: .55em .95em;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: translate .2s var(--ease-spring), box-shadow .2s ease;
+}
+.cart-pill:hover { translate: 0 -2px; box-shadow: 0 5px 0 var(--ink); }
+.cart-pill:active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink); }
+#cart-count {
+  background: var(--pink);
+  color: #fff;
+  border-radius: 999px;
+  min-width: 1.55em;
+  text-align: center;
+  padding: .22em .3em;
+}
+@keyframes cart-pop {
+  40% { scale: 1.25; rotate: -6deg; }
+  70% { scale: .92; }
+}
+.cart-pop { animation: cart-pop .45s var(--ease-spring); }
+
+#nav-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px; height: 1px;
+}
+.burger {
+  display: none;
+  place-items: center;
+  gap: 4px;
+  width: 46px; height: 44px;
+  background: var(--mint);
+  border: 4px solid #fff;
+  border-radius: 11px;
+  cursor: pointer;
+  filter: drop-shadow(2px 3px 0 var(--shadow-hard));
+}
+.burger span {
+  display: block;
+  width: 20px; height: 3.5px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+#nav-toggle:focus-visible ~ .burger {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 880px) {
+  .burger { display: grid; align-content: center; order: 4; }
+  .nav-actions .btn { display: none; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 14px; right: 14px;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--cream);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    padding: 14px;
+    filter: drop-shadow(0 8px 0 var(--shadow-hard));
+  }
+  .nav-links a { display: block; font-size: 1rem; }
+  #nav-toggle:checked ~ .nav-links { display: flex; }
+  .site-head:has(#nav-toggle:checked) .burger { background: var(--pink); rotate: 90deg; }
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  position: relative;
+  padding-block: clamp(40px, 6vw, 84px) clamp(56px, 7vw, 96px);
+  background-image:
+    radial-gradient(560px 360px at 8% 4%,  rgba(255, 214, 10, .22), transparent 70%),
+    radial-gradient(620px 420px at 96% 12%, rgba(6, 214, 160, .18), transparent 70%),
+    radial-gradient(540px 420px at 78% 92%, rgba(255, 77, 109, .14), transparent 70%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.35rem, 6.2vw, 4.9rem);
+  line-height: 1.16;
+  margin-block: .45em .4em;
+}
+.hero h1 .chip { margin: .04em .02em; }
+.h1-by {
+  font-family: var(--font-display);
+  font-size: .62em;
+  color: #fff;
+  padding-inline: .14em;
+  text-shadow:
+    2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink),
+    4px 6px 0 var(--shadow-hard);
+}
+.hero-lede {
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-weight: 600;
+  max-width: 34rem;
+}
+.hero-lede strong { color: var(--pink-deep); }
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 26px 20px;
+}
+.hero-trust {
+  font-size: .86rem;
+  font-weight: 700;
+  color: rgba(31, 18, 51, .78);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+}
+.ghost-word {
+  position: absolute;
+  right: -1.5%;
+  top: 4%;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4.4rem, 13vw, 10.5rem);
+  line-height: 1;
+  color: var(--yellow);
+  mix-blend-mode: multiply;
+  rotate: 7deg;
+  opacity: .9;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* --- the collage: one grid cell, many stacked stickers --- */
+.collage {
+  --cq: 5px;                 /* fallback unit when cqi unsupported */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(540px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+@supports (width: 1cqi) {
+  .collage { --cq: 1cqi; }
+}
+.c-item {
+  grid-area: 1 / 1;
+  rotate: var(--r, 0deg);
+  scale: 1;
+  translate: calc(var(--x, 0) * var(--cq)) calc(var(--y, 0) * var(--cq));
+  transform: translate(calc(var(--mx, 0) * var(--d, 0) * 1px), calc(var(--my, 0) * var(--d, 0) * 1px));
+  transition: scale .35s var(--ease-spring), transform .3s ease-out;
+  cursor: pointer;
+}
+.c-item:hover { scale: 1.07; z-index: 9; }
+.c-item:active { scale: .93; }
+@media (prefers-reduced-motion: no-preference) {
+  .c-item {
+    animation: pop-in .55s var(--ease-spring) both;
+    animation-delay: var(--pop, 0s);
+  }
+}
+@keyframes pop-in {
+  from { scale: 0; opacity: 0; }
+}
+
+/* collage pieces */
+.c-scribble { width: calc(var(--cq) * 86); color: rgba(17, 138, 178, .3); }
+.c-burst { position: relative; width: calc(var(--cq) * 36); aspect-ratio: 1; }
+.c-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 0 var(--shadow-hard)); }
+.c-burst b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: calc(var(--cq) * 4.2);
+  line-height: 1.1;
+  color: #fff;
+  rotate: -10deg;
+}
+.c-blob {
+  width: calc(var(--cq) * 17);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  font-size: calc(var(--cq) * 9);
+  line-height: 1;
+  filter: drop-shadow(0 4px 0 var(--shadow-hard));
+}
+.c-blob--mint   { background: var(--mint); }
+.c-blob--yellow { background: var(--yellow); }
+.c-blob--pink   { background: var(--pink); }
+.c-blob--sm { width: calc(var(--cq) * 13); font-size: calc(var(--cq) * 6.6); }
+.c-tag {
+  font-family: var(--font-display);
+  font-size: calc(var(--cq) * 5.6);
+  background: var(--yellow);
+  color: var(--ink);
+  border: 5px solid #fff;
+  border-radius: 12px;
+  padding: .25em .45em .3em;
+  filter: drop-shadow(0 5px 0 var(--shadow-hard));
+}
+.c-pill {
+  font: 800 calc(var(--cq) * 3.1)/1 var(--font-body);
+  letter-spacing: .12em;
+  background: var(--pink);
+  color: #fff;
+  border: 4px solid #fff;
+  border-radius: 999px;
+  padding: .7em 1.2em;
+  filter: drop-shadow(0 4px 0 var(--shadow-hard));
+}
+.c-barcode {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: calc(var(--cq) * 1.6) calc(var(--cq) * 2.4);
+  filter: drop-shadow(0 4px 0 var(--shadow-hard));
+  font: 700 calc(var(--cq) * 2.2)/1 var(--font-body);
+  letter-spacing: .3em;
+}
+.c-barcode i {
+  display: block;
+  width: calc(var(--cq) * 16);
+  height: calc(var(--cq) * 4.4);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 9px, transparent 9px 11px, var(--ink) 11px 12px, transparent 12px 16px);
+}
+.c-polaroid {
+  width: calc(var(--cq) * 52);
+  background: #fff;
+  border-radius: 8px;
+  padding: calc(var(--cq) * 2.6) calc(var(--cq) * 2.6) calc(var(--cq) * 1.4);
+  filter: drop-shadow(0 7px 0 var(--shadow-hard));
+  position: relative;
+}
+.c-polaroid .photo {
+  aspect-ratio: 1 / .92;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cq) * 17);
+  line-height: 1;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, .5), transparent 42%),
+    linear-gradient(160deg, var(--mint) 10%, var(--lagoon) 90%);
+}
+.c-polaroid figcaption {
+  font: 700 calc(var(--cq) * 2.6)/1.3 var(--font-body);
+  text-align: center;
+  padding-top: calc(var(--cq) * 1.6);
+  color: var(--ink);
+}
+.c-polaroid figcaption span { color: var(--pink-deep); }
+
+/* ============================================================
+   MARQUEE
+   ============================================================ */
+.marquee {
+  position: relative;
+  z-index: 2;
+  background: var(--yellow);
+  border-block: 4px solid var(--ink);
+  rotate: -1.2deg;
+  scale: 1.02 1;
+  overflow: hidden;
+  padding-block: 12px;
+}
+.mq-track {
+  display: flex;
+  width: max-content;
+  animation: mq-scroll 26s linear infinite;
+}
+.marquee:hover .mq-track { animation-play-state: paused; }
+.mq-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.mq-group .dot { color: var(--pink-deep); }
+@keyframes mq-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   SECTIONS — shared headers
+   ============================================================ */
+.section { padding-block: clamp(64px, 8vw, 110px); }
+.sec-head { text-align: center; max-width: 46rem; margin: 0 auto clamp(36px, 5vw, 60px); }
+.sec-head h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-top: .7em; }
+.sec-sub { font-weight: 600; color: rgba(31, 18, 51, .8); }
+
+/* ============================================================
+   TRENDING CARDS
+   ============================================================ */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: clamp(20px, 3vw, 34px);
+}
+.t-card {
+  position: relative;
+  container: card / inline-size;
+  background: #fff;
+  border: 5px solid #fff;
+  border-radius: 18px;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(0 7px 0 var(--shadow-hard));
+  transition: rotate .3s var(--ease-spring), translate .3s var(--ease-spring), filter .3s ease;
+}
+.t-card:hover {
+  rotate: 0deg;
+  translate: 0 -7px;
+  filter: drop-shadow(0 12px 0 var(--shadow-hard));
+}
+.t-card:nth-child(odd)  { --r: -1.4deg; }
+.t-card:nth-child(even) { --r: 1.2deg; }
+.t-inner { display: grid; height: 100%; }
+.t-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 185px;
+  border-radius: 12px 12px 0 0;
+  background:
+    radial-gradient(circle at 26% 22%, rgba(255, 255, 255, .55), transparent 46%),
+    linear-gradient(150deg, var(--a1, var(--yellow)), var(--a2, var(--pink)));
+}
+.t-emoji {
+  font-size: 72px;
+  font-size: clamp(64px, 9cqi + 48px, 86px);
+  line-height: 1;
+  filter: drop-shadow(0 5px 0 rgba(31, 18, 51, .3));
+  transition: rotate .35s var(--ease-spring), scale .35s var(--ease-spring);
+}
+.t-card:hover .t-emoji { rotate: -9deg; scale: 1.16; }
+.t-flag {
+  position: absolute;
+  top: 12px; left: -8px;
+  font: 800 .68rem/1 var(--font-body);
+  letter-spacing: .12em;
+  background: var(--ink);
+  color: var(--cream);
+  border: 3px solid #fff;
+  border-radius: 7px;
+  padding: .5em .8em;
+  rotate: -4deg;
+}
+.fav { position: absolute; top: 14px; right: 46px; opacity: 0; width: 1px; height: 1px; }
+.fav-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 38px; height: 38px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  color: rgba(31, 18, 51, .42);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--shadow-hard);
+  transition: scale .25s var(--ease-spring), color .2s ease;
+}
+.fav-btn:hover { scale: 1.15; }
+.fav:checked + .fav-btn { color: var(--pink); scale: 1.12; rotate: -8deg; }
+.fav:focus-visible + .fav-btn { outline: 3px dashed var(--ink); outline-offset: 2px; }
+.t-card::after {
+  content: "SAVED ♥";
+  position: absolute;
+  top: -12px; right: -10px;
+  z-index: 4;
+  font: 800 .68rem/1 var(--font-body);
+  letter-spacing: .08em;
+  background: var(--pink);
+  color: #fff;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  padding: .5em .7em;
+  rotate: 6deg;
+  opacity: 0;
+  scale: .4;
+  pointer-events: none;
+  transition: opacity .25s ease, scale .3s var(--ease-spring);
+}
+.t-card:has(.fav:checked)::after { opacity: 1; scale: 1; }
+.t-body { padding: 18px 18px 20px; display: grid; align-content: start; gap: 4px; }
+.t-body h3 { font-size: 1.06rem; line-height: 1.25; margin: 0; }
+.t-maker { font-size: .82rem; font-weight: 600; color: rgba(31, 18, 51, .66); margin: 0; }
+.t-rating { font-size: .8rem; font-weight: 700; margin: 2px 0 0; }
+.t-rating .stars { color: var(--pink-deep); letter-spacing: .08em; }
+.t-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.t-price {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  background: var(--yellow);
+  border: 3px solid #fff;
+  border-radius: 9px;
+  padding: .2em .45em .25em;
+  rotate: -3deg;
+  filter: drop-shadow(1px 3px 0 var(--shadow-hard));
+}
+.add-btn {
+  font: 800 .8rem/1 var(--font-body);
+  letter-spacing: .05em;
+  color: var(--ink);
+  background: var(--mint);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: .7em 1.05em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: translate .2s var(--ease-spring), box-shadow .2s ease, background-color .2s ease;
+}
+.add-btn:hover { translate: 0 -2px; box-shadow: 0 5px 0 var(--ink); }
+.add-btn:active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink); }
+.add-btn.added { background: var(--yellow); }
+.t-card--feat .t-desc {
+  font-size: .9rem;
+  color: rgba(31, 18, 51, .8);
+  margin: 6px 0 0;
+  display: none;
+}
+@media (min-width: 720px) {
+  .t-card--feat { grid-column: span 2; }
+}
+/* container query: featured card goes side-by-side when it's wide enough */
+@container card (min-width: 430px) {
+  .t-card--feat .t-inner { grid-template-columns: 1fr 1fr; }
+  .t-card--feat .t-art { min-height: 100%; border-radius: 12px 0 0 12px; }
+  .t-card--feat .t-body { padding: 26px; align-content: center; }
+  .t-card--feat .t-body h3 { font-size: 1.35rem; }
+  .t-card--feat .t-desc { display: block; }
+}
+.grid-foot { text-align: center; margin-top: clamp(34px, 5vw, 52px); }
+
+/* ============================================================
+   MAKER SPOTLIGHT
+   ============================================================ */
+.spotlight {
+  --torn-color: var(--paper-pink);
+  background: var(--paper-pink);
+  margin-block: 48px;
+}
+.spot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  position: relative;
+}
+.polaroid {
+  position: relative;
+  rotate: var(--r, -3deg);
+  background: #fff;
+  border-radius: 8px;
+  padding: 18px 18px 14px;
+  filter: drop-shadow(0 9px 0 var(--shadow-hard));
+  max-width: 430px;
+  margin-inline: auto;
+  transition: rotate .35s var(--ease-spring), scale .35s var(--ease-spring);
+}
+.polaroid:hover { rotate: -1deg; scale: 1.02; }
+.spot-photo {
+  position: relative;
+  aspect-ratio: 1 / 1.04;
+  border-radius: 5px;
+  overflow: clip;
+  background:
+    radial-gradient(circle at 74% 18%, rgba(255, 255, 255, .14), transparent 40%),
+    radial-gradient(circle at 30% 80%, rgba(123, 44, 191, .55), transparent 60%),
+    linear-gradient(165deg, #2B1A4D 8%, var(--grape) 120%);
+}
+.spot-photo .worm {
+  position: absolute;
+  font-size: 58px;
+  line-height: 1;
+  filter: drop-shadow(0 0 14px var(--mint)) drop-shadow(0 0 4px var(--mint));
+}
+.w1 { top: 14%; left: 12%; rotate: -18deg; }
+.w2 { top: 38%; right: 14%; rotate: 24deg; font-size: 70px; }
+.w3 { bottom: 14%; left: 26%; rotate: 8deg; font-size: 48px; }
+.spot-photo .spark {
+  position: absolute;
+  color: var(--yellow);
+  font-size: 22px;
+  text-shadow: 0 0 10px rgba(255, 214, 10, .8);
+}
+.s1 { top: 10%; right: 28%; } .s2 { bottom: 30%; right: 30%; } .s3 { top: 52%; left: 12%; }
+.photo-tag {
+  position: absolute;
+  bottom: 12px; right: -14px;
+  font-family: var(--font-display);
+  font-size: .8rem;
+  background: var(--mint);
+  color: var(--ink);
+  border: 4px solid #fff;
+  border-radius: 9px;
+  padding: .4em .6em;
+  rotate: -5deg;
+  filter: drop-shadow(2px 3px 0 var(--shadow-hard));
+}
+.polaroid figcaption {
+  font-weight: 700;
+  font-size: .85rem;
+  text-align: center;
+  padding-top: 12px;
+  color: rgba(31, 18, 51, .75);
+}
+.spot-ghost {
+  position: absolute;
+  left: -3%;
+  top: -9%;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 9vw, 7.2rem);
+  line-height: 1;
+  color: var(--pink);
+  mix-blend-mode: multiply;
+  rotate: -6deg;
+  opacity: .82;
+  pointer-events: none;
+  user-select: none;
+}
+.spot-copy h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+.spot-studio { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .82rem; color: var(--pink-deep); }
+.spot-quote {
+  position: relative;
+  background: #fff;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  rotate: 1.2deg;
+  padding: 18px 20px 16px 22px;
+  margin: 22px 0;
+  font-weight: 700;
+  font-style: italic;
+  filter: drop-shadow(0 6px 0 var(--shadow-hard));
+}
+.spot-quote::before {
+  content: "“";
+  position: absolute;
+  top: -34px; left: -12px;
+  font-family: var(--font-display);
+  font-size: 4.6rem;
+  font-style: normal;
+  color: var(--pink);
+  text-shadow: 3px 3px 0 #fff;
+}
+.spot-quote p { margin: 0; }
+.spot-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.spot-stats li {
+  font: 700 .8rem/1 var(--font-body);
+  background: var(--yellow-soft);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  padding: .65em 1em;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(1px 3px 0 var(--shadow-hard));
+}
+.spot-actions { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+.spot-link { font-weight: 800; color: var(--ink); text-underline-offset: 4px; text-decoration-thickness: 3px; text-decoration-color: var(--pink); }
+.spot-link:hover { text-decoration-color: var(--mint); }
+
+/* ============================================================
+   STATS — badge wall
+   ============================================================ */
+.stats {
+  --torn-color: var(--lagoon-deep);
+  background:
+    radial-gradient(rgba(255, 255, 255, .08) 1.6px, transparent 1.7px) 0 0 / 30px 30px,
+    var(--lagoon-deep);
+  color: #fff;
+  margin-block: 64px;
+}
+.stats .sec-head h2 { color: #fff; }
+.stats .sec-sub { color: rgba(255, 255, 255, .85); }
+.stats .kicker { background: var(--yellow); color: var(--ink); }
+.stats .squiggle { color: var(--mint); }
+.badge-wall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(22px, 4vw, 48px);
+}
+.badge {
+  width: clamp(168px, 19vw, 208px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 50%;
+  rotate: calc(var(--r, 0deg) + var(--wig, 0deg));
+  filter: drop-shadow(0 7px 0 rgba(0, 0, 0, .3));
+  cursor: pointer;
+}
+.badge-in {
+  width: 84%;
+  aspect-ratio: 1;
+  border: 3px dashed var(--bc, var(--pink));
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  padding: 10px;
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  color: var(--bc, var(--pink));
+  font-variant-numeric: tabular-nums;
+}
+.stat-label { font: 700 .74rem/1.35 var(--font-body); color: var(--ink); }
+@keyframes wiggle {
+  25% { --wig: 4deg; }
+  50% { --wig: -4deg; }
+  75% { --wig: 2.5deg; }
+}
+.badge:hover { animation: wiggle .55s ease-in-out; }
+.stats-foot {
+  text-align: center;
+  font-size: .82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .75);
+  margin: 42px 0 0;
+}
+
+/* ============================================================
+   JOIN CTA
+   ============================================================ */
+.join { padding-block: clamp(70px, 9vw, 130px); }
+.cta-panel {
+  --torn-color: var(--yellow);
+  position: relative;
+  background: var(--yellow);
+  padding: clamp(44px, 6vw, 80px) clamp(22px, 5vw, 80px);
+  filter: drop-shadow(0 10px 0 var(--shadow-hard));
+  text-align: center;
+}
+.cta-panel h2 { font-size: clamp(1.9rem, 4.4vw, 3.3rem); max-width: 18ch; margin-inline: auto; }
+.cta-panel .lede { font-weight: 600; max-width: 44rem; margin: 0 auto 8px; }
+.cta-doodle {
+  position: absolute;
+  width: clamp(54px, 7vw, 86px);
+  color: var(--ink);
+  pointer-events: none;
+}
+.d-arrow { right: 6%; top: 16%; rotate: 18deg; }
+.d-star-l { left: 4%; top: 10%; rotate: -14deg; color: var(--pink); }
+.d-star-r { right: 9%; bottom: 12%; rotate: 12deg; color: var(--mint-deep); }
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 34px);
+  margin: clamp(28px, 4vw, 44px) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  flex: 1 1 200px;
+  max-width: 280px;
+  background: #fff;
+  border-radius: 16px;
+  border: 4px solid #fff;
+  rotate: var(--r, 0deg);
+  padding: 40px 20px 18px;
+  position: relative;
+  font-weight: 600;
+  font-size: .92rem;
+  filter: drop-shadow(0 6px 0 var(--shadow-hard));
+  transition: rotate .3s var(--ease-spring), translate .3s var(--ease-spring);
+}
+.steps li:hover { rotate: 0deg; translate: 0 -5px; }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -20px; left: 50%;
+  translate: -50% 0;
+  width: 44px; height: 44px;
+  display: grid;
+  place-content: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  background: var(--sc, var(--pink));
+  color: #fff;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 0 var(--shadow-hard));
+}
+.steps li b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.02rem; margin-bottom: 4px; }
+.join-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.join-form input[type="email"] {
+  flex: 1 1 260px;
+  font: 600 1rem/1 var(--font-body);
+  color: var(--ink);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.join-form input::placeholder { color: rgba(31, 18, 51, .5); }
+.join-form:has(input:focus-visible) input[type="email"] {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+.join-msg {
+  font-weight: 800;
+  background: var(--mint);
+  border: 4px solid #fff;
+  border-radius: 12px;
+  display: inline-block;
+  rotate: -1.4deg;
+  padding: 12px 18px;
+  margin: 20px auto 0;
+  filter: drop-shadow(0 4px 0 var(--shadow-hard));
+}
+.fine-print { font-size: .8rem; font-weight: 700; color: rgba(31, 18, 51, .72); margin: 22px 0 0; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-foot {
+  --torn-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+  padding: clamp(56px, 7vw, 90px) 0 110px;
+  margin-top: 70px;
+}
+.foot-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 22px;
+  margin-bottom: clamp(40px, 5vw, 60px);
+}
+.f-stick {
+  width: 58px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+  background: var(--fc, #fff);
+  border-radius: 50%;
+  border: 4px solid #fff;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .45));
+  transition: rotate .3s var(--ease-spring), scale .3s var(--ease-spring);
+  cursor: pointer;
+}
+.f-stick:hover { rotate: 0deg; scale: 1.18; }
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+}
+.foot-brand .logo { display: inline-block; margin-bottom: 16px; }
+.foot-brand p { font-size: .88rem; color: rgba(255, 253, 245, .78); max-width: 26rem; }
+.foot-col h3 {
+  font-size: .8rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 14px;
+}
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.foot-col a {
+  color: rgba(255, 253, 245, .85);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  transition: color .15s ease, border-color .15s ease;
+}
+.foot-col a:hover { color: var(--mint); border-color: var(--mint); }
+.foot-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 2px dashed rgba(255, 253, 245, .25);
+  margin-top: clamp(40px, 5vw, 56px);
+  padding-top: 26px;
+  font-size: .8rem;
+  color: rgba(255, 253, 245, .68);
+}
+.foot-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.foot-chips span {
+  font: 700 .7rem/1 var(--font-body);
+  border: 2px solid rgba(255, 253, 245, .35);
+  border-radius: 999px;
+  padding: .55em .9em;
+}
+
+/* ============================================================
+   GALLERY PILL  (+ @starting-style entrance)
+   ============================================================ */
+.gallery-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 999;
+  font: 800 .82rem/1 var(--font-body);
+  letter-spacing: .04em;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 16px;
+  rotate: -2deg;
+  box-shadow: 0 4px 0 var(--ink);
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    translate .7s var(--ease-spring) .35s,
+    opacity .5s ease .35s,
+    scale .22s var(--ease-spring),
+    rotate .22s var(--ease-spring),
+    box-shadow .22s ease;
+}
+.gallery-pill:hover { scale: 1.07; rotate: 1deg; box-shadow: 0 6px 0 var(--ink); }
+.gallery-pill:active { scale: .95; box-shadow: 0 1px 0 var(--ink); }
+@starting-style {
+  .gallery-pill { translate: -140% 0; opacity: 0; }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero { text-align: center; }
+  .hero-lede { margin-inline: auto; }
+  .hero-ctas, .hero-trust { justify-content: center; }
+  .ghost-word { right: -4%; top: auto; bottom: 30%; opacity: .65; }
+  .spot-grid { grid-template-columns: 1fr; }
+  .spot-ghost { top: -4%; }
+}
+@media (max-width: 560px) {
+  .section { padding-block: 56px; }
+  .collage { width: 100%; }
+  .badge { width: 150px; }
+  .stat-num { font-size: 1.3rem; }
+  .foot-grid { grid-template-columns: 1fr; gap: 30px; }
+  .t-price { font-size: 1rem; }
+  .hero h1 { line-height: 1.2; }
+}
+
+/* ============================================================
+   REDUCED MOTION — calm everything down
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .mq-track { animation: none !important; }
+  .c-item, .gallery-pill { animation: none !important; opacity: 1 !important; }
+}
+</style>
+</head>
+<body id="top">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ==================== NAV ==================== -->
+<header class="site-head">
+  <div class="wrap nav-bar">
+    <a class="logo slappable" href="#top">SCRAP<span class="star">★</span>YARD</a>
+
+    <input type="checkbox" id="nav-toggle" aria-label="Open menu">
+
+    <ul class="nav-links">
+      <li><a href="#trending">Shop</a></li>
+      <li><a href="#maker">Makers</a></li>
+      <li><a href="#stats">The Yard</a></li>
+      <li><a href="#join">Sell</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a class="cart-pill" id="cart-pill" href="#trending">🛒 <span id="cart-count" aria-label="3 items in cart">3</span></a>
+      <a class="btn btn--small" href="#join" style="--r:-1deg">Open a stall</a>
+    </div>
+
+    <label class="burger" for="nav-toggle" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </label>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <span class="ghost-word" aria-hidden="true">WEIRD!</span>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="kicker">✶ The internet's flea market — est. 2019 ✶</span>
+        <h1 id="hero-title">
+          <span class="chip chip--yellow" style="--r:-2.2deg">WEIRD</span>
+          <span class="chip chip--pink" style="--r:1.6deg">STUFF</span><br>
+          <span class="h1-by">by</span>
+          <span class="chip chip--mint" style="--r:-1.2deg">WEIRD</span>
+          <span class="chip chip--lagoon" style="--r:2.1deg">PEOPLE</span>
+        </h1>
+        <p class="hero-lede">
+          Scrapyard is where <strong>48,213 makers</strong> sell the stuff big-box stores are
+          afraid of. Candles shaped like regret. Rings bent from thrifted forks. A concrete
+          frog that weighs three pounds and judges you. Come dig.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn" href="#trending" style="--r:-1deg">Start digging</a>
+          <a class="btn btn--ghost" href="#join" style="--r:1.2deg">Open a stall</a>
+        </div>
+        <p class="hero-trust">
+          <span>★ 96% five-star vibes</span>
+          <span>📦 ships from actual garages</span>
+          <span>🔁 returns accepted, reluctantly</span>
+        </p>
+      </div>
+
+      <!-- layered collage: every child shares grid-area 1/1 -->
+      <div class="collage" aria-hidden="true">
+        <svg class="c-item c-scribble" style="--x:1; --y:-1; --d:4; --pop:.05s" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>
+        </svg>
+
+        <div class="c-item c-burst slappable" style="--x:-29; --y:-26; --r:-13deg; --d:18; --pop:.12s">
+          <svg viewBox="0 0 100 100">
+            <polygon fill="#FF4D6D" stroke="#fff" stroke-width="4" stroke-linejoin="round"
+              points="100,50 80.9,58.3 93.3,75 72.6,72.6 75,93.3 58.3,80.9 50,100 41.7,80.9 25,93.3 27.4,72.6 6.7,75 19.1,58.3 0,50 19.1,41.7 6.7,25 27.4,27.4 25,6.7 41.7,19.1 50,0 58.3,19.1 75,6.7 72.6,27.4 93.3,25 80.9,41.7"/>
+          </svg>
+          <b>FRESH<br>JUNK<br>DAILY</b>
+        </div>
+
+        <span class="c-item c-blob c-blob--yellow slappable" style="--x:33; --y:-29; --r:11deg; --d:10; --pop:.2s">🛼</span>
+        <span class="c-item c-blob c-blob--sm slappable" style="--x:43; --y:-7; --r:18deg; --d:22; --pop:.28s">👁️</span>
+        <span class="c-item c-blob slappable" style="--x:-37; --y:13; --r:-8deg; --d:14; --pop:.24s">⚡</span>
+        <span class="c-item c-blob c-blob--mint slappable" style="--x:-24; --y:34; --r:-12deg; --d:12; --pop:.34s">🧶</span>
+        <span class="c-item c-blob c-blob--pink c-blob--sm slappable" style="--x:35; --y:33; --r:9deg; --d:16; --pop:.4s">🍄</span>
+
+        <figure class="c-polaroid c-item slappable" style="--x:0; --y:2; --r:-3deg; --d:6; --pop:.16s">
+          <span class="tape" style="--tr:-3deg"></span>
+          <div class="photo">🐸</div>
+          <figcaption>concrete frog — <span>3 lbs of commitment</span></figcaption>
+        </figure>
+
+        <span class="c-item c-pill slappable" style="--x:-9; --y:-39; --r:3deg; --d:20; --pop:.45s">NEW DROP ✶ 6 PM</span>
+        <span class="c-item c-tag slappable" style="--x:25; --y:18; --r:8deg; --d:24; --pop:.5s">$31</span>
+        <span class="c-item c-barcode slappable" style="--x:-13; --y:42; --r:-5deg; --d:18; --pop:.55s"><i></i>SCRP-0042</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track">
+      <div class="mq-group">
+        <span>Weird stuff</span><span class="dot">★</span>
+        <span>By weird people</span><span class="dot">★</span>
+        <span>Ships whenever</span><span class="dot">★</span>
+        <span>No refunds on cursed items</span><span class="dot">★</span>
+        <span>Handmade, hand-broken, hand-fixed</span><span class="dot">★</span>
+        <span>48,213 stalls open</span><span class="dot">★</span>
+      </div>
+      <div class="mq-group">
+        <span>Weird stuff</span><span class="dot">★</span>
+        <span>By weird people</span><span class="dot">★</span>
+        <span>Ships whenever</span><span class="dot">★</span>
+        <span>No refunds on cursed items</span><span class="dot">★</span>
+        <span>Handmade, hand-broken, hand-fixed</span><span class="dot">★</span>
+        <span>48,213 stalls open</span><span class="dot">★</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRENDING ==================== -->
+  <section class="section" id="trending" aria-labelledby="trending-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kicker" style="--r:1.4deg">Hot off the glue gun</span>
+        <h2 id="trending-title">Trending in the Yard</h2>
+        <svg class="squiggle" viewBox="0 0 240 14" aria-hidden="true">
+          <path d="M3 9C24 2 40 13 62 8 84 3 104 13 126 8 148 3 168 13 190 8 212 3 224 11 237 6"
+            fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <p class="sec-sub">Six things strangers fought over this week. Restocks are a rumor.</p>
+      </div>
+
+      <div class="card-grid">
+        <article class="t-card t-card--feat reveal">
+          <span class="tape tape--mint" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#9BF0D9; --a2:#118AB2">
+              <span class="t-emoji" aria-hidden="true">🐸</span>
+              <span class="t-flag">STAFF PICK</span>
+              <input class="fav" type="checkbox" id="fav-1" aria-label="Save Concrete Frog Paperweight to favorites">
+              <label class="fav-btn" for="fav-1" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Concrete Frog Paperweight</h3>
+              <p class="t-maker">Heavy Pet Co. · Oakland, CA</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 4.9 out of 5,</span> (1,204)</p>
+              <p class="t-desc">Hand-cast in a driveway, cured for nine days, sealed with stubbornness. Every frog ships with adoption papers and a faint grudge. Holds paper. Holds doors. Holds opinions.</p>
+              <div class="t-row">
+                <span class="t-price">$31</span>
+                <button class="add-btn" type="button">Add to bag +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card reveal">
+          <span class="tape tape--pink" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#3A2A66; --a2:#FF4D6D">
+              <span class="t-emoji" aria-hidden="true">🪱</span>
+              <span class="t-flag">ONLY 3 LEFT</span>
+              <input class="fav" type="checkbox" id="fav-2" aria-label="Save Glow Worm Earrings to favorites">
+              <label class="fav-btn" for="fav-2" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Glow-in-the-Dark Worm Earrings</h3>
+              <p class="t-maker">Soft Catastrophe · Tucson, AZ</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 4.9 out of 5,</span> (867)</p>
+              <div class="t-row">
+                <span class="t-price">$22</span>
+                <button class="add-btn" type="button">Add +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card reveal">
+          <span class="tape" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#FFD60A; --a2:#06D6A0">
+              <span class="t-emoji" aria-hidden="true">🕯️</span>
+              <span class="t-flag">BESTSELLER</span>
+              <input class="fav" type="checkbox" id="fav-3" aria-label="Save Possum Prayer Candle to favorites">
+              <label class="fav-btn" for="fav-3" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Possum Prayer Candle</h3>
+              <p class="t-maker">Grime &amp; Glory · Asheville, NC</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 4.8 out of 5,</span> (2,310)</p>
+              <div class="t-row">
+                <span class="t-price">$18</span>
+                <button class="add-btn" type="button">Add +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card reveal">
+          <span class="tape tape--lagoon" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#BDE0FE; --a2:#118AB2">
+              <span class="t-emoji" aria-hidden="true">🥄</span>
+              <span class="t-flag">RESTOCKED</span>
+              <input class="fav" type="checkbox" id="fav-4" aria-label="Save Hand-Bent Spoon Ring to favorites">
+              <label class="fav-btn" for="fav-4" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Hand-Bent Spoon Ring</h3>
+              <p class="t-maker">ForkLore Studio · Portland, OR</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 4.7 out of 5,</span> (455)</p>
+              <div class="t-row">
+                <span class="t-price">$24</span>
+                <button class="add-btn" type="button">Add +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card reveal">
+          <span class="tape tape--mint" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#FF8FA3; --a2:#FFD60A">
+              <span class="t-emoji" aria-hidden="true">🧷</span>
+              <span class="t-flag">NEW</span>
+              <input class="fav" type="checkbox" id="fav-5" aria-label="Save Cryptid Crossing Patch Set to favorites">
+              <label class="fav-btn" for="fav-5" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Cryptid Crossing Patch Set (4-pack)</h3>
+              <p class="t-maker">Stitch Goblin · Point Pleasant, WV</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 5 out of 5,</span> (98)</p>
+              <div class="t-row">
+                <span class="t-price">$14</span>
+                <button class="add-btn" type="button">Add +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="t-card reveal">
+          <span class="tape tape--pink" aria-hidden="true"></span>
+          <div class="t-inner">
+            <div class="t-art" style="--a1:#CDB4DB; --a2:#06D6A0">
+              <span class="t-emoji" aria-hidden="true">📓</span>
+              <span class="t-flag">WEIRDEST</span>
+              <input class="fav" type="checkbox" id="fav-6" aria-label="Save the zine Parking Lots I Have Loved to favorites">
+              <label class="fav-btn" for="fav-6" aria-hidden="true">♥</label>
+            </div>
+            <div class="t-body">
+              <h3>Riso Zine: “Parking Lots I Have Loved”</h3>
+              <p class="t-maker">Gravel Press · Milwaukee, WI</p>
+              <p class="t-rating"><span class="stars" aria-hidden="true">★★★★★</span> <span class="vh">Rated 4.9 out of 5,</span> (312)</p>
+              <div class="t-row">
+                <span class="t-price">$9</span>
+                <button class="add-btn" type="button">Add +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-foot reveal">
+        <a class="btn btn--yellow" href="#join" style="--r:-1deg">Show me 48,000 more stalls</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAKER SPOTLIGHT ==================== -->
+  <section class="section spotlight torn-top torn-bottom" id="maker" aria-labelledby="maker-title">
+    <div class="wrap spot-grid">
+      <span class="spot-ghost" aria-hidden="true">JUNO</span>
+
+      <figure class="polaroid reveal" style="--r:-3deg">
+        <span class="tape tape--corner-l tape--pink" aria-hidden="true"></span>
+        <span class="tape tape--corner-r tape--mint" aria-hidden="true"></span>
+        <div class="spot-photo" role="img" aria-label="Juno's studio at night: glow-in-the-dark worm earrings shining mint green against a dark purple workbench">
+          <span class="worm w1" aria-hidden="true">🐛</span>
+          <span class="worm w2" aria-hidden="true">🐛</span>
+          <span class="worm w3" aria-hidden="true">🐛</span>
+          <span class="spark s1" aria-hidden="true">✦</span>
+          <span class="spark s2" aria-hidden="true">✦</span>
+          <span class="spark s3" aria-hidden="true">✦</span>
+          <span class="photo-tag">GLOWS REAL GOOD</span>
+        </div>
+        <figcaption>juno in the studio, 2 a.m. — shot on a potato</figcaption>
+      </figure>
+
+      <div class="spot-copy reveal">
+        <span class="kicker" style="--r:-1.6deg">Maker of the month — June</span>
+        <p class="spot-studio">Soft Catastrophe · Tucson, AZ</p>
+        <h2 id="maker-title">Juno Calderas melts plastic at 2 a.m. so your ears can glow</h2>
+        <p>
+          Juno started Soft Catastrophe in 2022 with a toaster oven, a bag of thrifted beads,
+          and a theory that jewelry should embarrass your most polite relative. Three years
+          and 1,204 sales later, her glow-worm earrings have a waitlist, a fan zine, and one
+          documented sighting at a city council meeting.
+        </p>
+        <blockquote class="spot-quote">
+          <p>If it doesn't make a stranger ask “where did you GET that” — it goes back in the oven.</p>
+        </blockquote>
+        <ul class="spot-stats">
+          <li style="--r:-1.5deg">1,204 sales</li>
+          <li style="--r:1deg">4.9★ average</li>
+          <li style="--r:-1deg">ships in bubble wrap she pops half of</li>
+        </ul>
+        <div class="spot-actions">
+          <a class="btn btn--mint" href="#trending" style="--r:-1deg">Visit Soft Catastrophe</a>
+          <a class="spot-link" href="#stats">Read the interview in the Zine →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STATS ==================== -->
+  <section class="section stats torn-top torn-bottom" id="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker" style="--r:1.8deg">Receipts</span>
+        <h2 id="stats-title">Numbers we slapped on the wall</h2>
+        <svg class="squiggle" viewBox="0 0 240 14" aria-hidden="true">
+          <path d="M3 9C24 2 40 13 62 8 84 3 104 13 126 8 148 3 168 13 190 8 212 3 224 11 237 6"
+            fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <p class="sec-sub">Audited by no one. Vibes verified daily.</p>
+      </div>
+
+      <div class="badge-wall reveal">
+        <div class="badge slappable" style="--r:-4deg; --bc:#FF4D6D">
+          <div class="badge-in">
+            <span class="stat-num" data-target="48213">48,213</span>
+            <span class="stat-label">makers with<br>open stalls</span>
+          </div>
+        </div>
+        <div class="badge slappable" style="--r:3deg; --bc:#118AB2">
+          <div class="badge-in">
+            <span class="stat-num" data-target="312406">312,406</span>
+            <span class="stat-label">weird objects<br>rehomed</span>
+          </div>
+        </div>
+        <div class="badge slappable" style="--r:-2.5deg; --bc:#04A87D">
+          <div class="badge-in">
+            <span class="stat-num" data-target="96" data-suffix="%">96%</span>
+            <span class="stat-label">five-star<br>vibe rating</span>
+          </div>
+        </div>
+        <div class="badge slappable" style="--r:4deg; --bc:#B8860B">
+          <div class="badge-in">
+            <span class="stat-num" data-target="4118">4,118</span>
+            <span class="stat-label">new stalls<br>this month</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="stats-foot">* Numbers go up. We checked twice, then lost the sticky note.</p>
+    </div>
+  </section>
+
+  <!-- ==================== JOIN CTA ==================== -->
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <div class="cta-panel torn-top torn-bottom reveal">
+        <svg class="cta-doodle d-arrow" viewBox="0 0 80 60" aria-hidden="true">
+          <path d="M6 8C30 12 52 22 58 42" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M46 38l13 7 3-15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="cta-doodle d-star-l" viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M30 4l6 18 19 1-15 12 5 19-15-11-15 11 5-19L5 23l19-1z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+        <svg class="cta-doodle d-star-r" viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M30 4l6 18 19 1-15 12 5 19-15-11-15 11 5-19L5 23l19-1z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+
+        <span class="kicker" style="--r:-1.4deg">Your turn</span>
+        <h2 id="join-title">Open your stall. Sell your strange.</h2>
+        <p class="lede">
+          If you've ever made a thing so odd your friends went quiet — congratulations,
+          you're qualified. Listing takes eleven minutes. The frog took nine days.
+        </p>
+
+        <ol class="steps">
+          <li style="--r:-1.6deg; --sc:#FF4D6D"><b>List your strange</b> Snap a photo on your porch. Bad lighting is on-brand.</li>
+          <li style="--r:1.2deg; --sc:#118AB2"><b>Ship it weird</b> We print the label. You supply the suspicious box.</li>
+          <li style="--r:-1deg; --sc:#04A87D"><b>Get paid, stay odd</b> Money lands Friday. The compliments never stop.</li>
+        </ol>
+
+        <form class="join-form" id="join-form" novalidate>
+          <input type="email" name="email" inputmode="email" autocomplete="email"
+                 placeholder="you@yourgarage.com" aria-label="Email address" required>
+          <button class="btn" type="submit" style="--r:1deg">Save my spot</button>
+        </form>
+        <p class="join-msg" id="join-msg" role="status" hidden></p>
+
+        <p class="fine-print">Free to join · 5% only when you sell · cursed items must be labeled</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-foot torn-top">
+  <div class="wrap">
+    <div class="foot-stickers" aria-hidden="true">
+      <span class="f-stick slappable" style="--r:-8deg; --fc:#FFD60A">🛼</span>
+      <span class="f-stick slappable" style="--r:6deg;  --fc:#fff">🧷</span>
+      <span class="f-stick slappable" style="--r:-4deg; --fc:#06D6A0">🕯️</span>
+      <span class="f-stick slappable" style="--r:10deg; --fc:#FF8FA3">🐸</span>
+      <span class="f-stick slappable" style="--r:-7deg; --fc:#fff">✂️</span>
+      <span class="f-stick slappable" style="--r:5deg;  --fc:#BDE0FE">🧶</span>
+      <span class="f-stick slappable" style="--r:-9deg; --fc:#FFD60A">🍄</span>
+      <span class="f-stick slappable" style="--r:7deg;  --fc:#fff">⚡</span>
+      <span class="f-stick slappable" style="--r:-5deg; --fc:#06D6A0">👁️</span>
+      <span class="f-stick slappable" style="--r:8deg;  --fc:#FF8FA3">📼</span>
+    </div>
+
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top">SCRAP<span class="star">★</span>YARD</a>
+        <p>
+          The internet's flea market since 2019. Every purchase keeps a maker's glue gun
+          warm and a landfill slightly emptier. Headquartered in a garage that smells
+          like resin and ambition.
+        </p>
+      </div>
+      <nav class="foot-col" aria-label="Shop links">
+        <h3>The Goods</h3>
+        <ul>
+          <li><a href="#trending">Trending now</a></li>
+          <li><a href="#trending">New drops</a></li>
+          <li><a href="#trending">Under $20</a></li>
+          <li><a href="#trending">Cursed &amp; haunted</a></li>
+          <li><a href="#join">Gift chaos</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Maker links">
+        <h3>For Makers</h3>
+        <ul>
+          <li><a href="#join">Open a stall</a></li>
+          <li><a href="#maker">Seller handbook</a></li>
+          <li><a href="#join">Fee calculator</a></li>
+          <li><a href="#maker">Packaging lab</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Company links">
+        <h3>The Yard</h3>
+        <ul>
+          <li><a href="#maker">Our story</a></li>
+          <li><a href="#stats">The Zine</a></li>
+          <li><a href="#join">Sticker club</a></li>
+          <li><a href="#join">Jobs (frog wrangler wanted)</a></li>
+        </ul>
+      </nav>
+      <nav class="foot-col" aria-label="Support links">
+        <h3>Help</h3>
+        <ul>
+          <li><a href="#trending">Track an order</a></li>
+          <li><a href="#join">Returns (good luck)</a></li>
+          <li><a href="#stats">FAQ</a></li>
+          <li><a href="#join">Contact a human</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <p style="margin:0">© 2026 Scrapyard Industries. Built in a garage in Oakland, CA. All weirdness reserved.</p>
+      <div class="foot-chips">
+        <span>84% recycled pixels</span>
+        <span>carbon-neutral-ish</span>
+        <span>possum approved</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  'use strict';
+
+  var motionQuery = (window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function motionOK() { return !(motionQuery && motionQuery.matches); }
+
+  /* 1 — hero collage pointer parallax (fine pointers only, motion permitting) */
+  var collage = document.querySelector('.collage');
+  var heroZone = document.getElementById('hero');
+  var finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  if (collage && heroZone && finePointer) {
+    heroZone.addEventListener('pointermove', function (e) {
+      if (!motionOK()) return;
+      var rect = collage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var mx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      var my = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      mx = Math.max(-1.4, Math.min(1.4, mx));
+      my = Math.max(-1.4, Math.min(1.4, my));
+      collage.style.setProperty('--mx', mx.toFixed(3));
+      collage.style.setProperty('--my', my.toFixed(3));
+    });
+    heroZone.addEventListener('pointerleave', function () {
+      collage.style.setProperty('--mx', '0');
+      collage.style.setProperty('--my', '0');
+    });
+  }
+
+  /* 2 — slap-a-sticker: squash anything sticker-ish on click */
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    var s = e.target.closest('.slappable');
+    if (!s || !motionOK()) return;
+    s.classList.remove('slapped');
+    void s.offsetWidth; /* restart the animation */
+    s.classList.add('slapped');
+  });
+
+  /* 3 — add-to-bag bumps the cart pill */
+  var cartCount = document.getElementById('cart-count');
+  var cartPill = document.getElementById('cart-pill');
+  var addButtons = document.querySelectorAll('.add-btn');
+  Array.prototype.forEach.call(addButtons, function (btn) {
+    var label = btn.textContent;
+    var timer = null;
+    btn.addEventListener('click', function () {
+      if (cartCount) {
+        var n = parseInt(cartCount.textContent.replace(/[^0-9]/g, ''), 10);
+        cartCount.textContent = String((isNaN(n) ? 0 : n) + 1);
+        cartCount.setAttribute('aria-label', cartCount.textContent + ' items in cart');
+      }
+      if (cartPill && motionOK()) {
+        cartPill.classList.remove('cart-pop');
+        void cartPill.offsetWidth;
+        cartPill.classList.add('cart-pop');
+      }
+      btn.classList.add('added');
+      btn.textContent = 'In the bag ✓';
+      if (timer) { clearTimeout(timer); }
+      timer = setTimeout(function () {
+        btn.classList.remove('added');
+        btn.textContent = label;
+      }, 1500);
+    });
+  });
+
+  /* 4 — badge stat count-up (markup already holds final values) */
+  function runCount(el) {
+    var target = parseInt(el.getAttribute('data-target'), 10);
+    if (isNaN(target)) return;
+    var suffix = el.getAttribute('data-suffix') || '';
+    var dur = 1500;
+    var start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      var p = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix;
+      if (p < 1) window.requestAnimationFrame(frame);
+    }
+    window.requestAnimationFrame(frame);
+  }
+  var counters = document.querySelectorAll('.stat-num[data-target]');
+  if (counters.length && 'IntersectionObserver' in window && motionOK()) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        runCount(entry.target);
+      });
+    }, { threshold: 0.5 });
+    Array.prototype.forEach.call(counters, function (el) { io.observe(el); });
+  }
+
+  /* 5 — join form: never submits, always celebrates */
+  var joinForm = document.getElementById('join-form');
+  if (joinForm) {
+    joinForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = joinForm.querySelector('input[type="email"]');
+      var msg = document.getElementById('join-msg');
+      if (msg) {
+        var who = (input && input.value && input.value.indexOf('@') > 0)
+          ? input.value.split('@')[0]
+          : 'stranger';
+        msg.textContent = 'Welcome to the yard, ' + who + ' — stall #4,119 has your name on it. Check your inbox.';
+        msg.hidden = false;
+      }
+      if (input) { input.value = ''; }
+    });
+  }
+
+  /* 6 — tapping a nav link closes the mobile menu */
+  var navToggle = document.getElementById('nav-toggle');
+  if (navToggle) {
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-links a'), function (a) {
+      a.addEventListener('click', function () { navToggle.checked = false; });
+    });
+  }
+})();
+</script>
+</body>
+</html>

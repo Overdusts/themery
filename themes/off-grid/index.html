@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Offcut — Issue 07 · Print is dead. Long live print.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   OFFCUT — off-grid anti-design editorial collage
+   Nothing aligns. Everything works.
+   ============================================================ */
+
+/* ---------- registered properties ---------- */
+@property --dot {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.1px;
+}
+
+/* ---------- tokens ---------- */
+:root {
+  --bone: #F4F1EC;
+  --bone-deep: #E9E4D8;
+  --paper: #FBF9F4;
+  --ink: #1B1B1B;
+  --ink-soft: #46433C;
+  --black: #0C0B09;
+  --verm: #E63E21;
+  --klein: #274BDB;
+  --verm-deep: #BC2D12;
+  --klein-deep: #1B38A8;
+  --font-display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --shadow-hard: 8px 9px 0 var(--ink);
+  --shadow-mid: 5px 6px 0 var(--ink);
+  --wrap: 1240px;
+  --gutter: clamp(16px, 4vw, 52px);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --verm-deep: oklch(from var(--verm) calc(l - .08) c h);
+    --klein-deep: oklch(from var(--klein) calc(l - .08) c h);
+  }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+  }
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  /* faint paper grain */
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1.4px);
+  background-size: 56px 56px;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 900; letter-spacing: -.03em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+::selection { background: var(--verm); color: var(--bone); }
+:focus-visible { outline: 3px solid var(--klein); outline-offset: 3px; border-radius: 2px; }
+.on-blue :focus-visible, .subscribe :focus-visible { outline-color: var(--bone); }
+
+.wrap { max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
+.mono {
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 10px; left: 10px; z-index: 200;
+  background: var(--ink); color: var(--bone);
+  font-family: var(--font-mono); font-size: .8rem; text-transform: uppercase;
+  padding: .6em 1em; transform: translateY(-300%);
+  transition: transform .25s var(--ease-out);
+}
+.skip-link:focus-visible { transform: none; }
+
+/* full-bleed breakout utility — the off-grid signature move */
+.bleed { margin-inline: calc(50% - 50vw); }
+
+/* outlined display type, with safe fallback */
+.outline-ink { color: var(--ink); }
+.outline-bone { color: var(--bone); }
+@supports (-webkit-text-stroke: 2px black) {
+  .outline-ink { color: transparent; -webkit-text-stroke: .024em var(--ink); }
+  .outline-bone { color: transparent; -webkit-text-stroke: .024em var(--bone); }
+}
+
+/* ---------- scroll-driven reveals (progressive; visible by default) ---------- */
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 46px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+
+/* ============================================================
+   MASTHEAD — chaotic but controlled
+   ============================================================ */
+.masthead {
+  position: sticky; top: 0; z-index: 90;
+  border-bottom: 2px solid var(--ink);
+  background: var(--bone);
+  transition: box-shadow .3s var(--ease-out);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .masthead {
+    background: color-mix(in srgb, var(--bone) 82%, transparent);
+    backdrop-filter: blur(10px) saturate(1.25);
+    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  }
+}
+.masthead.is-scrolled { box-shadow: 0 7px 0 -3px color-mix(in srgb, var(--ink) 22%, transparent); }
+.mast-grid {
+  display: flex; align-items: center; gap: clamp(.8rem, 2.5vw, 2.2rem);
+  flex-wrap: wrap; padding-block: .7rem;
+}
+.wordmark {
+  font-weight: 900; font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+  letter-spacing: -.055em; text-decoration: none; line-height: 1;
+  display: inline-flex; align-items: baseline;
+}
+.wordmark .cut {
+  color: var(--bone); background: var(--verm);
+  padding: .04em .12em .1em; margin-left: .08em;
+  display: inline-block; rotate: 2deg;
+  transition: rotate .35s var(--ease-spring), background-color .25s;
+}
+.wordmark:hover .cut, .wordmark:focus-visible .cut { rotate: -3deg; background: var(--klein); }
+.mast-issue {
+  rotate: -2deg; border: 1.5px solid var(--ink);
+  padding: .25em .7em; background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink); white-space: nowrap;
+}
+.mast-nav { margin-left: auto; display: flex; align-items: center; gap: clamp(.7rem, 1.8vw, 1.5rem); flex-wrap: wrap; }
+.mast-nav a {
+  font-family: var(--font-mono); font-size: .76rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  padding-bottom: .15em;
+  background: linear-gradient(var(--verm), var(--verm)) no-repeat left bottom / 0% 2px;
+  transition: background-size .3s var(--ease-out), opacity .25s;
+}
+.mast-nav a:hover { background-size: 100% 2px; }
+/* :has() — when one link is hovered the rest step back */
+.mast-nav:has(a:hover) a:not(:hover) { opacity: .38; }
+.mast-cta {
+  background: var(--ink) !important; color: var(--bone);
+  padding: .55em 1.1em !important; rotate: 1.5deg;
+  transition: rotate .35s var(--ease-spring), background-color .25s !important;
+}
+.mast-cta:hover { background: var(--verm) !important; rotate: -1deg; }
+
+/* ============================================================
+   HERO — collage of collisions
+   ============================================================ */
+.hero { position: relative; padding-block: clamp(2.2rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5.5rem); }
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: min-content;
+}
+.hero-kicker {
+  grid-column: 1 / 10; grid-row: 1;
+  border-top: 2px solid var(--ink);
+  padding-top: .6rem; margin-bottom: clamp(1rem, 2.5vw, 2rem);
+  color: var(--ink-soft);
+}
+.hero-kicker strong { color: var(--verm); font-weight: 600; }
+.hero-title {
+  grid-column: 1 / 12; grid-row: 2; z-index: 3;
+  font-size: clamp(3.1rem, 11vw, 9rem);
+  line-height: .88; text-transform: uppercase; letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.hero-title .line { display: block; }
+.hero-title .l2 {
+  margin-left: clamp(1rem, 8vw, 7.5rem);
+  rotate: -2deg; transform-origin: left bottom;
+}
+.hero-title .l3 { margin-left: clamp(0rem, 1.5vw, 1.4rem); font-size: .82em; margin-top: .06em; }
+.hero-title em { font-style: normal; color: var(--verm); }
+.hero-title .l2 .punct { color: var(--klein); }
+
+/* the cover — a CSS-painted magazine front */
+.hero-cover {
+  grid-column: 7 / 13; grid-row: 2 / 5; z-index: 1;
+  position: relative; align-self: start;
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+  min-height: clamp(330px, 42vw, 560px);
+  rotate: 2deg;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  background:
+    radial-gradient(circle at 24% 76%, var(--verm) 0 clamp(48px, 7vw, 88px), transparent calc(clamp(48px, 7vw, 88px) + 1px)),
+    radial-gradient(circle at 24% 76%, transparent 0 clamp(62px, 9vw, 112px), color-mix(in srgb, var(--bone) 35%, transparent) clamp(62px, 9vw, 112px) calc(clamp(62px, 9vw, 112px) + 3px), transparent calc(clamp(62px, 9vw, 112px) + 4px)),
+    repeating-linear-gradient(115deg, transparent 0 34px, color-mix(in srgb, var(--black) 18%, transparent) 34px 36px),
+    linear-gradient(165deg, var(--klein) 20%, var(--klein-deep) 85%);
+}
+.cover-dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, var(--bone) var(--dot), transparent calc(var(--dot) + .5px));
+  background-size: 10px 10px;
+  opacity: .8;
+  -webkit-mask-image: linear-gradient(205deg, rgba(0,0,0,.95), transparent 55%);
+  mask-image: linear-gradient(205deg, rgba(0,0,0,.95), transparent 55%);
+  transition: --dot .6s var(--ease-spring);
+}
+.hero-cover:hover .cover-dots { --dot: 2.1px; }
+.cover-no {
+  position: absolute; top: -7%; right: 2%;
+  font-weight: 900; font-size: clamp(7rem, 17vw, 15rem);
+  line-height: 1; letter-spacing: -.08em; color: var(--bone);
+  text-shadow: 6px 6px 0 var(--black);
+}
+.cover-tag {
+  position: absolute; left: 6%; top: 7%;
+  background: var(--bone); color: var(--ink);
+  padding: .4em .8em; rotate: -3deg;
+  border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--black);
+}
+.cover-sticker {
+  position: absolute; right: 8%; bottom: 26%;
+  width: clamp(64px, 8vw, 92px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  background: var(--verm); color: var(--bone);
+  border-radius: 50%; rotate: 12deg;
+  font-family: var(--font-mono); font-weight: 600; font-size: .72rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  border: 2px solid var(--black);
+  transition: rotate .4s var(--ease-spring), scale .4s var(--ease-spring);
+}
+.hero-cover:hover .cover-sticker { rotate: -8deg; scale: 1.08; }
+.cover-barcode { position: absolute; left: 6%; bottom: 6%; width: clamp(86px, 9vw, 120px); background: var(--bone); padding: 6px 8px 4px; border: 1.5px solid var(--ink); }
+.cover-price {
+  position: absolute; right: 5%; bottom: 6%;
+  color: var(--bone); font-size: .7rem;
+}
+.hero-deck {
+  grid-column: 1 / 7; grid-row: 3; z-index: 4;
+  margin-top: clamp(1.4rem, 3vw, 2.6rem);
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-mid);
+  padding: clamp(1rem, 2vw, 1.5rem) clamp(1.1rem, 2.2vw, 1.7rem);
+  rotate: -1deg;
+}
+.hero-cta {
+  grid-column: 1 / 8; grid-row: 4; z-index: 4;
+  display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+  margin-top: clamp(1.4rem, 3vw, 2.2rem);
+}
+.hero-caption {
+  grid-column: 7 / 13; grid-row: 5; z-index: 2;
+  margin-top: 1.6rem; text-align: right;
+  color: var(--ink-soft); rotate: -1deg;
+}
+.hero-vert {
+  position: absolute; right: calc(-1 * clamp(4px, 1vw, 14px)); top: 42%;
+  writing-mode: vertical-rl; letter-spacing: .28em;
+  color: var(--ink-soft); font-size: .68rem;
+  border-left: 1.5px solid var(--ink); padding-left: .5rem;
+}
+.stamp {
+  position: absolute; z-index: 5;
+  width: clamp(86px, 11vw, 138px); height: auto;
+  top: clamp(4.5rem, 11vw, 9rem); right: clamp(26%, 32vw, 34%);
+  cursor: pointer;
+  filter: drop-shadow(4px 5px 0 color-mix(in srgb, var(--ink) 35%, transparent));
+}
+.stamp-rotor { transform-origin: 50% 50%; transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-rotor { animation: stamp-spin 28s linear infinite; }
+}
+@keyframes stamp-spin { to { transform: rotate(360deg); } }
+.stamp.is-spun { animation: stamp-pop .8s var(--ease-spring); }
+@keyframes stamp-pop {
+  0% { scale: 1; rotate: 0deg; }
+  45% { scale: 1.18; rotate: 14deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+.stamp .ring { fill: var(--verm); }
+.stamp .inner-ring { fill: none; stroke: var(--bone); stroke-width: 2; }
+.stamp .stamp-type { fill: var(--bone); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 2.4px; font-weight: 600; }
+.stamp .stamp-no { fill: var(--bone); font-family: var(--font-display); font-weight: 900; font-size: 30px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-block; text-decoration: none; cursor: pointer;
+  font-family: var(--font-mono); font-weight: 600; font-size: .82rem;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: .95em 1.6em; border: 2px solid var(--ink);
+  background: var(--paper); color: var(--ink);
+  box-shadow: var(--shadow-mid);
+  transition: translate .2s var(--ease-spring), box-shadow .2s var(--ease-spring), background-color .25s, rotate .35s var(--ease-spring);
+}
+.btn:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--ink); rotate: -1deg; }
+.btn:active { translate: 3px 4px; box-shadow: 1px 1px 0 var(--ink); rotate: 0deg; }
+.btn-verm { background: var(--verm); color: var(--bone); }
+.btn-verm:hover { background: var(--verm-deep); }
+.btn-blue { background: var(--klein); color: var(--bone); }
+.btn-blue:hover { background: var(--klein-deep); }
+.on-blue .btn { border-color: var(--black); box-shadow: 5px 6px 0 var(--black); }
+.on-blue .btn:hover { box-shadow: 8px 10px 0 var(--black); }
+.on-blue .btn:active { box-shadow: 1px 1px 0 var(--black); }
+
+/* ============================================================
+   TICKER — issue plumbing as decoration
+   ============================================================ */
+.ticker {
+  background: var(--ink); color: var(--bone);
+  rotate: -1deg; width: 106vw; margin-left: -3vw;
+  border-block: 3px solid var(--ink);
+  overflow: hidden;
+  margin-block: clamp(1rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem);
+}
+.ticker-track {
+  display: flex; width: max-content;
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.ticker-track > span { white-space: nowrap; padding-block: .85em; }
+.ticker-track .sep { color: var(--verm); }
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: marquee 30s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ============================================================
+   STORIES — deliberate grid-area overlap
+   ============================================================ */
+.stories { position: relative; padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 7vw, 6rem); }
+.sec-head { position: relative; margin-bottom: clamp(2rem, 5vw, 4rem); overflow: clip; padding-top: .5rem; }
+.sec-folio { color: var(--ink-soft); border-top: 2px solid var(--ink); padding-top: .55rem; max-width: 28rem; }
+.sec-title {
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  text-transform: uppercase; line-height: .92; letter-spacing: -.04em;
+  margin-top: .4rem; position: relative; z-index: 1;
+}
+.sec-big {
+  position: absolute; right: -1%; top: -12%;
+  font-weight: 900; font-size: clamp(7rem, 20vw, 17rem); line-height: 1;
+  letter-spacing: -.08em; color: transparent; z-index: 0; pointer-events: none;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .sec-big { color: color-mix(in srgb, var(--ink) 10%, transparent); }
+}
+.story-grid {
+  display: grid; grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: min-content;
+}
+.story {
+  position: relative;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  padding: 0 0 1.5rem;
+  rotate: var(--tilt, 0deg);
+  transition: rotate .45s var(--ease-spring), transform .45s var(--ease-spring), box-shadow .45s var(--ease-spring);
+}
+.story:hover { rotate: 0deg; transform: translateY(-8px); box-shadow: 12px 14px 0 var(--ink); }
+.story.s1 { grid-column: 1 / 7; grid-row: 1; --tilt: -1.6deg; z-index: 1; }
+.story.s2 { grid-column: 6 / 12; grid-row: 1; --tilt: 1.2deg; z-index: 2; margin-top: clamp(8rem, 18vw, 15rem); }
+.story.s3 { grid-column: 2 / 8; grid-row: 2; --tilt: .8deg; z-index: 3; margin-top: clamp(-4rem, -3vw, -2rem); }
+.story.s4 { grid-column: 8 / 13; grid-row: 2; --tilt: -2.1deg; z-index: 2; margin-top: clamp(2rem, 6vw, 5rem); }
+.story .art { position: relative; height: clamp(170px, 22vw, 250px); border-bottom: 2.5px solid var(--ink); overflow: clip; }
+.art-label {
+  position: absolute; left: .9rem; bottom: .8rem;
+  background: var(--bone); border: 1.5px solid var(--ink);
+  padding: .2em .6em; font-size: .64rem; rotate: -2deg;
+}
+.dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, var(--dotcol, var(--ink)) var(--dot), transparent calc(var(--dot) + .5px));
+  background-size: 9px 9px;
+  -webkit-mask-image: linear-gradient(125deg, rgba(0,0,0,.85), transparent 62%);
+  mask-image: linear-gradient(125deg, rgba(0,0,0,.85), transparent 62%);
+  transition: --dot .6s var(--ease-spring);
+}
+.story:hover .dots { --dot: 2.2px; }
+.art-a {
+  background:
+    radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--bone) 38%, transparent) 0 44px, transparent 45px),
+    linear-gradient(150deg, var(--verm) 5%, var(--verm-deep) 58%, var(--black) 135%);
+}
+.art-a .dots { --dotcol: var(--bone); }
+.art-b {
+  background:
+    radial-gradient(circle at 33% 40%, var(--verm) 0 27%, transparent 28%),
+    radial-gradient(circle at 60% 62%, var(--klein) 0 31%, transparent 32%),
+    var(--bone-deep);
+  background-blend-mode: multiply;
+}
+.art-c {
+  background:
+    radial-gradient(circle at 72% 30%, var(--ink) 0 19%, transparent 20%),
+    repeating-linear-gradient(0deg, var(--klein) 0 6px, color-mix(in srgb, var(--klein) 70%, var(--bone)) 6px 12px);
+}
+.art-c .dots { --dotcol: var(--bone); }
+.art-d {
+  background:
+    linear-gradient(var(--ink), var(--ink)) 80% 24% / 32% 38% no-repeat,
+    repeating-linear-gradient(-45deg, var(--verm) 0 13px, var(--bone) 13px 27px);
+}
+.story .chip {
+  display: inline-block; margin: 1.1rem 0 0 1.4rem;
+  background: var(--ink); color: var(--bone);
+  padding: .25em .7em; font-size: .66rem; rotate: -1deg;
+}
+.story h3 { font-size: clamp(1.35rem, 2.3vw, 1.8rem); line-height: 1.05; padding: .7rem 1.4rem 0; }
+.story h3 a { text-decoration: none; }
+.story h3 a::after { content: ""; position: absolute; inset: 0; } /* stretched link */
+.story h3 a:focus-visible { outline-offset: 1px; }
+.story .byline { color: var(--ink-soft); padding: .55rem 1.4rem 0; font-size: .68rem; }
+.story .excerpt { padding: .8rem 1.4rem 0; color: var(--ink-soft); font-size: .95rem; }
+.story .more {
+  padding: .9rem 1.4rem 0; font-size: .72rem; font-weight: 600; color: var(--verm-deep);
+}
+.story:hover .more { text-decoration: underline; text-underline-offset: 3px; }
+
+/* full-bleed contact strip inside the wrapped column */
+.contact-strip {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  border-block: 2.5px solid var(--ink);
+  background: var(--bone-deep);
+  display: flex; align-items: stretch; overflow: clip;
+}
+.contact-strip > div { flex: 1 0 clamp(110px, 14vw, 180px); height: clamp(70px, 9vw, 120px); border-right: 2.5px solid var(--ink); }
+.cs-1 { background: repeating-linear-gradient(90deg, var(--klein) 0 10px, var(--bone) 10px 20px); }
+.cs-2 { background: radial-gradient(circle at 50% 50%, var(--verm) 0 32%, var(--bone) 33%); }
+.cs-3 { background: var(--ink); }
+.cs-4 { background: repeating-linear-gradient(-45deg, var(--verm) 0 9px, var(--bone) 9px 18px); }
+.cs-5 { background: radial-gradient(circle, var(--ink) 1.4px, transparent 1.8px) 0 0 / 9px 9px var(--bone); }
+.cs-6 { background: conic-gradient(from 90deg at 50% 50%, var(--klein) 0 25%, var(--bone) 0 50%, var(--verm) 0 75%, var(--ink) 0); }
+.cs-7 { background: linear-gradient(165deg, var(--klein), var(--klein-deep)); }
+.cs-8 { background: repeating-linear-gradient(0deg, var(--ink) 0 7px, var(--bone) 7px 15px); }
+
+/* cut line between sections */
+.cutline {
+  position: relative; border: 0; margin: 0;
+  border-top: 2px dashed var(--ink);
+}
+.cutline::before {
+  content: "✂"; position: absolute; top: -.78em; left: clamp(20px, 8vw, 90px);
+  background: var(--bone); padding-inline: .4em;
+  font-size: 1.1rem; line-height: 1; color: var(--ink);
+}
+
+/* ============================================================
+   MANIFESTO — the vermilion band
+   ============================================================ */
+.manifesto {
+  background: var(--verm); color: var(--black);
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  position: relative;
+}
+.manifesto::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 12px;
+  background: repeating-linear-gradient(90deg, var(--black) 0 22px, transparent 22px 44px);
+}
+.mani-kicker { color: var(--black); border-top: 2px solid var(--black); padding-top: .55rem; max-width: 30rem; }
+.manifesto h2 {
+  font-size: clamp(2.7rem, 7.5vw, 6rem);
+  text-transform: uppercase; line-height: .9; letter-spacing: -.045em;
+  margin-top: .6rem; rotate: -1deg; transform-origin: left center;
+  color: var(--black);
+}
+.mani-list {
+  list-style: none; margin: clamp(2rem, 5vw, 3.6rem) 0 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.6rem, 4vw, 3.6rem);
+}
+.mani-list li {
+  border-top: 2.5px solid var(--black);
+  padding: 1rem .2rem 1.7rem;
+  display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start;
+}
+.mani-list .num {
+  font-size: .8rem; font-weight: 600; color: var(--black);
+  border: 1.5px solid var(--black); padding: .2em .55em; rotate: -3deg; margin-top: .3rem;
+}
+.mani-list p {
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-weight: 800; line-height: 1.12; letter-spacing: -.02em;
+}
+.mani-list li:nth-child(odd) p { rotate: .5deg; }
+.mani-list li:nth-child(even) p { rotate: -.5deg; }
+.mani-foot { margin-top: clamp(1.6rem, 4vw, 2.8rem); color: var(--black); text-align: right; rotate: 1deg; }
+
+/* ============================================================
+   STICKY STACK — collage scroll depth
+   ============================================================ */
+.stack-section { padding-block: clamp(4rem, 7vw, 6rem) clamp(5rem, 8vw, 7rem); position: relative; }
+.stack-head { position: relative; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.stack-vert {
+  position: absolute; left: calc(-1 * clamp(2px, .8vw, 10px)); top: 110%;
+  writing-mode: vertical-rl; rotate: 180deg;
+  letter-spacing: .3em; font-size: .66rem; color: var(--ink-soft);
+}
+.stack { display: grid; gap: 0; }
+.panel {
+  position: sticky;
+  top: calc(86px + var(--peek, 0px));
+  min-height: min(82vh, 760px);
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  rotate: var(--tilt, 0deg);
+  padding: clamp(1.4rem, 3.5vw, 3rem);
+  display: flex; flex-direction: column;
+  background: var(--paper);
+}
+.panel-grid {
+  display: grid; grid-template-columns: auto 1.2fr 1fr;
+  gap: clamp(1.2rem, 3vw, 2.6rem); align-items: start; flex: 1;
+}
+.panel-no {
+  font-weight: 900; font-size: clamp(4rem, 9vw, 8rem); line-height: .85; letter-spacing: -.06em;
+}
+.panel h3 {
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  text-transform: uppercase; line-height: .95; letter-spacing: -.035em;
+  margin-top: .5rem; text-wrap: balance;
+}
+.panel-pp { font-size: .7rem; opacity: .85; }
+.panel-body p:not(.mono) { margin-top: 1rem; max-width: 36rem; font-size: clamp(.95rem, 1.3vw, 1.1rem); }
+.panel-tags { margin-top: 1.2rem; font-size: .68rem; opacity: .85; }
+.panel-art { min-height: clamp(160px, 22vw, 300px); border: 2.5px solid currentColor; align-self: stretch; position: relative; overflow: clip; }
+.panel-folio { margin-top: 1.6rem; border-top: 1.5px solid currentColor; padding-top: .7rem; display: flex; justify-content: space-between; gap: 1rem; font-size: .66rem; flex-wrap: wrap; }
+.panel.pa { --peek: 0px;  --tilt: -1deg;  z-index: 1; background: var(--paper); color: var(--ink); }
+.panel.pb { --peek: 16px; --tilt: 1.1deg; z-index: 2; background: var(--klein); color: var(--bone); border-color: var(--black); }
+.panel.pc { --peek: 32px; --tilt: -.7deg; z-index: 3; background: var(--verm); color: var(--black); border-color: var(--black); }
+.panel.pd { --peek: 48px; --tilt: .9deg;  z-index: 4; background: var(--ink); color: var(--bone); }
+.panel.pb .panel-art {
+  background:
+    radial-gradient(circle at 70% 25%, var(--bone) 0 18%, transparent 19%),
+    repeating-linear-gradient(-30deg, transparent 0 26px, color-mix(in srgb, var(--bone) 25%, transparent) 26px 28px),
+    var(--klein-deep);
+}
+.panel.pa .panel-art {
+  background:
+    linear-gradient(var(--verm), var(--verm)) 18% 80% / 38% 34% no-repeat,
+    radial-gradient(circle, var(--ink) 1.3px, transparent 1.7px) 0 0 / 9px 9px,
+    var(--bone-deep);
+}
+.panel.pc .panel-art {
+  background:
+    radial-gradient(circle at 30% 65%, var(--black) 0 22%, transparent 23%),
+    repeating-linear-gradient(90deg, transparent 0 30px, color-mix(in srgb, var(--black) 30%, transparent) 30px 32px),
+    var(--verm-deep);
+}
+.panel.pd .panel-art {
+  background:
+    radial-gradient(circle at 75% 70%, var(--verm) 0 20%, transparent 21%),
+    radial-gradient(circle, var(--bone) 1.2px, transparent 1.6px) 0 0 / 10px 10px,
+    var(--black);
+}
+.panel.pd a { color: var(--bone); }
+
+/* ============================================================
+   NUMBERS — social proof in display sizes
+   ============================================================ */
+.numbers { padding-block: clamp(3.5rem, 7vw, 6rem); position: relative; }
+.num-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  border-top: 2.5px solid var(--ink);
+}
+.num {
+  border-bottom: 2.5px solid var(--ink);
+  padding: clamp(1.2rem, 2.5vw, 2rem) clamp(.4rem, 1.5vw, 1.2rem) clamp(1.4rem, 3vw, 2.2rem);
+  position: relative;
+}
+.num + .num { border-left: 2.5px solid var(--ink); }
+.num dt { font-family: var(--font-mono); font-size: .66rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.num dd {
+  margin: .4rem 0 0; font-weight: 900; line-height: .9; letter-spacing: -.05em;
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+  font-variant-numeric: tabular-nums;
+}
+.num:nth-child(1) dd { color: var(--ink); rotate: -1.5deg; }
+.num:nth-child(2) dd { color: var(--verm); rotate: 1deg; }
+.num:nth-child(3) dd { color: var(--klein); rotate: -.8deg; }
+.num:nth-child(4) dd { color: var(--ink); rotate: 1.4deg; }
+.num-note { margin-top: 1.4rem; color: var(--ink-soft); rotate: -.6deg; max-width: 40rem; }
+
+/* ============================================================
+   SUBSCRIBE — the klein blue block
+   ============================================================ */
+.subscribe {
+  background: var(--klein); color: var(--bone);
+  padding-block: clamp(4rem, 8vw, 7rem);
+  position: relative;
+}
+.subscribe::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 12px;
+  background: repeating-linear-gradient(90deg, var(--bone) 0 22px, transparent 22px 44px);
+}
+.sub-kicker { border-top: 2px solid var(--bone); padding-top: .55rem; max-width: 34rem; }
+.subscribe h2 {
+  font-size: clamp(2.5rem, 6.6vw, 5.4rem);
+  text-transform: uppercase; line-height: .92; letter-spacing: -.045em;
+  margin-top: .6rem; max-width: 18ch;
+}
+.tiers-shell { container-type: inline-size; container-name: tiers; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 1rem); align-items: stretch; }
+.tier {
+  background: var(--paper); color: var(--ink);
+  border: 3px solid var(--black);
+  box-shadow: 6px 7px 0 var(--black);
+  padding: clamp(1.3rem, 2.5vw, 1.9rem);
+  rotate: var(--tilt, 0deg);
+  position: relative; display: flex; flex-direction: column;
+  transition: rotate .45s var(--ease-spring), transform .45s var(--ease-spring), box-shadow .45s var(--ease-spring);
+}
+.tier:hover { rotate: 0deg; transform: translateY(-6px); box-shadow: 10px 12px 0 var(--black); }
+.tier.t1 { --tilt: -1.6deg; }
+.tier.t2 { --tilt: .8deg; z-index: 2; margin-block: -1.2rem; background: var(--bone); }
+.tier.t3 { --tilt: 1.6deg; }
+.tier-flag {
+  position: absolute; top: -1rem; right: 1rem;
+  background: var(--verm); color: var(--bone);
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: .35em .8em; rotate: 3deg; border: 2px solid var(--black);
+}
+.tier h3 { font-size: 1.3rem; text-transform: uppercase; letter-spacing: -.02em; }
+.tier .price { font-weight: 900; font-size: clamp(2.4rem, 4vw, 3.2rem); letter-spacing: -.05em; line-height: 1; margin-top: .5rem; }
+.tier .price small { font-size: .35em; font-weight: 600; letter-spacing: 0; color: var(--ink-soft); }
+.tier ul { list-style: none; margin: 1.1rem 0 1.4rem; padding: 0; flex: 1; }
+.tier ul li {
+  font-size: .92rem; padding: .5rem 0 .5rem 1.5rem; position: relative;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.tier ul li::before { content: "✕"; position: absolute; left: 0; color: var(--verm); font-weight: 700; }
+.tier .btn { align-self: flex-start; }
+
+.sub-form { margin-top: clamp(3rem, 6vw, 4.5rem); max-width: 46rem; }
+.sub-form > label { display: block; margin-bottom: .8rem; }
+.sub-row { display: flex; gap: .9rem; flex-wrap: wrap; }
+.sub-row input {
+  flex: 1 1 240px; min-width: 0;
+  font-family: var(--font-mono); font-size: .95rem;
+  padding: .9em 1.1em;
+  border: 2.5px solid var(--black); background: var(--paper); color: var(--ink);
+  box-shadow: 5px 6px 0 var(--black);
+  rotate: -.6deg;
+  transition: rotate .35s var(--ease-spring), box-shadow .35s var(--ease-spring);
+}
+.sub-row input::placeholder { color: var(--ink-soft); opacity: .75; }
+/* :has() — the whole form leans in when the field is focused */
+.sub-form:has(input:focus-visible) .sub-row input { rotate: 0deg; box-shadow: 8px 9px 0 var(--black); }
+.sub-row input:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+.sub-note {
+  display: inline-block; margin-top: 1.2rem;
+  background: var(--bone); color: var(--ink);
+  border: 2px solid var(--black); box-shadow: 4px 5px 0 var(--black);
+  padding: .7em 1em; rotate: -1deg;
+  opacity: 1; translate: 0 0;
+  transition: opacity .5s var(--ease-out), translate .5s var(--ease-spring);
+}
+.sub-note.is-error { border-color: var(--verm); color: var(--verm-deep); }
+@starting-style {
+  .sub-note { opacity: 0; translate: 0 14px; }
+}
+.sub-fine { margin-top: 1.2rem; font-size: .64rem; opacity: .85; }
+
+/* ============================================================
+   FOOTER — the colophon
+   ============================================================ */
+.colophon {
+  background: var(--ink); color: var(--bone);
+  padding-block: clamp(3.5rem, 7vw, 6rem) 7rem;
+  position: relative; overflow: clip;
+}
+.foot-word {
+  font-weight: 900; line-height: .8; letter-spacing: -.06em;
+  font-size: clamp(3.4rem, 16.5vw, 14.5rem);
+  text-transform: uppercase; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--bone) 55%, transparent);
+  rotate: -1deg; margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .foot-word { color: color-mix(in srgb, var(--bone) 22%, transparent); }
+}
+.foot-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.6rem, 4vw, 3rem);
+  border-top: 1.5px solid color-mix(in srgb, var(--bone) 40%, transparent);
+  padding-top: clamp(1.6rem, 3vw, 2.5rem);
+}
+.foot-grid h3 { font-family: var(--font-mono); font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--verm); }
+.colophon .foot-grid h3 { color: #FF6B4F; }
+.foot-grid ul { list-style: none; margin: .9rem 0 0; padding: 0; font-size: .92rem; line-height: 1.9; }
+.foot-grid ul .mono { font-size: .68rem; color: color-mix(in srgb, var(--bone) 70%, var(--ink)); }
+.foot-legal {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;
+  border-top: 1.5px solid color-mix(in srgb, var(--bone) 40%, transparent);
+  padding-top: 1.4rem; font-size: .64rem;
+}
+.foot-legal .rot { rotate: -1deg; display: inline-block; }
+.foot-barcode { background: var(--bone); padding: 6px 8px 4px; width: 110px; }
+
+/* ---------- gallery pill ---------- */
+.gallery-pill {
+  position: fixed; left: 14px; bottom: 14px; z-index: 999;
+  font-family: var(--font-mono); font-size: .74rem; font-weight: 600;
+  letter-spacing: .07em; text-transform: uppercase; text-decoration: none;
+  background: var(--ink); color: var(--bone);
+  border: 2px solid var(--bone);
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 55%, transparent), 0 0 0 2px var(--ink);
+  padding: .55em 1em; rotate: -2deg;
+  transition: rotate .35s var(--ease-spring), background-color .25s, translate .25s var(--ease-spring);
+}
+.gallery-pill:hover { rotate: 0deg; background: var(--verm); translate: 0 -2px; }
+.gallery-pill:focus-visible { outline: 3px solid var(--verm); outline-offset: 3px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@container tiers (max-width: 740px) {
+  .tiers { grid-template-columns: 1fr; }
+  .tier { --tilt: 0deg; }
+  .tier.t2 { margin-block: 0; }
+}
+/* fallback if container queries are unsupported */
+@supports not (container-type: inline-size) {
+  @media (max-width: 860px) {
+    .tiers { grid-template-columns: 1fr; }
+    .tier.t2 { margin-block: 0; }
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero-cover { grid-column: 6 / 13; }
+  .stamp { right: 8%; top: clamp(3.5rem, 9vw, 6rem); }
+  .panel-grid { grid-template-columns: auto 1fr; }
+  .panel-art { grid-column: 1 / -1; min-height: clamp(140px, 20vw, 220px); }
+}
+
+@media (max-width: 768px) {
+  .hero-grid { display: flex; flex-direction: column; }
+  .hero-title .l2 { margin-left: 8vw; }
+  .hero-cover { margin-top: 2.2rem; min-height: 340px; rotate: 1.2deg; }
+  .hero-deck { margin-top: 2rem; rotate: 0deg; }
+  .hero-caption { text-align: left; margin-top: 1.4rem; }
+  .hero-vert { display: none; }
+  .stamp { width: 84px; top: auto; bottom: -8px; right: 6%; }
+  .story-grid { display: flex; flex-direction: column; gap: 2.2rem; }
+  .story.s1, .story.s2, .story.s3, .story.s4 { margin-top: 0; }
+  .story.s2 { --tilt: 1deg; }
+  .story.s3 { --tilt: -.8deg; }
+  .mani-list { grid-template-columns: 1fr; }
+  .panel { min-height: 0; top: 72px; }
+  .panel-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+  .panel-no { font-size: 3.4rem; }
+  .num-grid { grid-template-columns: 1fr 1fr; }
+  .num:nth-child(odd) { border-left: 0 !important; }
+  .num:nth-child(3) { border-left: 0; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .mast-issue { display: none; }
+  .mast-grid { gap: .7rem 1rem; }
+  .mast-nav { margin-left: 0; }
+  .hero-title { font-size: clamp(2.7rem, 14.5vw, 3.4rem); }
+  .cover-no { font-size: 6.4rem; }
+  .num-grid { grid-template-columns: 1fr; }
+  .num + .num { border-left: 0; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .ticker-track { font-size: .68rem; }
+}
+
+/* ============================================================
+   REDUCED MOTION — calm everything down
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .ticker-track { animation: none !important; transform: none; flex-wrap: wrap; }
+  .ticker-track > span:last-child { display: none; }
+  .stamp-rotor { animation: none !important; }
+  .story:hover, .tier:hover { transform: none; }
+}
+
+@media print {
+  .masthead, .gallery-pill, .skip-link { position: static; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap mast-grid">
+    <a class="wordmark" href="#top" aria-label="Offcut — back to top">OFF<span class="cut">CUT</span></a>
+    <p class="mast-issue mono" aria-hidden="true">Issue 07 — June 2026</p>
+    <nav class="mast-nav" aria-label="Primary">
+      <a href="#stories">Stories</a>
+      <a href="#manifesto">Manifesto</a>
+      <a href="#issue">Inside №7</a>
+      <a href="#numbers">Numbers</a>
+      <a class="mast-cta" href="#subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <p class="hero-kicker mono">Vol. III — <strong>Issue 07</strong> — June 2026 · An independent magazine about ink, paper &amp; stubbornness</p>
+
+      <h1 class="hero-title" id="hero-title">
+        <span class="line l1">Print is</span>
+        <span class="line l2 outline-ink">dead<span class="punct">.</span></span>
+        <span class="line l3">Long live <em>print.</em></span>
+      </h1>
+
+      <div class="hero-cover reveal" aria-hidden="true">
+        <span class="cover-tag mono">Offcut — The Paper Issue</span>
+        <span class="cover-no">07</span>
+        <div class="cover-dots"></div>
+        <span class="cover-sticker">New</span>
+        <svg class="cover-barcode" viewBox="0 0 100 34" aria-hidden="true">
+          <g fill="#1B1B1B">
+            <rect x="2" y="0" width="3" height="26"/><rect x="7" y="0" width="1.5" height="26"/>
+            <rect x="11" y="0" width="4" height="26"/><rect x="17" y="0" width="1.5" height="26"/>
+            <rect x="21" y="0" width="2.5" height="26"/><rect x="26" y="0" width="5" height="26"/>
+            <rect x="33" y="0" width="1.5" height="26"/><rect x="37" y="0" width="3" height="26"/>
+            <rect x="42" y="0" width="1.5" height="26"/><rect x="46" y="0" width="4.5" height="26"/>
+            <rect x="53" y="0" width="2" height="26"/><rect x="57" y="0" width="1.5" height="26"/>
+            <rect x="61" y="0" width="4" height="26"/><rect x="67" y="0" width="2" height="26"/>
+            <rect x="71" y="0" width="1.5" height="26"/><rect x="75" y="0" width="3.5" height="26"/>
+            <rect x="81" y="0" width="2" height="26"/><rect x="85" y="0" width="4.5" height="26"/>
+            <rect x="92" y="0" width="2" height="26"/><rect x="96" y="0" width="2.5" height="26"/>
+          </g>
+          <text x="50" y="33" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.5" fill="#1B1B1B">ISSN 2761-0708</text>
+        </svg>
+        <span class="cover-price mono">$18 / £14 / ¥2400</span>
+      </div>
+
+      <p class="hero-deck reveal">Offcut is a quarterly magazine about the people who still put ink on paper — phototypesetters, riso nerds, zine librarians, and the gloriously unemployable. 124 pages. Zero ads. Mailed flat, never folded.</p>
+
+      <div class="hero-cta reveal">
+        <a class="btn btn-verm" href="#issue">Read Issue 07 ↓</a>
+        <a class="btn" href="#manifesto">The Manifesto</a>
+      </div>
+
+      <p class="hero-caption mono reveal">Fig. 01 — The cover, painted entirely in CSS gradients. No photographs were harmed.</p>
+
+      <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+        <g class="stamp-rotor">
+          <circle class="ring" cx="60" cy="60" r="58"/>
+          <circle class="inner-ring" cx="60" cy="60" r="33"/>
+          <defs>
+            <path id="stamp-circle" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/>
+          </defs>
+          <text class="stamp-type">
+            <textPath href="#stamp-circle" startOffset="0">INDEPENDENT · UNSPONSORED · SINCE 2019 ·</textPath>
+          </text>
+        </g>
+        <text class="stamp-no" x="60" y="71" text-anchor="middle">№7</text>
+      </svg>
+
+      <p class="hero-vert mono" aria-hidden="true">Independent — Unsponsored — Unreasonable</p>
+    </div>
+  </section>
+
+  <!-- ============ TICKER ============ -->
+  <section class="ticker" aria-label="Issue announcements">
+    <p class="sr-only">Issue 07 ships June 24. 124 pages, zero ads, riso printed on recycled stock, stapled by hand in Rotterdam and Brooklyn.</p>
+    <div class="ticker-track" aria-hidden="true">
+      <span>&nbsp;Issue 07 ships June 24 <span class="sep">●</span> Print is dead <span class="sep">●</span> Long live print <span class="sep">●</span> 124 pages <span class="sep">●</span> 0 ads <span class="sep">●</span> Riso on recycled stock <span class="sep">●</span> Stapled by hand in Rotterdam &amp; Brooklyn <span class="sep">●</span> Nothing aligns <span class="sep">●</span> Everything works <span class="sep">●</span></span>
+      <span>&nbsp;Issue 07 ships June 24 <span class="sep">●</span> Print is dead <span class="sep">●</span> Long live print <span class="sep">●</span> 124 pages <span class="sep">●</span> 0 ads <span class="sep">●</span> Riso on recycled stock <span class="sep">●</span> Stapled by hand in Rotterdam &amp; Brooklyn <span class="sep">●</span> Nothing aligns <span class="sep">●</span> Everything works <span class="sep">●</span></span>
+    </div>
+  </section>
+
+  <!-- ============ STORIES ============ -->
+  <section id="stories" class="stories" aria-labelledby="stories-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-folio mono">PP. 012–081 / From the current issue / Reprinted with attitude</p>
+        <h2 class="sec-title" id="stories-title">Featured <span class="outline-ink">stories</span></h2>
+        <span class="sec-big" aria-hidden="true">07</span>
+      </header>
+
+      <div class="story-grid">
+        <article class="story s1 reveal">
+          <div class="art art-a" aria-hidden="true">
+            <div class="dots"></div>
+            <span class="art-label mono">Duotone / Verm + Ink</span>
+          </div>
+          <p class="chip mono">Process — 24 min</p>
+          <h3><a href="#issue">The last phototypesetter in Brooklyn</a></h3>
+          <p class="byline mono">By Mara Quist · pp. 012–023</p>
+          <p class="excerpt">Dot Calloway has set type with light since 1979. Her Linotron 202 has outlived four landlords, two recessions, and every client who told her the machine was obsolete. We spent a week in the back of her shop on Meserole Street, where the air smells like fixer and the future keeps losing.</p>
+          <p class="more mono">Read the excerpt →</p>
+        </article>
+
+        <article class="story s2 reveal">
+          <div class="art art-b" aria-hidden="true">
+            <span class="art-label mono">Riso / 2-color multiply</span>
+          </div>
+          <p class="chip mono">Criticism — 16 min</p>
+          <h3><a href="#issue">Risograph capitalism</a></h3>
+          <p class="byline mono">By Theo Adjei · pp. 048–055</p>
+          <p class="excerpt">Every venture-backed coffee brand now ships with crooked type and two-colour grain. The aesthetic of broke has become a luxury good. Theo Adjei on what happens when the look of resistance gets a procurement budget — and what the co-ops who invented it do next.</p>
+          <p class="more mono">Read the excerpt →</p>
+        </article>
+
+        <article class="story s3 reveal">
+          <div class="art art-c" aria-hidden="true">
+            <div class="dots"></div>
+            <span class="art-label mono">Scanline / Klein</span>
+          </div>
+          <p class="chip mono">Essay — 11 min</p>
+          <h3><a href="#issue">Margins of error</a></h3>
+          <p class="byline mono">By June Okafor · pp. 036–041</p>
+          <p class="excerpt">A love letter to misregistration: the cyan ghost behind a headline, the crop mark that made it to press, the page where the ink ran out mid-sentence. June Okafor argues the slippage is the signature — proof that a human being stood at the machine.</p>
+          <p class="more mono">Read the excerpt →</p>
+        </article>
+
+        <article class="story s4 reveal">
+          <div class="art art-d" aria-hidden="true">
+            <span class="art-label mono">Stripe / Offset</span>
+          </div>
+          <p class="chip mono">Field notes — 9 min</p>
+          <h3><a href="#issue">Dead Media Club: fax poetry</a></h3>
+          <p class="byline mono">By the editors · pp. 064–071</p>
+          <p class="excerpt">Somewhere between Osaka and Helsinki, forty-one poets are faxing each other one stanza a day. We joined the loop for a month. Our machine is out of toner and we have never felt more alive.</p>
+          <p class="more mono">Read the excerpt →</p>
+        </article>
+      </div>
+
+      <!-- full-bleed contact sheet breaks out of the column -->
+      <div class="contact-strip bleed" aria-hidden="true">
+        <div class="cs-1"></div><div class="cs-2"></div><div class="cs-3"></div><div class="cs-4"></div>
+        <div class="cs-5"></div><div class="cs-6"></div><div class="cs-7"></div><div class="cs-8"></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="cutline" aria-hidden="true">
+
+  <!-- ============ MANIFESTO ============ -->
+  <section id="manifesto" class="manifesto" aria-labelledby="manifesto-title">
+    <div class="wrap">
+      <p class="mani-kicker mono">Field guide — tape to studio wall — reprint freely</p>
+      <h2 id="manifesto-title">The Offcut <span class="outline-bone">manifesto</span></h2>
+      <ol class="mani-list">
+        <li class="reveal"><span class="num mono" aria-hidden="true">01</span><p>Nothing aligns. Everything works.</p></li>
+        <li class="reveal"><span class="num mono" aria-hidden="true">02</span><p>The grid is a rumor we refuse to confirm.</p></li>
+        <li class="reveal"><span class="num mono" aria-hidden="true">03</span><p>White space isn't empty. It's shouting.</p></li>
+        <li class="reveal"><span class="num mono" aria-hidden="true">04</span><p>A misprint is a fingerprint. Keep it.</p></li>
+        <li class="reveal"><span class="num mono" aria-hidden="true">05</span><p>If it looks safe, tear it up and start again.</p></li>
+        <li class="reveal"><span class="num mono" aria-hidden="true">06</span><p>Ship the offcut. Frame the proof.</p></li>
+      </ol>
+      <p class="mani-foot mono">Signed in ink — the editors, June 2026</p>
+    </div>
+  </section>
+
+  <!-- ============ STICKY STACK ============ -->
+  <section id="issue" class="stack-section" aria-labelledby="stack-title">
+    <div class="wrap">
+      <header class="sec-head stack-head">
+        <p class="sec-folio mono">PP. 014–081 / Scroll: each spread lands on the last</p>
+        <h2 class="sec-title" id="stack-title">Inside <span class="outline-ink">Issue 07</span></h2>
+        <p class="stack-vert mono" aria-hidden="true">The Paper Issue — collated by hand</p>
+      </header>
+
+      <div class="stack">
+        <article class="panel pa">
+          <div class="panel-grid">
+            <span class="panel-no" aria-hidden="true">01</span>
+            <div class="panel-body">
+              <p class="panel-pp mono">Spread 01 — pp. 014–029</p>
+              <h3>The pressroom at 3 a.m.</h3>
+              <p>Sixteen pages inside Drukkerij Vos in Ghent, where the night shift runs a 1972 Heidelberg by feel and the coffee is older than the apprentices. Shot on whatever was lying around; printed in two inks because that's what was mixed.</p>
+              <p class="panel-tags mono">Photo essay · Ghent · 16 pages · 2 inks</p>
+            </div>
+            <div class="panel-art" aria-hidden="true"></div>
+          </div>
+          <p class="panel-folio mono"><span>Offcut №7 — Inside the issue</span><span>Fold A / Sig. 2</span></p>
+        </article>
+
+        <article class="panel pb on-blue">
+          <div class="panel-grid">
+            <span class="panel-no" aria-hidden="true">02</span>
+            <div class="panel-body">
+              <p class="panel-pp mono">Spread 02 — pp. 030–047</p>
+              <h3>Four thousand typefaces, one apartment</h3>
+              <p>Type archivist Hana Mori keeps the largest private collection of phototype film in Asia under her bed, "in case digital stops working." We talk hoarding, licensing, the ethics of revival — and the one face she refuses to show anyone.</p>
+              <p class="panel-tags mono">Interview · Osaka · 18 pages · 1 secret</p>
+            </div>
+            <div class="panel-art" aria-hidden="true"></div>
+          </div>
+          <p class="panel-folio mono"><span>Offcut №7 — Inside the issue</span><span>Fold B / Sig. 3</span></p>
+        </article>
+
+        <article class="panel pc">
+          <div class="panel-grid">
+            <span class="panel-no" aria-hidden="true">03</span>
+            <div class="panel-body">
+              <p class="panel-pp mono">Spread 03 — pp. 048–063</p>
+              <h3>Risograph capitalism, extended cut</h3>
+              <p>The essay everyone screenshotted, plus replies from nine print co-ops in six countries. Includes the pricing spreadsheet a certain beverage conglomerate would prefer you didn't see, reproduced at actual size.</p>
+              <p class="panel-tags mono">Criticism · Worldwide · 16 pages · 9 replies</p>
+            </div>
+            <div class="panel-art" aria-hidden="true"></div>
+          </div>
+          <p class="panel-folio mono"><span>Offcut №7 — Inside the issue</span><span>Fold C / Sig. 4</span></p>
+        </article>
+
+        <article class="panel pd">
+          <div class="panel-grid">
+            <span class="panel-no" aria-hidden="true">04</span>
+            <div class="panel-body">
+              <p class="panel-pp mono">Spread 04 — pp. 064–081</p>
+              <h3>The offcuts</h3>
+              <p>Everything that fell off the cutting table: outtakes, kill fees, a recipe for wheatpaste, an apology to a kerning pair we wronged in Issue 04, and a misprint poster you can tear out, frame, and lie about finding in a flea market.</p>
+              <p class="panel-tags mono">Miscellany · The bin · 18 pages · 1 tear-out</p>
+            </div>
+            <div class="panel-art" aria-hidden="true"></div>
+          </div>
+          <p class="panel-folio mono"><span>Offcut №7 — Inside the issue</span><span>Fold D / Sig. 5 — END</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <hr class="cutline" aria-hidden="true">
+
+  <!-- ============ NUMBERS ============ -->
+  <section id="numbers" class="numbers" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="sec-folio mono">Audited by no one / Sworn on a stack of back issues</p>
+        <h2 class="sec-title" id="numbers-title">By the <span class="outline-ink">numbers</span></h2>
+      </header>
+      <dl class="num-grid">
+        <div class="num reveal">
+          <dt>Pages per issue</dt>
+          <dd><span data-count="124">124</span></dd>
+        </div>
+        <div class="num reveal">
+          <dt>Advertisements, ever</dt>
+          <dd>0</dd>
+        </div>
+        <div class="num reveal">
+          <dt>Contributors in №7</dt>
+          <dd><span data-count="38">38</span></dd>
+        </div>
+        <div class="num reveal">
+          <dt>Copies, hand-numbered</dt>
+          <dd><span data-count="11200">11,200</span></dd>
+        </div>
+      </dl>
+      <p class="num-note mono reveal">Also: 26 stockists in 14 cities, 4 ink colours per year, 1 Heidelberg with a name (Brigitte), and 0 plans to pivot to video.</p>
+    </div>
+  </section>
+
+  <!-- ============ SUBSCRIBE ============ -->
+  <section id="subscribe" class="subscribe on-blue" aria-labelledby="subscribe-title">
+    <div class="wrap">
+      <p class="sub-kicker mono">Subscriptions open — Issue 07 ships June 24, 2026</p>
+      <h2 id="subscribe-title">Paper in your mailbox. <span class="outline-bone">Four times a year.</span></h2>
+
+      <div class="tiers-shell">
+        <div class="tiers">
+          <article class="tier t1 reveal">
+            <h3>Newsstand</h3>
+            <p class="price">$18 <small>/ single issue</small></p>
+            <ul>
+              <li>Issue 07, mailed flat in a board envelope</li>
+              <li>The tear-out misprint poster</li>
+              <li>No commitment. We get it.</li>
+            </ul>
+            <a class="btn" href="#sub-email">Buy №7 →</a>
+          </article>
+
+          <article class="tier t2 reveal">
+            <span class="tier-flag" aria-hidden="true">Most popular</span>
+            <h3>Annual</h3>
+            <p class="price">$58 <small>/ four issues</small></p>
+            <ul>
+              <li>Issues 07–10, before stockists get them</li>
+              <li>The Offcuts envelope: test prints &amp; misprints</li>
+              <li>Subscriber-only riso print each quarter</li>
+              <li>Best per-page deal, by a wide margin</li>
+            </ul>
+            <a class="btn btn-verm" href="#sub-email">Subscribe →</a>
+          </article>
+
+          <article class="tier t3 reveal">
+            <h3>Patron</h3>
+            <p class="price">$140 <small>/ year</small></p>
+            <ul>
+              <li>Everything in Annual</li>
+              <li>Hand-numbered misprint archive folder</li>
+              <li>Your name set in the colophon of №8</li>
+              <li>Standing 10% at the Offcut print shop</li>
+            </ul>
+            <a class="btn" href="#sub-email">Become a patron →</a>
+          </article>
+        </div>
+      </div>
+
+      <form class="sub-form" action="#subscribe">
+        <label class="mono" for="sub-email">Or just get the free monthly Offcuts letter</label>
+        <div class="sub-row">
+          <input id="sub-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="you@somewhere.press">
+          <button class="btn btn-verm" type="submit">Sign me up</button>
+        </div>
+        <p class="sub-note mono" id="sub-status" role="status" aria-live="polite" hidden></p>
+        <p class="sub-fine mono">No spam. No tracking pixels. Unsubscribe by carrier pigeon if you must.</p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="colophon" aria-label="Colophon">
+  <div class="wrap">
+    <p class="foot-word" aria-hidden="true">Offcut</p>
+    <div class="foot-grid">
+      <div>
+        <h3>Masthead</h3>
+        <ul>
+          <li>Lena Voss — editor-in-chief</li>
+          <li>Ezra Okonkwo — art director</li>
+          <li>Marguerite Bell — production</li>
+          <li>Brigitte — Heidelberg, 1972</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Stockists</h3>
+        <ul>
+          <li>Brooklyn — Printed Matter</li>
+          <li>London — magCulture</li>
+          <li>Tokyo — Daikanyama T-Site</li>
+          <li>Melbourne — Perimeter Books</li>
+          <li class="mono">+ 22 more, ask your local shop</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Write to us</h3>
+        <ul>
+          <li>hello at offcut dot press</li>
+          <li>Submissions open July 1</li>
+          <li>Pitches: 100 words max,</li>
+          <li>typed, ideally typewritten</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Plumbing</h3>
+        <ul class="mono">
+          <li>ISSN 2761-0708</li>
+          <li>Printed by Drukkerij Vos, Ghent</li>
+          <li>Set in Archivo &amp; IBM Plex Mono</li>
+          <li>Munken Print White 90gsm</li>
+          <li>Saddle-stitched, slightly crooked</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-legal mono">
+      <span class="rot">© 2026 Offcut Press Co-op — a fictional magazine for a theme demo</span>
+      <span>Nothing aligns. Everything works.</span>
+      <svg class="foot-barcode" viewBox="0 0 100 26" aria-hidden="true">
+        <g fill="#1B1B1B">
+          <rect x="2" y="0" width="2.5" height="26"/><rect x="7" y="0" width="1.5" height="26"/>
+          <rect x="11" y="0" width="4" height="26"/><rect x="18" y="0" width="2" height="26"/>
+          <rect x="23" y="0" width="1.5" height="26"/><rect x="27" y="0" width="5" height="26"/>
+          <rect x="35" y="0" width="2" height="26"/><rect x="39" y="0" width="3" height="26"/>
+          <rect x="45" y="0" width="1.5" height="26"/><rect x="49" y="0" width="4.5" height="26"/>
+          <rect x="56" y="0" width="2" height="26"/><rect x="61" y="0" width="1.5" height="26"/>
+          <rect x="65" y="0" width="3.5" height="26"/><rect x="71" y="0" width="2" height="26"/>
+          <rect x="75" y="0" width="4.5" height="26"/><rect x="82" y="0" width="1.5" height="26"/>
+          <rect x="86" y="0" width="3" height="26"/><rect x="91" y="0" width="2" height="26"/>
+          <rect x="95" y="0" width="3" height="26"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  'use strict';
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (err) { reduceMotion = false; }
+
+  /* 1 — masthead grows a hard shadow once the page scrolls */
+  var masthead = document.querySelector('.masthead');
+  if (masthead) {
+    var setScrolled = function () {
+      masthead.classList.toggle('is-scrolled', (window.scrollY || 0) > 16);
+    };
+    window.addEventListener('scroll', setScrolled, { passive: true });
+    setScrolled();
+  }
+
+  /* 2 — count-up on the numbers (text is already correct without JS) */
+  var counters = document.querySelectorAll('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window && !reduceMotion) {
+    var animateCount = function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      if (isNaN(target)) { return; }
+      var duration = 1400;
+      var startTime = null;
+      var step = function (now) {
+        if (startTime === null) { startTime = now; }
+        var p = Math.min((now - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var value = Math.round(target * eased);
+        el.textContent = value.toLocaleString('en-US');
+        if (p < 1) { window.requestAnimationFrame(step); }
+      };
+      window.requestAnimationFrame(step);
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          io.unobserve(entry.target);
+          animateCount(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { io.observe(el); });
+  }
+
+  /* 3 — the stamp pops when poked */
+  var stamp = document.querySelector('.stamp');
+  if (stamp && !reduceMotion) {
+    stamp.addEventListener('click', function () {
+      stamp.classList.remove('is-spun');
+      /* force reflow so the animation can restart */
+      void stamp.getBoundingClientRect();
+      stamp.classList.add('is-spun');
+    });
+  }
+
+  /* 4 — newsletter form: never submits, always replies */
+  var form = document.querySelector('.sub-form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      var status = document.getElementById('sub-status');
+      if (!status) { return; }
+      var value = (input && typeof input.value === 'string') ? input.value.trim() : '';
+      var looksLikeEmail = value.indexOf('@') > 0 && value.indexOf('@') < value.length - 1;
+      if (!looksLikeEmail) {
+        status.textContent = 'That address looks smudged — try re-inking it.';
+        status.classList.add('is-error');
+      } else {
+        status.textContent = 'Set in type. The Offcuts letter arrives the first Monday of each month.';
+        status.classList.remove('is-error');
+        if (input) { input.value = ''; }
+      }
+      /* re-trigger @starting-style entry transition */
+      status.hidden = true;
+      void status.getBoundingClientRect();
+      status.hidden = false;
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

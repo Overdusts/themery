@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Pulse — team analytics that shows how your team really works. Focus time, meeting load and flow, without timers or surveillance.">
+<title>Pulse — Know how your team really works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PULSE — bento theme demo
+   Aesthetic: Apple-keynote bento grid, calm light surfaces
+   ============================================================ */
+
+:root {
+  --bg: #FAFAFA;
+  --cell: #FFFFFF;
+  --ink: #18181B;
+  --ink-soft: #3F3F46;
+  --muted: #52525B;
+  --faint: #A1A1AA;
+  --border: #E4E4E7;
+  --accent: #8B5CF6;
+  --accent-ink: #6D28D9;       /* AA-safe violet for small text */
+  --accent-soft: #EDE9FE;
+  --dark: #18181B;
+  --radius: 24px;
+  --shadow-lift: 0 14px 36px -16px rgba(24, 24, 27, .16), 0 4px 12px -6px rgba(24, 24, 27, .08);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.3, .42, 1);
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@supports (color: oklch(0% 0 0)) {
+  :root {
+    --accent: oklch(60.6% .219 292.7);
+    --accent-ink: oklch(48.8% .243 292.6);
+    --accent-soft: oklch(94.3% .029 294.6);
+  }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, .009 1.1%, .035 2.3%, .141 4.9%, .54 11.4%,
+      .75 15.2%, .892 19%, .991 23.2%, 1.041 27.6%, 1.06 32.7%,
+      1.052 39.2%, 1.014 53%, .999 64.4%, 1 100%);
+  }
+}
+
+@property --halo {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 40deg;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: 96px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: color-mix(in oklab, var(--accent) 24%, white); color: var(--ink); }
+
+img, svg { display: block; max-width: 100%; }
+
+h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 2000;
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 600;
+  padding: 10px 18px; border-radius: 999px; transition: top .2s var(--ease-out);
+}
+.skip-link:focus-visible { top: 14px; }
+
+.container { width: min(1180px, 100% - 48px); margin-inline: auto; }
+@media (max-width: 560px) { .container { width: calc(100% - 32px); } }
+
+section { scroll-margin-top: 90px; }
+
+/* ---------- shared text bits ---------- */
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; letter-spacing: .02em;
+  color: var(--accent-ink);
+  background: color-mix(in oklab, var(--accent) 10%, white);
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, white);
+  border-radius: 999px; padding: 6px 14px;
+}
+.eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+}
+
+.section-head { max-width: 640px; margin: 0 auto 56px; text-align: center; }
+.section-head h2 { font-size: clamp(1.85rem, 1.2rem + 2.6vw, 2.8rem); font-weight: 700; margin: 18px 0 14px; }
+.section-head p { color: var(--muted); font-size: 17px; }
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1;
+  border-radius: 999px; padding: 15px 26px; border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap;
+  transition: translate .3s var(--ease-spring), box-shadow .3s var(--ease-out),
+              background-color .2s ease, border-color .2s ease, scale .15s var(--ease-out);
+}
+.btn:active { scale: .965; }
+.btn--primary {
+  background: var(--ink); color: #fff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, .2);
+}
+.btn--primary:hover { translate: 0 -2px; box-shadow: 0 10px 22px -10px rgba(24, 24, 27, .45); }
+.btn--accent {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, white), var(--accent-ink));
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(109, 40, 217, .35), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn--accent:hover { translate: 0 -2px; box-shadow: 0 12px 26px -10px rgba(109, 40, 217, .55), inset 0 1px 0 rgba(255,255,255,.22); }
+.btn--ghost {
+  background: var(--cell); color: var(--ink); border-color: var(--border);
+}
+.btn--ghost:hover { translate: 0 -2px; border-color: var(--faint); box-shadow: var(--shadow-lift); }
+.btn--sm { padding: 10px 18px; font-size: 14px; }
+
+/* ---------- nav ---------- */
+
+.nav {
+  position: sticky; top: 0; z-index: 900;
+  background: rgba(250, 250, 250, .97);
+  border-bottom: 1px solid transparent;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .nav {
+    background: color-mix(in oklab, var(--bg) 76%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+  }
+}
+.nav.is-scrolled { border-color: var(--border); box-shadow: 0 6px 24px -18px rgba(24, 24, 27, .25); }
+.nav__inner {
+  display: flex; align-items: center; gap: 32px; height: 68px;
+}
+.nav__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), var(--accent-ink));
+  box-shadow: 0 2px 8px -2px rgba(109, 40, 217, .5);
+}
+.nav__links { display: flex; align-items: center; gap: 4px; margin-inline: auto; }
+.nav__links a {
+  position: relative; font-size: 14.5px; font-weight: 500; color: var(--muted);
+  padding: 8px 14px; border-radius: 999px;
+  transition: color .2s ease, background-color .2s ease;
+}
+.nav__links a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.nav__actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.link-quiet { font-size: 14.5px; font-weight: 500; color: var(--muted); transition: color .2s ease; }
+.link-quiet:hover { color: var(--ink); }
+.nav__burger {
+  display: none; margin-left: auto;
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--cell); border: 1px solid var(--border); cursor: pointer;
+  flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+.nav__burger span {
+  width: 16px; height: 2px; border-radius: 2px; background: var(--ink);
+  transition: translate .25s var(--ease-out), rotate .25s var(--ease-out);
+}
+.nav--open .nav__burger span:first-child { translate: 0 3.5px; rotate: 45deg; }
+.nav--open .nav__burger span:last-child { translate: 0 -3.5px; rotate: -45deg; }
+
+@media (max-width: 840px) {
+  .nav__links {
+    position: absolute; inset: calc(100% + 8px) 16px auto 16px;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    background: var(--cell); border: 1px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: var(--shadow-lift);
+    display: none;
+  }
+  .nav--open .nav__links { display: flex; }
+  .nav__links a { padding: 12px 16px; font-size: 15px; }
+  .nav__actions .link-quiet { display: none; }
+  .nav__actions { margin-left: auto; }
+  .nav__burger { display: flex; }
+}
+@media (max-width: 480px) {
+  .nav__actions .btn { display: none; }
+}
+
+/* ---------- hero ---------- */
+
+.hero { padding: 88px 0 40px; text-align: center; }
+.hero__copy { max-width: 780px; margin: 0 auto 64px; }
+.hero__copy > * {
+  transition: opacity .9s var(--ease-out), translate .9s var(--ease-out);
+}
+.hero__copy > *:nth-child(2) { transition-delay: .08s; }
+.hero__copy > *:nth-child(3) { transition-delay: .16s; }
+.hero__copy > *:nth-child(4) { transition-delay: .24s; }
+@starting-style {
+  .hero__copy > * { opacity: 0; translate: 0 16px; }
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 1.6rem + 4.6vw, 4.4rem);
+  font-weight: 800; letter-spacing: -.038em;
+  margin: 22px 0 20px;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(92deg, var(--accent-ink), var(--accent) 55%, color-mix(in oklab, var(--accent) 60%, #ec4899));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent-ink);
+}
+.hero__sub { color: var(--muted); font-size: clamp(1.05rem, 1rem + .4vw, 1.25rem); max-width: 600px; margin: 0 auto 32px; }
+.hero__cta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.hero__fineprint { margin-top: 18px; font-size: 13px; color: var(--faint); }
+
+/* ---------- bento grid core ---------- */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(124px, auto);
+  gap: 16px;
+}
+.cell {
+  position: relative;
+  background: var(--cell);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 24px;
+  text-align: left;
+  transition: translate .3s var(--ease-spring), box-shadow .3s var(--ease-out), border-color .3s ease;
+}
+.cell:hover {
+  translate: 0 -4px;
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in oklab, var(--accent) 24%, var(--border));
+}
+.span-2x2 { grid-column: span 2; grid-row: span 2; }
+.span-2x1 { grid-column: span 2; }
+
+.cell-label {
+  font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+}
+.cell-pill {
+  font-size: 11.5px; font-weight: 600; color: var(--accent-ink);
+  background: var(--accent-soft); border-radius: 999px; padding: 3px 9px;
+  margin-left: auto;
+}
+
+/* --- featured dark cell --- */
+.cell--featured {
+  background: var(--dark);
+  border-color: #27272A;
+  color: #fff;
+  display: flex; flex-direction: column;
+  isolation: isolate;
+}
+.cell--featured::before {
+  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(420px 260px at 82% -10%, rgba(139, 92, 246, .42), transparent 68%),
+    radial-gradient(340px 240px at -8% 110%, rgba(139, 92, 246, .16), transparent 70%);
+}
+.cell--featured::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: conic-gradient(from var(--halo),
+    transparent 0turn, transparent .62turn,
+    rgba(167, 139, 250, .8) .78turn, transparent .92turn);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: .9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell--featured::after { animation: halo-spin 9s linear infinite; }
+}
+@keyframes halo-spin { to { --halo: 400deg; } }
+.cell--featured:hover { border-color: #3F3F46; }
+.live-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #A1A1AA; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #A78BFA; box-shadow: 0 0 10px 1px rgba(167, 139, 250, .9); }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: live-pulse 2.2s ease-in-out infinite; }
+}
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.featured-num {
+  font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); font-weight: 800; letter-spacing: -.035em;
+  line-height: 1.05; margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.featured-num small { font-size: .42em; font-weight: 600; color: #A78BFA; letter-spacing: 0; margin-left: 6px; }
+.featured-sub { color: #D4D4D8; font-size: 15px; margin-top: 8px; max-width: 38ch; }
+.featured-foot { color: #71717A; font-size: 12.5px; margin-top: 6px; }
+.ecg-wrap { margin-top: auto; padding-top: 18px; }
+.ecg-wrap svg { width: 100%; height: 64px; filter: drop-shadow(0 0 7px rgba(139, 92, 246, .55)); }
+.ecg-base { stroke: rgba(167, 139, 250, .28); }
+.ecg-run { stroke: #C4B5FD; stroke-dasharray: 170 830; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ecg-run { animation: ecg-flow 3.4s linear infinite; }
+}
+@keyframes ecg-flow { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+
+/* --- line chart cell --- */
+.cell--chart { display: flex; flex-direction: column; gap: 10px; }
+.chart-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+.chart-legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: baseline; }
+.chart-area { position: relative; flex: 1; min-height: 130px; }
+.chart-area svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-line {
+  stroke: var(--accent); stroke-width: 2.5; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+}
+.chart-grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
+.chart-dot { fill: var(--cell); stroke: var(--accent); stroke-width: 2.5; }
+
+/* --- compact stat cells --- */
+.cell--stat {
+  container-type: inline-size;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 20px 22px;
+}
+.stat-num {
+  font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.1rem;
+  font-size: clamp(1.7rem, 15cqi, 2.7rem);
+}
+.stat-num .stat-unit { font-size: .55em; font-weight: 700; color: var(--accent-ink); margin-left: 2px; }
+.stat-label { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.35; }
+.stat-delta { font-size: 12px; font-weight: 600; }
+.stat-delta.up { color: #15803D; }
+.stat-delta.down { color: var(--accent-ink); }
+
+/* --- integrations cell (container query restyles internals) --- */
+.cell--integrations {
+  container-type: inline-size;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 20px 22px;
+}
+.logo-grid {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px;
+  align-items: start;
+}
+.logo-tile { display: grid; justify-items: center; gap: 5px; }
+.logo-mark {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; color: #fff;
+  background: var(--lb, var(--ink));
+  border: 1px solid rgba(24, 24, 27, .06);
+  transition: translate .25s var(--ease-spring), box-shadow .25s var(--ease-out);
+}
+.logo-tile:hover .logo-mark { translate: 0 -3px; box-shadow: 0 8px 16px -8px rgba(24, 24, 27, .35); }
+.logo-name { font-size: 10.5px; font-weight: 500; color: var(--faint); }
+@container (max-width: 470px) {
+  .logo-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .logo-name { display: none; }
+  .logo-mark { width: 44px; height: 44px; }
+}
+
+/* --- testimonial cell --- */
+.cell--quote { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; justify-content: center; }
+.cell--quote blockquote { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+.cell--quote blockquote strong { color: var(--accent-ink); font-weight: 700; }
+.quote-author { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--av1, #8B5CF6), var(--av2, #6D28D9));
+}
+.quote-author b { color: var(--ink); font-weight: 600; }
+
+/* --- weekday bars cell --- */
+.cell--bars { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; }
+.bars { display: flex; align-items: flex-end; gap: 7px; flex: 1; min-height: 34px; }
+.bars i {
+  flex: 1; border-radius: 4px 4px 2px 2px; height: var(--h, 50%);
+  background: color-mix(in oklab, var(--accent) 28%, white);
+  transform-origin: bottom;
+  transition: scale .35s var(--ease-spring), background-color .3s ease;
+}
+.bars i.is-peak { background: var(--accent); }
+.cell--bars:hover .bars i { scale: 1 1.12; }
+.cell--bars:hover .bars i:nth-child(2n) { transition-delay: .05s; }
+.cell--bars:hover .bars i:nth-child(3n) { transition-delay: .09s; }
+
+/* --- donut cell --- */
+.cell--donut { display: flex; align-items: center; gap: 16px; padding: 20px 22px; }
+.donut {
+  width: 62px; height: 62px; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--accent) 0 23%, color-mix(in oklab, var(--accent) 13%, white) 23% 100%);
+  display: grid; place-items: center;
+}
+.donut__hole {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--cell);
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.donut-meta { display: grid; gap: 2px; }
+
+/* ---------- per-cell scroll reveal (progressive) ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(28px) scale(.975); }
+  to   { opacity: 1; transform: none; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chart-line.draws {
+      animation: line-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+@keyframes line-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ---------- trusted-by strip ---------- */
+
+.logos { padding: 72px 0 28px; }
+.logos p { text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--faint); margin-bottom: 28px; }
+.logos ul {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 18px 48px;
+}
+.logos li {
+  font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: #B9B9C0;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: color .25s ease;
+}
+.logos li:hover { color: var(--muted); }
+.logos li span[aria-hidden] { font-size: 16px; }
+
+/* ---------- features bento ---------- */
+
+.features { padding: 110px 0; }
+.bento--features { grid-auto-rows: auto; }
+.bento--features .cell { min-height: 224px; display: flex; flex-direction: column; gap: 10px; padding: 28px; }
+.feature-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex: none;
+  display: grid; place-items: center; margin-bottom: 6px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  border: 1px solid color-mix(in oklab, var(--accent) 18%, white);
+}
+.bento--features h3 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
+.bento--features p { font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+.code-mock {
+  margin-top: auto; background: var(--dark); border-radius: 14px;
+  padding: 14px 16px; font: 500 12.5px/1.7 ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  color: #D4D4D8; overflow-x: auto; white-space: pre;
+}
+.code-mock .c-cmd { color: #A78BFA; }
+.code-mock .c-key { color: #7DD3FC; }
+.code-mock .c-num { color: #FDBA74; }
+.code-mock .c-str { color: #86EFAC; }
+
+/* ---------- showcase / product mock ---------- */
+
+.showcase { padding: 110px 0; }
+.window-stage { position: relative; max-width: 1020px; margin: 0 auto; }
+.window {
+  background: var(--cell); border: 1px solid var(--border); border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 40px 90px -50px rgba(24, 24, 27, .35), 0 12px 30px -22px rgba(24, 24, 27, .2);
+}
+.window__bar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg) 60%, white);
+}
+.traffic { display: flex; gap: 7px; }
+.traffic i { width: 11px; height: 11px; border-radius: 50%; }
+.traffic i:nth-child(1) { background: #FB7185; }
+.traffic i:nth-child(2) { background: #FBBF24; }
+.traffic i:nth-child(3) { background: #34D399; }
+.window__url {
+  flex: 1; max-width: 330px; margin-inline: auto;
+  font-size: 12px; color: var(--muted); text-align: center;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 14px;
+}
+.window__body { display: grid; grid-template-columns: 212px 1fr; min-height: 480px; }
+.w-side {
+  border-right: 1px solid var(--border); padding: 20px 14px;
+  background: color-mix(in oklab, var(--bg) 55%, white);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.w-side a {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px; font-weight: 500; color: var(--muted);
+  padding: 9px 12px; border-radius: 10px;
+  transition: background-color .2s ease, color .2s ease;
+}
+.w-side a:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); color: var(--ink); }
+.w-side a.is-active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.w-side a i { width: 8px; height: 8px; border-radius: 3px; background: currentColor; opacity: .55; flex: none; }
+.w-side .w-side-foot { margin-top: auto; font-size: 11.5px; color: var(--faint); padding: 0 12px; }
+.w-main { padding: 26px 28px; display: flex; flex-direction: column; gap: 20px; }
+.w-greet { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.w-greet h3 { font-size: 19px; font-weight: 700; }
+.w-greet span { font-size: 12.5px; color: var(--faint); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kpi {
+  border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+  display: grid; gap: 2px; background: var(--cell);
+}
+.kpi b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--muted); }
+.kpi em { font-style: normal; font-size: 11.5px; font-weight: 700; }
+.kpi em.up { color: #15803D; }
+.kpi em.down { color: var(--accent-ink); }
+.w-chart { position: relative; min-height: 190px; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.w-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.w-rows { display: grid; gap: 10px; }
+.w-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; font-size: 13px; }
+.w-row .who { display: flex; align-items: center; gap: 10px; min-width: 168px; }
+.w-row .who b { font-weight: 600; }
+.w-row .who span { color: var(--faint); font-size: 11.5px; }
+.meter { height: 8px; border-radius: 99px; background: color-mix(in oklab, var(--accent) 10%, white); overflow: hidden; }
+.meter i { display: block; height: 100%; width: var(--w, 50%); border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 65%, white), var(--accent)); }
+.w-row > b { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
+.float-chip {
+  position: absolute; z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--cell); border: 1px solid var(--border); border-radius: 999px;
+  padding: 9px 16px; font-size: 12.5px; font-weight: 600;
+  box-shadow: var(--shadow-lift);
+}
+.float-chip--tr { top: 56px; right: -26px; }
+.float-chip--bl { bottom: 64px; left: -30px; }
+.float-chip .live-dot { background: var(--accent); box-shadow: 0 0 8px 1px color-mix(in oklab, var(--accent) 70%, transparent); }
+@media (max-width: 1100px) { .float-chip { display: none; } }
+@media (max-width: 760px) {
+  .window__body { grid-template-columns: 1fr; }
+  .w-side { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .w-row .who { min-width: 0; }
+  .w-row .who span { display: none; }
+}
+
+/* ---------- customers / stats ---------- */
+
+.customers { padding: 110px 0; }
+.big-quote { max-width: 760px; margin: 0 auto 72px; text-align: center; }
+.big-quote blockquote {
+  margin: 0; font-size: clamp(1.35rem, 1rem + 1.7vw, 2rem);
+  font-weight: 600; letter-spacing: -.02em; line-height: 1.35; text-wrap: balance;
+}
+.big-quote blockquote em { font-style: normal; color: var(--accent-ink); }
+.big-quote figcaption { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.big-quote figcaption b { color: var(--ink); font-weight: 600; }
+.stats-band {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+}
+.stats-band .cell { text-align: center; padding: 30px 18px; display: grid; gap: 4px; justify-items: center; }
+.stats-band .stat-num { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.9rem); }
+@media (max-width: 860px) { .stats-band { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- pricing ---------- */
+
+.pricing { padding: 110px 0; }
+.pricing__grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  align-items: stretch; max-width: 1020px; margin: 0 auto;
+}
+.plan {
+  background: var(--cell); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 32px 28px; display: flex; flex-direction: column; gap: 0;
+  transition: translate .3s var(--ease-spring), box-shadow .3s var(--ease-out),
+              opacity .3s ease, border-color .3s ease;
+}
+.plan:hover { translate: 0 -4px; box-shadow: var(--shadow-lift); }
+.pricing__grid:has(.plan:hover) .plan:not(:hover) { opacity: .62; }
+.plan h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.plan .badge {
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  background: var(--accent); color: #fff; border-radius: 999px; padding: 4px 10px;
+}
+.plan__price { margin: 18px 0 4px; font-size: 42px; font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.plan__price small { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.plan__tag { font-size: 13.5px; color: var(--muted); margin-bottom: 22px; }
+.plan ul { display: grid; gap: 11px; margin-bottom: 28px; }
+.plan li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-soft); align-items: flex-start; }
+.plan li svg { flex: none; margin-top: 3.5px; color: var(--accent-ink); }
+.plan .btn { margin-top: auto; width: 100%; }
+.plan--featured {
+  background: var(--dark); border-color: #27272A; color: #fff;
+  position: relative; isolation: isolate;
+}
+.plan--featured::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(360px 220px at 80% -12%, rgba(139, 92, 246, .4), transparent 70%);
+}
+.plan--featured .plan__tag, .plan--featured .plan__price small { color: #A1A1AA; }
+.plan--featured li { color: #D4D4D8; }
+.plan--featured li svg { color: #A78BFA; }
+.plan--featured:hover { border-color: #3F3F46; }
+.pricing__note { text-align: center; margin-top: 28px; font-size: 13.5px; color: var(--muted); }
+.pricing__note a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 880px) {
+  .pricing__grid { grid-template-columns: 1fr; max-width: 460px; }
+}
+
+/* ---------- CTA ---------- */
+
+.cta { padding: 30px 0 120px; }
+.cta__panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--dark); border-radius: 32px; color: #fff;
+  padding: clamp(48px, 4vw + 32px, 88px) 24px; text-align: center;
+}
+.cta__panel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(640px 320px at 50% -16%, rgba(139, 92, 246, .5), transparent 70%),
+    radial-gradient(420px 260px at 100% 110%, rgba(139, 92, 246, .18), transparent 70%);
+}
+.cta__panel h2 { font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3rem); font-weight: 800; letter-spacing: -.03em; }
+.cta__panel > p { color: #A1A1AA; max-width: 460px; margin: 16px auto 34px; font-size: 16.5px; }
+.cta__form {
+  display: flex; gap: 8px; max-width: 460px; margin: 0 auto;
+  background: #fff; border: 1px solid transparent; border-radius: 999px; padding: 6px;
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.cta__form:has(input:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, .35);
+}
+.cta__form input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 15px; color: var(--ink); padding: 10px 18px;
+}
+.cta__form input::placeholder { color: var(--faint); }
+.cta__success {
+  display: none; max-width: 460px; margin: 0 auto;
+  background: rgba(139, 92, 246, .16); border: 1px solid rgba(167, 139, 250, .5);
+  color: #DDD6FE; border-radius: 999px; padding: 16px 24px; font-size: 15px; font-weight: 600;
+}
+.cta__success.is-visible { display: block; }
+.cta__fine { margin-top: 18px; font-size: 13px; color: #71717A; }
+@media (max-width: 480px) {
+  .cta__form { flex-direction: column; border-radius: 22px; }
+  .cta__form .btn { width: 100%; }
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+  background: var(--cell); border-top: 1px solid var(--border);
+  padding: 72px 0 36px;
+}
+.footer__grid {
+  display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 40px 28px;
+  margin-bottom: 56px;
+}
+.footer__brand p { margin-top: 14px; font-size: 14px; color: var(--muted); max-width: 30ch; }
+.footer h3 { font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
+.footer__grid ul { display: grid; gap: 10px; }
+.footer__grid ul a { font-size: 14px; color: var(--muted); transition: color .2s ease; }
+.footer__grid ul a:hover { color: var(--accent-ink); }
+.footer__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-top: 1px solid var(--border); padding-top: 28px;
+  font-size: 13px; color: var(--faint);
+}
+@media (max-width: 920px) { .footer__grid { grid-template-columns: 1fr 1fr; } .footer__brand { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .footer__grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- gallery pill ---------- */
+
+.gallery-pill {
+  position: fixed; left: 16px; bottom: 16px; z-index: 1500;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 9px 16px; font-size: 13px; font-weight: 600; color: var(--ink);
+  box-shadow: 0 6px 20px -8px rgba(24, 24, 27, .25);
+  transition: translate .25s var(--ease-spring), border-color .25s ease, box-shadow .25s ease;
+}
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .gallery-pill {
+    background: rgba(255, 255, 255, .72);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+}
+.gallery-pill:hover {
+  translate: 0 -2px;
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+  box-shadow: 0 10px 26px -10px rgba(109, 40, 217, .35);
+}
+
+/* ---------- bento responsiveness ---------- */
+
+@media (max-width: 920px) {
+  .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+  .cell { min-height: 130px; }
+  .span-2x2, .span-2x1 { grid-column: span 2; grid-row: auto; }
+  .cell--featured { min-height: 300px; }
+  .cell--chart { min-height: 270px; }
+  .bento--features .span-2x1 { grid-column: span 2; }
+  .bento--features .cell:not(.span-2x1) { grid-column: span 2; min-height: 0; }
+}
+@media (min-width: 561px) and (max-width: 920px) {
+  .bento--features .cell:not(.span-2x1) { grid-column: span 1; }
+}
+@media (max-width: 560px) {
+  .bento { gap: 12px; }
+  .cell--stat, .cell--bars { grid-column: span 1; }
+  .cell--donut { grid-column: span 2; }
+  .hero { padding-top: 56px; }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001s !important;
+  }
+  html { scroll-behavior: auto; }
+  .cell:hover, .btn:hover, .plan:hover, .gallery-pill:hover { translate: 0 0; }
+  .cell--bars:hover .bars i { scale: 1 1; }
+}
+</style>
+</head>
+<body id="top">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" id="site-nav">
+  <div class="nav__inner container">
+    <a class="nav__brand" href="#top" aria-label="Pulse home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M1 8h3l2-5 3.5 10L12 8h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Pulse
+    </a>
+    <nav class="nav__links" id="nav-menu" aria-label="Primary">
+      <a href="#product">Product</a>
+      <a href="#features">Features</a>
+      <a href="#customers">Customers</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="link-quiet" href="#cta">Sign in</a>
+      <a class="btn btn--primary btn--sm" href="#cta">Start free</a>
+    </div>
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero__copy">
+        <span class="eyebrow">New · Flow Reports for Q3</span>
+        <h1 id="hero-title">Know how your team <em>really</em> works</h1>
+        <p class="hero__sub">Pulse turns the signals your tools already emit — calendars, repos, chat — into a clear picture of focus, meeting load and flow. No timers. No surveillance. Just answers.</p>
+        <div class="hero__cta">
+          <a class="btn btn--accent" href="#cta">Start free — 2 min setup</a>
+          <a class="btn btn--ghost" href="#product">See the live board ↓</a>
+        </div>
+        <p class="hero__fineprint">Free for teams up to 8 · No credit card required</p>
+      </div>
+
+      <!-- ============ HERO BENTO GRID ============ -->
+      <div class="bento" id="product" aria-label="Pulse product highlights">
+
+        <!-- A · featured dark cell -->
+        <article class="cell cell--featured span-2x2 reveal">
+          <p class="live-row"><span class="live-dot" aria-hidden="true"></span>LIVE · THIS QUARTER</p>
+          <p class="featured-num"><span data-count="1284" data-decimals="0">1,284</span><small>hrs</small></p>
+          <p class="featured-sub">of focus time recovered across 14 squads — found by rebalancing meetings, not by working longer.</p>
+          <p class="featured-foot">Acme Robotics · engineering org of 212</p>
+          <div class="ecg-wrap" aria-hidden="true">
+            <svg viewBox="0 0 240 64" preserveAspectRatio="none" fill="none">
+              <path class="ecg-base" d="M0 36 H52 L62 16 L72 52 L82 36 H134 L144 24 L154 46 L164 36 H240" stroke-width="2" pathLength="1000" vector-effect="non-scaling-stroke"/>
+              <path class="ecg-run" d="M0 36 H52 L62 16 L72 52 L82 36 H134 L144 24 L154 46 L164 36 H240" stroke-width="2" pathLength="1000" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+        </article>
+
+        <!-- B · line chart cell -->
+        <article class="cell cell--chart span-2x2 reveal">
+          <p class="cell-label">Throughput, merged work <span class="cell-pill">Last 12 weeks</span></p>
+          <p class="chart-legend">
+            <span><i style="background:var(--accent)" aria-hidden="true"></i>After Pulse</span>
+            <span><i style="background:var(--border)" aria-hidden="true"></i>Baseline</span>
+          </p>
+          <div class="chart-area">
+            <svg viewBox="0 0 480 200" preserveAspectRatio="none" aria-hidden="true">
+              <line class="chart-grid-line" x1="0" y1="50" x2="480" y2="50" vector-effect="non-scaling-stroke"/>
+              <line class="chart-grid-line" x1="0" y1="100" x2="480" y2="100" vector-effect="non-scaling-stroke"/>
+              <line class="chart-grid-line" x1="0" y1="150" x2="480" y2="150" vector-effect="non-scaling-stroke"/>
+              <path d="M0 150 C40 142 60 150 90 128 C120 106 140 118 170 108 C200 98 220 122 250 104 C280 86 300 92 330 70 C360 48 390 62 420 44 C446 31 458 32 468 30 L480 200 L0 200 Z"
+                    fill="url(#fade)" opacity=".9"/>
+              <path d="M0 162 C60 158 120 150 180 148 C260 146 340 136 468 128"
+                    fill="none" stroke="#E4E4E7" stroke-width="2" stroke-dasharray="5 7" vector-effect="non-scaling-stroke"/>
+              <path class="chart-line draws" pathLength="1" vector-effect="non-scaling-stroke"
+                    d="M0 150 C40 142 60 150 90 128 C120 106 140 118 170 108 C200 98 220 122 250 104 C280 86 300 92 330 70 C360 48 390 62 420 44 C446 31 458 32 468 30"/>
+              <circle class="chart-dot" cx="468" cy="30" r="4.5"/>
+              <defs>
+                <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8B5CF6" stop-opacity=".22"/>
+                  <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </article>
+
+        <!-- C · stat -->
+        <article class="cell cell--stat reveal">
+          <p class="stat-num"><span data-count="4.2" data-decimals="1">4.2</span><span class="stat-unit">h</span></p>
+          <p class="stat-label">Deep work per person, daily</p>
+          <p class="stat-delta up">↑ 38 min vs last quarter</p>
+        </article>
+
+        <!-- D · stat -->
+        <article class="cell cell--stat reveal">
+          <p class="stat-num"><span data-count="98" data-decimals="0">98</span><span class="stat-unit">%</span></p>
+          <p class="stat-label">Weekly active adoption</p>
+          <p class="stat-delta up">↑ Engineers actually open it</p>
+        </article>
+
+        <!-- E · integrations (container query) -->
+        <article class="cell cell--integrations span-2x1 reveal">
+          <p class="cell-label">Plugs into your stack <span class="cell-pill">40+ sources</span></p>
+          <ul class="logo-grid">
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#4A154B" aria-hidden="true">S</span><span class="logo-name">Slack</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#18181B" aria-hidden="true">G</span><span class="logo-name">GitHub</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#5E6AD2" aria-hidden="true">L</span><span class="logo-name">Linear</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#0052CC" aria-hidden="true">J</span><span class="logo-name">Jira</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#2D2D2D" aria-hidden="true">N</span><span class="logo-name">Notion</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#F24E1E" aria-hidden="true">F</span><span class="logo-name">Figma</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#2D8CFF" aria-hidden="true">Z</span><span class="logo-name">Zoom</span></li>
+            <li class="logo-tile"><span class="logo-mark" style="--lb:#188038" aria-hidden="true">C</span><span class="logo-name">GCal</span></li>
+          </ul>
+        </article>
+
+        <!-- F · mini testimonial -->
+        <article class="cell cell--quote span-2x1 reveal">
+          <blockquote>“Pulse showed us our standups were eating the best hour of the day. We moved them — <strong>shipping went up 22% in a month</strong>.”</blockquote>
+          <p class="quote-author"><span class="avatar" style="--av1:#F472B6;--av2:#8B5CF6" aria-hidden="true">PR</span><b>Priya Raman</b>&nbsp;· VP Engineering, Hexlab</p>
+        </article>
+
+        <!-- G · weekday bars -->
+        <article class="cell cell--bars reveal">
+          <p class="cell-label">Focus by weekday</p>
+          <div class="bars" aria-hidden="true">
+            <i style="--h:46%"></i><i style="--h:64%"></i><i style="--h:56%"></i>
+            <i class="is-peak" style="--h:92%"></i><i style="--h:70%"></i>
+          </div>
+          <p class="stat-label">Thursday is your power day</p>
+        </article>
+
+        <!-- H · donut -->
+        <article class="cell cell--donut reveal">
+          <div class="donut" role="img" aria-label="Meeting load: 23 percent of working hours">
+            <span class="donut__hole"><span data-count="23" data-decimals="0">23</span>%</span>
+          </div>
+          <div class="donut-meta">
+            <p class="stat-label">Meeting load</p>
+            <p class="stat-delta down">↓ 9 pts this quarter</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRUSTED BY ================= -->
+  <section class="logos" aria-label="Companies using Pulse">
+    <div class="container">
+      <p>TRUSTED BY 12,000+ MODERN TEAMS</p>
+      <ul>
+        <li><span aria-hidden="true">◆</span>Northwind</li>
+        <li><span aria-hidden="true">○</span>Hexlab</li>
+        <li><span aria-hidden="true">▲</span>Cobalt</li>
+        <li><span aria-hidden="true">◇</span>Frameline</li>
+        <li><span aria-hidden="true">●</span>Lumen&amp;Co</li>
+        <li><span aria-hidden="true">■</span>Arcadia</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES BENTO ================= -->
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Built for trust</span>
+        <h2 id="features-title">Analytics your engineers will actually defend</h2>
+        <p>Every metric in Pulse is aggregate, consent-based and explainable. Here is what that means in practice.</p>
+      </div>
+
+      <div class="bento bento--features">
+        <article class="cell span-2x1 reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>
+            </svg>
+          </span>
+          <h3>Privacy by design</h3>
+          <p>Pulse reads calendar shapes, repo events and chat metadata — never message content, never screenshots, never keystrokes. Individuals see their own data first; managers only ever see team-level aggregates of five people or more.</p>
+        </article>
+
+        <article class="cell reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5L17 21l-1.5-7"/>
+            </svg>
+          </span>
+          <h3>SOC 2 Type II</h3>
+          <p>Audited annually by an independent firm. Reports available on request, even on the free plan.</p>
+        </article>
+
+        <article class="cell reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+            </svg>
+          </span>
+          <h3>SSO &amp; SCIM</h3>
+          <p>Okta, Entra and Google Workspace in one click. Deprovision a seat and history stays intact.</p>
+        </article>
+
+        <article class="cell reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>
+            </svg>
+          </span>
+          <h3>Anomaly alerts</h3>
+          <p>Know when a squad slides toward burnout weeks early — rising after-hours work, shrinking focus blocks, creeping meeting load.</p>
+        </article>
+
+        <article class="cell reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M9 11h6M9 14h3"/>
+            </svg>
+          </span>
+          <h3>Slack digests</h3>
+          <p>A Monday-morning team health summary, delivered where work already happens. Two lines, one chart, zero dashboards to remember.</p>
+        </article>
+
+        <article class="cell span-2x1 reveal">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>
+            </svg>
+          </span>
+          <h3>API &amp; exports</h3>
+          <p>Every aggregate is one GET away. Pipe focus data into your own warehouse, or build the dashboard we never imagined.</p>
+          <div class="code-mock" aria-hidden="true"><span class="c-cmd">$ curl</span> api.pulse.dev/v1/teams/platform/focus
+{
+  <span class="c-key">"team"</span>: <span class="c-str">"platform"</span>,
+  <span class="c-key">"deep_work_hours"</span>: <span class="c-num">4.2</span>,
+  <span class="c-key">"trend"</span>: <span class="c-str">"+18%"</span>
+}</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE / PRODUCT MOCK ================= -->
+  <section class="showcase" id="showcase" aria-labelledby="showcase-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">The Monday board</span>
+        <h2 id="showcase-title">One screen, every signal that matters</h2>
+        <p>Open Pulse on Monday and you already know where the week is heading — focus, meetings, cycle time and who is carrying too much.</p>
+      </div>
+
+      <div class="window-stage reveal">
+        <p class="float-chip float-chip--tr"><span class="live-dot" aria-hidden="true"></span>Synced 2 min ago</p>
+        <p class="float-chip float-chip--bl">🛡️ No timers. No screenshots.</p>
+
+        <div class="window" role="img" aria-label="Pulse dashboard showing focus hours, meeting load, cycle time and per-team focus meters">
+          <div class="window__bar">
+            <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="window__url">app.pulse.dev/teams/platform</span>
+            <span style="width:57px" aria-hidden="true"></span>
+          </div>
+          <div class="window__body">
+            <div class="w-side" aria-hidden="true">
+              <a href="#showcase" tabindex="-1" class="is-active"><i></i>Overview</a>
+              <a href="#showcase" tabindex="-1"><i></i>Focus</a>
+              <a href="#showcase" tabindex="-1"><i></i>Meetings</a>
+              <a href="#showcase" tabindex="-1"><i></i>Flow</a>
+              <a href="#showcase" tabindex="-1"><i></i>Reports</a>
+              <a href="#showcase" tabindex="-1"><i></i>Settings</a>
+              <p class="w-side-foot">Platform squad · 9 people</p>
+            </div>
+            <div class="w-main">
+              <div class="w-greet">
+                <h3>Good morning, Maya</h3>
+                <span>Week 24 · Jun 8 – 12</span>
+              </div>
+              <div class="kpis">
+                <div class="kpi"><span>Focus hours</span><b>312</b><em class="up">↑ 12% w/w</em></div>
+                <div class="kpi"><span>Meeting load</span><b>23%</b><em class="down">↓ 9 pts</em></div>
+                <div class="kpi"><span>Cycle time</span><b>2.4d</b><em class="up">↓ 0.8d faster</em></div>
+              </div>
+              <div class="w-chart">
+                <svg viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true">
+                  <line class="chart-grid-line" x1="0" y1="48" x2="600" y2="48" vector-effect="non-scaling-stroke"/>
+                  <line class="chart-grid-line" x1="0" y1="96" x2="600" y2="96" vector-effect="non-scaling-stroke"/>
+                  <line class="chart-grid-line" x1="0" y1="144" x2="600" y2="144" vector-effect="non-scaling-stroke"/>
+                  <path d="M0 142 C50 138 80 146 120 124 C160 102 190 116 230 106 C270 96 300 118 340 98 C380 78 410 86 450 64 C490 44 540 52 588 34 L600 190 L0 190 Z" fill="url(#fade2)"/>
+                  <path class="chart-line draws" pathLength="1" vector-effect="non-scaling-stroke"
+                        d="M0 142 C50 138 80 146 120 124 C160 102 190 116 230 106 C270 96 300 118 340 98 C380 78 410 86 450 64 C490 44 540 52 588 34"/>
+                  <circle class="chart-dot" cx="588" cy="34" r="4.5"/>
+                  <defs>
+                    <linearGradient id="fade2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#8B5CF6" stop-opacity=".2"/>
+                      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="w-rows">
+                <div class="w-row">
+                  <span class="who"><span class="avatar" style="--av1:#8B5CF6;--av2:#4C1D95" aria-hidden="true">MC</span><span><b>Maya Chen</b> <span>· Platform</span></span></span>
+                  <span class="meter" aria-hidden="true"><i style="--w:86%"></i></span><b>86%</b>
+                </div>
+                <div class="w-row">
+                  <span class="who"><span class="avatar" style="--av1:#F59E0B;--av2:#B45309" aria-hidden="true">DA</span><span><b>Diego Alvarez</b> <span>· Mobile</span></span></span>
+                  <span class="meter" aria-hidden="true"><i style="--w:74%"></i></span><b>74%</b>
+                </div>
+                <div class="w-row">
+                  <span class="who"><span class="avatar" style="--av1:#10B981;--av2:#047857" aria-hidden="true">SI</span><span><b>Sara Iqbal</b> <span>· Infra</span></span></span>
+                  <span class="meter" aria-hidden="true"><i style="--w:91%"></i></span><b>91%</b>
+                </div>
+                <div class="w-row">
+                  <span class="who"><span class="avatar" style="--av1:#F472B6;--av2:#BE185D" aria-hidden="true">JP</span><span><b>Jonah Park</b> <span>· Web</span></span></span>
+                  <span class="meter" aria-hidden="true"><i style="--w:68%"></i></span><b>68%</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CUSTOMERS / STATS ================= -->
+  <section class="customers" id="customers" aria-labelledby="customers-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Customers</span>
+        <h2 id="customers-title">Teams stopped guessing</h2>
+      </div>
+
+      <figure class="big-quote reveal">
+        <blockquote>“We tried three ‘productivity’ tools and our engineers rejected every one. Pulse is different — <em>it is the first analytics tool the team actually defends in retro</em>.”</blockquote>
+        <figcaption><span class="avatar" style="--av1:#38BDF8;--av2:#1D4ED8" aria-hidden="true">TL</span><b>Tomas Lindqvist</b> · CTO, Frameline</figcaption>
+      </figure>
+
+      <div class="stats-band">
+        <div class="cell reveal">
+          <p class="stat-num"><span data-count="12847" data-decimals="0">12,847</span></p>
+          <p class="stat-label">Teams running on Pulse</p>
+        </div>
+        <div class="cell reveal">
+          <p class="stat-num"><span data-count="38" data-decimals="0">38</span><span class="stat-unit">M</span></p>
+          <p class="stat-label">Work signals analyzed weekly</p>
+        </div>
+        <div class="cell reveal">
+          <p class="stat-num"><span data-count="99.99" data-decimals="2">99.99</span><span class="stat-unit">%</span></p>
+          <p class="stat-label">Uptime, trailing 12 months</p>
+        </div>
+        <div class="cell reveal">
+          <p class="stat-num"><span data-count="4.9" data-decimals="1">4.9</span><span class="stat-unit">★</span></p>
+          <p class="stat-label">Average rating on G2 &amp; Capterra</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Pricing</span>
+        <h2 id="pricing-title">Start free. Grow when it earns it.</h2>
+        <p>Every plan includes the privacy guarantees — aggregates only, no content reading, ever.</p>
+      </div>
+
+      <div class="pricing__grid">
+        <article class="plan reveal">
+          <h3>Starter</h3>
+          <p class="plan__price">$0<small> forever</small></p>
+          <p class="plan__tag">For small teams finding their rhythm.</p>
+          <ul>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Up to 8 seats</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>30-day signal history</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Core focus &amp; meeting dashboards</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Weekly Slack digest</li>
+          </ul>
+          <a class="btn btn--ghost" href="#cta">Start free</a>
+        </article>
+
+        <article class="plan plan--featured reveal">
+          <h3>Team <span class="badge">MOST POPULAR</span></h3>
+          <p class="plan__price">$12<small> / person / month</small></p>
+          <p class="plan__tag">For orgs that want the full picture.</p>
+          <ul>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Unlimited seats &amp; history</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Flow, cycle-time &amp; burnout analytics</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Anomaly alerts, weeks early</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>All 40+ integrations &amp; API</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Priority support, 4h response</li>
+          </ul>
+          <a class="btn btn--accent" href="#cta">Start 14-day trial</a>
+        </article>
+
+        <article class="plan reveal">
+          <h3>Enterprise</h3>
+          <p class="plan__price">Custom</p>
+          <p class="plan__tag">For 500+ seats and strict compliance.</p>
+          <ul>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>SSO, SCIM &amp; audit logs</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>EU / US data residency</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>99.99% uptime SLA</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 7"/></svg>Dedicated customer engineer</li>
+          </ul>
+          <a class="btn btn--ghost" href="#cta">Talk to sales</a>
+        </article>
+      </div>
+      <p class="pricing__note">Nonprofits and open-source maintainers get Team free — <a href="#cta">just ask</a>.</p>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta" id="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta__panel reveal">
+        <h2 id="cta-title">See your team clearly by Friday</h2>
+        <p>Connect your calendar and repo in two minutes. Your first Flow Report lands at the end of the week.</p>
+        <form class="cta__form" action="#cta" novalidate>
+          <label class="sr-only" for="cta-email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Work email</label>
+          <input id="cta-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required>
+          <button class="btn btn--accent" type="submit">Get started</button>
+        </form>
+        <p class="cta__success" role="status">You're in — check your inbox for the setup link. ✓</p>
+        <p class="cta__fine">Free 14-day trial on Team · No credit card · Cancel anytime</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="nav__brand" href="#top" aria-label="Pulse home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M1 8h3l2-5 3.5 10L12 8h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Pulse
+        </a>
+        <p>Team analytics that respects your team. Signals, not surveillance — built in Helsinki and Toronto.</p>
+      </div>
+      <nav aria-label="Product">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#product">Overview</a></li>
+          <li><a href="#showcase">The Monday board</a></li>
+          <li><a href="#features">Integrations</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#customers">Customers</a></li>
+          <li><a href="#top">About</a></li>
+          <li><a href="#top">Careers</a></li>
+          <li><a href="#top">Press kit</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Resources">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="#features">API docs</a></li>
+          <li><a href="#top">Changelog</a></li>
+          <li><a href="#top">Status</a></li>
+          <li><a href="#top">Community</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h3>Legal</h3>
+        <ul>
+          <li><a href="#features">Privacy promise</a></li>
+          <li><a href="#top">Terms</a></li>
+          <li><a href="#top">Security</a></li>
+          <li><a href="#top">DPA</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer__bar">
+      <p>© 2026 Pulse Labs, Inc. All rights reserved.</p>
+      <p>Made with care · SOC 2 Type II · GDPR ready</p>
+    </div>
+  </div>
+</footer>
+
+<a class="gallery-pill" href="../../index.html">← Gallery</a>
+
+<script>
+(function () {
+  'use strict';
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) { /* matchMedia unavailable — keep defaults */ }
+
+  /* --- sticky nav shadow --- */
+  var nav = document.querySelector('.nav');
+  if (nav) {
+    var onScroll = function () {
+      nav.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 8);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* --- mobile menu --- */
+  var burger = document.querySelector('.nav__burger');
+  var menu = document.getElementById('nav-menu');
+  if (nav && burger && menu) {
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('nav--open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'A') {
+        nav.classList.remove('nav--open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('nav--open')) {
+        nav.classList.remove('nav--open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.focus();
+      }
+    });
+  }
+
+  /* --- animated count-up for stat numbers ---
+     Numbers are fully written in the HTML, so this is pure enhancement. */
+  var counters = document.querySelectorAll('[data-count]');
+  function formatNum(n, dec) {
+    try {
+      return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    } catch (e) {
+      return n.toFixed(dec);
+    }
+  }
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (isNaN(target)) return;
+    var dec = parseInt(el.getAttribute('data-decimals') || '0', 10) || 0;
+    var dur = 1300;
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatNum(target * eased, dec);
+      if (p < 1) window.requestAnimationFrame(step);
+      else el.textContent = formatNum(target, dec);
+    }
+    window.requestAnimationFrame(step);
+  }
+  if (counters.length && !reduceMotion &&
+      'IntersectionObserver' in window && 'requestAnimationFrame' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          io.unobserve(entry.target);
+          countUp(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { io.observe(el); });
+  }
+
+  /* --- CTA form: never actually submits --- */
+  var form = document.querySelector('.cta__form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      var ok = input && input.value && input.value.indexOf('@') > 0;
+      if (!ok) {
+        if (input) {
+          input.focus();
+          input.setAttribute('placeholder', 'Please enter a work email');
+        }
+        return;
+      }
+      var success = document.querySelector('.cta__success');
+      if (success) {
+        form.style.display = 'none';
+        success.classList.add('is-visible');
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
