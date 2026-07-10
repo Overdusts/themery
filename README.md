@@ -1,61 +1,91 @@
-# themery* — a living UI/UX theme library
+<div align="center">
 
-Don't know what your next website should look like? Open this gallery, browse **live demos** of the freshest 2026 design aesthetics, pick one, and steal it.
+<a href="https://overdusts.github.io/themery/"><img src="assets/banner.svg" alt="themery — a living UI/UX theme gallery" width="100%"/></a>
 
-Every theme is a real, self-contained landing page rendered live inside its card — not a screenshot.
+<br/>
 
-## Run it
+<a href="https://overdusts.github.io/themery/"><img src="https://img.shields.io/badge/▶_OPEN_LIVE_GALLERY-FF3B12?style=for-the-badge&labelColor=17140F" alt="live demo"/></a>
 
-No build step, no install. Either:
+<br/><br/>
 
-- **Just open `index.html`** in your browser (double-click), or
-- serve it for best results (clipboard, fonts, etc.):
+<img src="https://img.shields.io/badge/themes-16_live-17140F?style=flat-square&labelColor=17140F&color=FF3B12" alt="16 themes"/>
+<img src="https://img.shields.io/badge/build_step-none-17140F?style=flat-square&labelColor=17140F&color=FF3B12" alt="no build"/>
+<img src="https://img.shields.io/badge/dependencies-zero-17140F?style=flat-square&labelColor=17140F&color=FF3B12" alt="zero deps"/>
+<img src="https://img.shields.io/github/license/Overdusts/themery?style=flat-square&labelColor=17140F&color=FF3B12" alt="license"/>
+<img src="https://img.shields.io/github/stars/Overdusts/themery?style=flat-square&labelColor=17140F&color=FF3B12" alt="stars"/>
 
-  ```powershell
-  cd "F:\TOOLS\unny uiux"
-  python -m http.server 8080
-  # then open http://localhost:8080
-  ```
+</div>
+
+---
+
+## What is this?
+
+**Don't know what your next website should look like?** Open the gallery, browse **live demos** of the freshest 2026 design aesthetics rendered in real time, pick one, and steal it.
+
+Every theme is a real, self-contained landing page rendering live inside its card — **not a screenshot**. No framework, no build step, no dependencies. Just open it.
+
+> **[▶ Browse all 16 themes live →](https://overdusts.github.io/themery/)**
+
+## ✨ Features
+
+- **16 live theme demos** — each a full, self-contained landing page you can open, read, and lift.
+- **Hover to preview** — cards slow-scroll through the real page and the gallery's accent morphs to match.
+- **Quick view** — `←/→` to flip themes, a viewport toggle for mobile/tablet/desktop, click any swatch to copy its hex, and **Copy CSS tokens** hands you a ready-to-paste `:root` block.
+- **Search & filter** — `Ctrl/⌘ K` search, plus category / color / light-dark filters and sort.
+- **Save & compare** — ♥ themes into a collection, then ⇆ compare up to three side by side, live.
+- **Shareable state** — filters, search, sort and the open theme all live in the URL. Refresh-safe.
+- **Add your own** in ~1 minute (the header's **+ Add theme** button generates both files for you).
+
+## 🎨 The themes
+
+`Liquid Glass` · `Bento Box` · `Neo Brutal` · `Dopamine Pop` · `Kinetic Ink` · `Neon Dusk` · `Paper Grain` · `Chrome Y2K` · `Off-Grid` · `Quiet Editorial` · `Soft Touch` · `Blueprint Mono` · `Sticker Bomb` · `Terra Firma` · `Transformative Teal` · `Dark Matter`
+
+Each built from June-2026 design-trend research.
+
+## 🚀 Run it locally
+
+No build, no install. Either **open `index.html`** directly, or serve it (recommended — enables clipboard, fonts, etc.):
+
+```bash
+python -m http.server 8080
+# → http://localhost:8080
+```
 
 Google Fonts load from the network; offline you get the fallback stacks.
 
-## What's inside
+## ➕ Add your own theme
 
-| | |
-|---|---|
-| `index.html` | The gallery shell — search (`Ctrl K`), category/color/scheme filters, day–night–auto mode, live hover-scrolling previews, quick view with viewport toggle, copy-CSS-tokens, saved collection + compare |
-| `assets/themes-data.js` | The theme manifest — one entry per theme |
-| `themes/<slug>/index.html` | One full live demo page per theme |
+Click **+ Add theme** in the gallery header to scaffold it automatically, or by hand:
 
-Ships with 16 themes built from June-2026 trend research: Liquid Glass, Bento Box, Neo Brutal, Dopamine Pop, Kinetic Ink, Neon Dusk, Paper Grain, Chrome Y2K, Off-Grid, Quiet Editorial, Soft Touch, Blueprint Mono, Sticker Bomb, Terra Firma, Transformative Teal, and Dark Matter.
-
-## Add your own theme
-
-Easiest way: click **“+ Add theme”** in the gallery header — it generates both files for you. Manually:
-
-1. Create `themes/your-slug/index.html` — any self-contained HTML page (include a small `← Gallery` link back to `../../index.html`).
-2. Add one entry to the array in `assets/themes-data.js`:
+1. Create `themes/your-slug/index.html` — any self-contained page (add a small `← Gallery` link back to `../../index.html`).
+2. Append one entry to the array in `assets/themes-data.js`:
 
    ```js
    {
-     slug: "your-slug",           // must match the folder name
+     slug: "your-slug",        // must match the folder name
      name: "Your Theme",
      vibe: "One line about how it feels.",
-     category: "minimal",         // minimal | bold | playful | dark | retro | futuristic | elegant | experimental
-     base: "light",               // light | dark
-     colors: ["#111", "#222", "#f50", "#fd6", "#fff"],   // shown as palette dots + skeleton + filters
-     font: "Inter",               // display font name
-     tags: ["warm", "saas"],      // searchable
-     dateAdded: "2026-06-11",     // shows a NEW badge for 14 days
-     featured: null               // or 1..n to pin into the featured row
-   },
+     category: "minimal",      // minimal | bold | playful | dark | retro | futuristic | elegant | experimental
+     base: "light",            // light | dark
+     colors: ["#111","#222","#f50","#fd6","#fff"],
+     font: "Inter",
+     tags: ["warm","saas"],
+     dateAdded: "2026-06-11",  // NEW badge for 14 days
+     featured: null            // or 1..n to pin into the featured row
+   }
    ```
-3. Refresh. That's it.
+3. Refresh. Done.
 
-## Niceties
+## Structure
 
-- **Hover a card** → the live preview slow-scrolls through the page, and the gallery's accent color morphs to that theme's accent.
-- **Quick view** → click any preview; `←`/`→` flips through themes, viewport toggle previews mobile/tablet/desktop, swatches copy hex on click, and *Copy CSS tokens* gives you a ready `:root` block.
-- **♥ Save** themes, then **⇆ Compare** up to three side by side, live.
-- Filters, search, sort, and the open theme all live in the URL — refresh-safe and shareable.
-- The motion toggle (✦) and `prefers-reduced-motion` both calm every animation, including the hover-scroll.
+| path | what |
+|---|---|
+| `index.html` | the gallery shell |
+| `assets/themes-data.js` | the theme manifest (one entry per theme) |
+| `themes/<slug>/index.html` | one full live demo page per theme |
+
+## License
+
+[MIT](LICENSE) — use anything here freely. If a theme helps you ship, a ⭐ is appreciated.
+
+<div align="center"><sub>built by <a href="https://overdusts.com">overdusts</a></sub></div>
